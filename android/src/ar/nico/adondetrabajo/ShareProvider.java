@@ -16,7 +16,7 @@ public class ShareProvider extends ContentProvider {
   private File file(Uri u) throws FileNotFoundException {
     String name = u.getLastPathSegment();
     if (name == null || name.contains("/") || name.contains("..")) throw new FileNotFoundException();
-    File f = new File(new File(getContext().getCacheDir(), "share"), name);
+    File f = new File(new File(getContext().getCacheDir(), name.endsWith(".apk") ? "upd" : "share"), name);
     if (!f.exists()) throw new FileNotFoundException();
     return f;
   }
@@ -25,6 +25,7 @@ public class ShareProvider extends ContentProvider {
   }
   @Override public String getType(Uri u) {
     String n = u.getLastPathSegment();
+    if (n != null && n.endsWith(".apk")) return "application/vnd.android.package-archive";
     return n != null && n.endsWith(".pdf") ? "application/pdf" : "image/png";
   }
   @Override public Cursor query(Uri u, String[] proj, String sel, String[] args, String sort) {

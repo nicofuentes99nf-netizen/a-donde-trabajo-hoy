@@ -30,6 +30,36 @@ public class MainActivity extends Activity {
   private ValueCallback<Uri[]> pending;
   private boolean ready = false;
   private String pendingFile = null;
+  private boolean pendingInstall = false;
+  static final String REPO = "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/";
+  static final String VERSION_URL = REPO + "main/version.json";
+
+  private void js(final String code) {
+    runOnUiThread(new Runnable() { @Override public void run() { if (web != null) web.evaluateJavascript(code, null); } });
+  }
+  private File updFile() { File d = new File(getCacheDir(), "upd"); d.mkdirs(); return new File(d, "update.apk"); }
+  private int myCode() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; } }
+  private void installUpdate() {
+    File f = updFile();
+    if (!f.exists()) return;
+    if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+      pendingInstall = true;
+      js("window.__adtUpdP&&window.__adtUpdP(-2)");
+      try { startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); } catch (Exception e) {}
+      return;
+    }
+    pendingInstall = false;
+    Uri u = new Uri.Builder().scheme("content").authority(ShareProvider.AUTH).appendPath("update.apk").build();
+    Intent i = new Intent(Intent.ACTION_VIEW);
+    i.setDataAndType(u, "application/vnd.android.package-archive");
+    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+    try { startActivity(i); } catch (Exception e) { js("window.__adtUpdP&&window.__adtUpdP(-1)"); }
+  }
+  private static java.net.HttpURLConnection open(String url) throws Exception {
+    java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+    c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setUseCaches(false); c.setInstanceFollowRedirects(true);
+    return c;
+  }
 
   private void takeFile(Intent in) {
     if (in == null) return;
@@ -134,10 +164,55 @@ public class MainActivity extends Activity {
   @Override protected void onResume() {
     super.onResume();
     if (web != null) web.evaluateJavascript("window.__adtResume&&window.__adtResume()", null);
+    if (pendingInstall) {
+      if (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls()) installUpdate();
+      else { pendingInstall = false; js("window.__adtUpdP&&window.__adtUpdP(-3)"); }
+    }
   }
 
   final class Bridge {
     @JavascriptInterface public String platform() { return "android"; }
+    @JavascriptInterface public int versionCode() { return myCode(); }
+    @JavascriptInterface public void checkUpdate() {
+      new Thread(new Runnable() { @Override public void run() {
+        String out = null;
+        try {
+          java.net.HttpURLConnection c = open(VERSION_URL + "?t=" + System.currentTimeMillis());
+          if (c.getResponseCode() == 200) {
+            InputStream is = c.getInputStream(); ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            byte[] b = new byte[8192]; int n; while ((n = is.read(b)) > 0 && bo.size() < 65536) bo.write(b, 0, n);
+            is.close(); out = new String(bo.toByteArray(), "UTF-8");
+          }
+          c.disconnect();
+        } catch (Exception e) {}
+        js("window.__adtUpd&&window.__adtUpd(" + (out == null ? "null" : org.json.JSONObject.quote(out)) + ")");
+      }}).start();
+    }
+    @JavascriptInterface public void downloadUpdate(final String url) {
+      if (url == null || !url.startsWith(REPO)) { js("window.__adtUpdP&&window.__adtUpdP(-1)"); return; }
+      new Thread(new Runnable() { @Override public void run() {
+        File f = updFile(); File tmp = new File(f.getPath() + ".part");
+        try {
+          java.net.HttpURLConnection c = open(url);
+          if (c.getResponseCode() != 200) throw new Exception("http");
+          long len = c.getContentLength(), got = 0; int last = -1;
+          InputStream is = c.getInputStream(); FileOutputStream fo = new FileOutputStream(tmp);
+          byte[] b = new byte[32768]; int n;
+          while ((n = is.read(b)) > 0) {
+            fo.write(b, 0, n); got += n;
+            if (got > 80L * 1024 * 1024) throw new Exception("big");
+            int p = len > 0 ? (int) (got * 99 / len) : -4;
+            if (p != last) { last = p; js("window.__adtUpdP&&window.__adtUpdP(" + p + ")"); }
+          }
+          fo.close(); is.close(); c.disconnect();
+          android.content.pm.PackageInfo pi = getPackageManager().getPackageArchiveInfo(tmp.getPath(), 0);
+          if (pi == null || !getPackageName().equals(pi.packageName) || pi.versionCode <= myCode()) throw new Exception("bad");
+          f.delete(); if (!tmp.renameTo(f)) throw new Exception("mv");
+          js("window.__adtUpdP&&window.__adtUpdP(100)");
+          runOnUiThread(new Runnable() { @Override public void run() { installUpdate(); } });
+        } catch (Exception e) { tmp.delete(); js("window.__adtUpdP&&window.__adtUpdP(-1)"); }
+      }}).start();
+    }
     @JavascriptInterface public void vibrate(int ms) {
       try {
         android.os.Vibrator v = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);

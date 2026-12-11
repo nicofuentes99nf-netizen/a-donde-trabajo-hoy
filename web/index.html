@@ -195,6 +195,7 @@ nav.tabs a{font-size:12px;padding:6px 1px;white-space:nowrap}
 .toast.act button{background:none;border:0;color:var(--tint2,#c4b5fd);font:inherit;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:4px 2px;cursor:pointer}
 .news{margin:4px 0 0;padding-left:20px;display:grid;gap:10px;font-size:16px;line-height:1.35}
 .dark .toast.act button,:root.dark .toast.act button{color:#6d28d9}
+.updp{margin:12px 0 0}.updb{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.updb i{display:block;height:100%;width:0;background:var(--red);border-radius:99px;transition:width .2s}
 #pfMsg.warn{color:#f59e0b;font-weight:600}
 .toast{align-items:center;gap:14px;white-space:nowrap;position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;display:none;z-index:70;max-width:90vw}
 .sync{font-size:13px;color:var(--mut)}
@@ -290,6 +291,7 @@ __applyMode();new MutationObserver(__applyMode).observe(r,{attributes:true,attri
       <button class="btn danger" id="bWipe" style="margin-top:6px">Borrar todos mis datos</button>
     </div>
     <p class="note" style="text-align:center" id="ver"></p>
+    <button class="btn o" id="bUpd" type="button" style="display:block;margin:0 auto 12px" hidden>Buscar actualizaciones</button>
   </section>
 </main>
 
@@ -308,7 +310,7 @@ __applyMode();new MutationObserver(__applyMode).observe(r,{attributes:true,attri
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
-const APPV="1.5";
+const APPV="1.6";
 const ZONES=["Centro","Colón / Alberti / Güemes","Independencia / Luro / San Juan","Otras zonas"];
 const RAW=[
 [0,"Santiago","Santiago del Estero 1785"],[0,"San Martin","San Martín 2120"],[0,"Belgrano","Belgrano 2347"],[0,"Santa Fe","Santa Fe 1721"],[0,"Corrientes","San Martín 2287"],[0,"Peatonal","San Martín 2510"],[0,"Rivadavia","Rivadavia 2280"],[0,"Buenos Aires","Buenos Aires 1725"],[0,"Entre Rios","San Martín 2218"],[0,"Manolo","Rivadavia 2380"],[0,"San Luis","Rivadavia 2672"],[0,"Farmacia","Belgrano 2426"],[0,"Loteria","Belgrano 2119"],[0,"Moreno","Moreno 2193"],[0,"Tribunales","Luro 2414"],[0,"Punta Iglesia","Boulevard PP Ramos y Alberdi"],[0,"Reggio","Corrientes 1761"],[0,"Cafeteria","Belgrano 2393"],[0,"Teatro","Luro 2232"],[0,"Sacoa","San Martín 2371"],[0,"Lafayette","San Martín 2670"],[0,"Tronador","Santiago del Estero 1703"],[0,"Manzo","Rivadavia 2810"],[0,"Fravega","Av. Luro 2356"],
@@ -522,7 +524,8 @@ function openAbs(edit,date){const cur=edit?ABS[edit]:"franco";let ty=cur||"franc
 $("kdl").innerHTML=KIOS.map(k=>`<option value="${esc(k.n)}">`).join("");
 
 const modal=$("modal"),sheet=$("sheet");
-const close=()=>modal.classList.remove("on");
+let updQ=null;
+const close=()=>{modal.classList.remove("on");if(updQ){const d=updQ;updQ=null;setTimeout(()=>updModal(d),250)}};
 function slideUp(){const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;try{if(rm){sheet.animate([{opacity:0},{opacity:1}],{duration:200});return}
   modal.animate([{backgroundColor:"rgba(0,0,0,0)"},{backgroundColor:"rgba(0,0,0,.5)"}],{duration:300,easing:"ease-out"});
   sheet.animate([{transform:"translateY(100%)"},{transform:"translateY(0)"}],{duration:380,easing:"cubic-bezier(.2,.9,.3,1)"})}catch(e){}}
@@ -783,9 +786,31 @@ function paintMode(){const dk=document.documentElement.classList.contains("dark"
 $("mode").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b)setMode(b.dataset.m)});
 new MutationObserver(paintMode).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
 paintMode();
-const NEWS=["En Configuración, tu nombre y legajo ahora se guardan con el botón “Guardar cambios”.","Las estadísticas se abren con una animación desde abajo.","Si borrás un turno o una ausencia sin querer, tocá “Deshacer” durante unos segundos.","El celular vibra al marcar un turno como realizado. Lo podés apagar en Configuración.","La versión de la app se ve abajo de todo en Configuración."];
+const NEWS=["Cuando haya una versión nueva, la app te avisa y la podés instalar desde acá con el botón “Actualizar”.","En Configuración también podés buscar actualizaciones a mano."];
 function news(){LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img src="logo-star.webp" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${NEWS.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
-setTimeout(()=>{$("splash").classList.add("out");if(!S.name&&!LS_("adt.welcomed")){LS_("adt.seenv",APPV);welcome()}else if(LS_("adt.seenv")!==APPV)news()},1600);
+/* --- actualizaciones (solo Android) --- */
+const CANUPD=!!(AND&&AND.checkUpdate&&AND.downloadUpdate&&AND.versionCode);let updManual=false,updBusy=false;
+function checkUpd(manual){if(!CANUPD||updBusy)return;updManual=!!manual;if(manual)toast("Buscando actualizaciones…");try{AND.checkUpdate()}catch(e){}}
+window.__adtUpd=txt=>{let d=null;try{d=txt?JSON.parse(txt):null}catch(e){}
+  if(!d||!d.code||!d.apk){if(updManual)toast("No pude buscar actualizaciones. Revisá tu conexión.");return}
+  let mine=0;try{mine=AND.versionCode()}catch(e){}
+  if(d.code<=mine){if(updManual)toast("Ya tenés la última versión");return}
+  if(modal.classList.contains("on")&&!updManual)updQ=d;else updModal(d)};
+function updModal(d){const notes=Array.isArray(d.notes)?d.notes:[];
+  sheet.innerHTML=`<div class="wel"><img src="logo-star.webp" alt=""><h3>Hay una actualización (${esc(String(d.version||""))})</h3></div>${notes.length?`<ul class="news">${notes.map(n=>`<li>${esc(String(n))}</li>`).join("")}</ul>`:""}<div id="updP" class="updp" hidden><div class="updb"><i id="updBar"></i></div><p class="note" id="updT">Descargando…</p></div><p class="note" id="updN">Tus turnos y datos se mantienen.</p><div class="acts" id="updA"><button class="btn o" id="updL">Más tarde</button><button class="btn r" id="updGo">Actualizar</button></div>`;
+  modal.classList.add("on");slideUp();$("updL").onclick=close;
+  $("updGo").onclick=()=>{updBusy=true;$("updP").hidden=false;$("updA").hidden=true;$("updN").hidden=true;$("updBar").style.width="0%";try{AND.downloadUpdate(d.apk)}catch(e){window.__adtUpdP(-1)}}}
+window.__adtUpdP=p=>{const bar=$("updBar"),t=$("updT"),a=$("updA");
+  if(p>=0&&p<100){if(bar)bar.style.width=p+"%";if(t)t.textContent="Descargando… "+p+"%";return}
+  if(p===-4){if(t)t.textContent="Descargando…";return}
+  if(p===100){updBusy=false;if(bar)bar.style.width="100%";if(t)t.textContent="Listo. Tocá “Instalar” en la pantalla de Android.";if(a){a.hidden=false;a.innerHTML=`<button class="btn o" id="updC">Cerrar</button>`;$("updC").onclick=close}return}
+  if(p===-2){if(t)t.textContent="Activá “Permitir de esta fuente” y volvé a la app. La instalación sigue sola.";return}
+  updBusy=false;
+  if(t)t.textContent=p===-3?"Sin ese permiso no se puede instalar. Probá de nuevo cuando quieras.":"No se pudo descargar. Revisá tu conexión y probá de nuevo.";
+  if(a){a.hidden=false;a.innerHTML=`<button class="btn o" id="updC">Cerrar</button>`;$("updC").onclick=close}};
+if(CANUPD){$("bUpd").hidden=false;$("bUpd").addEventListener("click",()=>checkUpd(true))}
+setTimeout(()=>checkUpd(false),2600);
+setTimeout(()=>{$("splash").classList.add("out");if(!S.name&&!LS_("adt.welcomed")){LS_("adt.seenv",APPV);welcome()}else if(LS_("adt.seenv")!==APPV){if(AND)news();else LS_("adt.seenv",APPV)}},1600);
 function welcome(){modal.dataset.lock="1";
   sheet.innerHTML=`<div class="wel"><img src="logo-star.webp" alt=""><h3>¡Bienvenido!</h3><p>Antes de empezar, contanos quién sos. Lo podés cambiar después en Configuración.</p></div><form class="f" id="wf"><label>Tu nombre<input id="wn" required maxlength="40" placeholder="Ej: Martin" autocomplete="name"></label><label>Número de legajo<input id="wl" required maxlength="12" inputmode="numeric" placeholder="Ej: 2611"></label><div class="acts"><button class="btn r">Continuar</button></div></form>`;
   modal.classList.add("on");setTimeout(()=>$("wn").focus(),100);

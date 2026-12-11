@@ -1,12 +1,9 @@
 {
-  "version": "1.5",
-  "code": 7,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v1.5.apk",
+  "version": "1.6",
+  "code": 8,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v1.6.apk",
   "notes": [
-    "En Configuración, tu nombre y legajo ahora se guardan con el botón “Guardar cambios”.",
-    "Las estadísticas se abren con una animación desde abajo.",
-    "Si borrás un turno o una ausencia sin querer, tocá “Deshacer” durante unos segundos.",
-    "El celular vibra al marcar un turno como realizado. Lo podés apagar en Configuración.",
-    "La versión de la app se ve abajo de todo en Configuración."
+    "Cuando haya una versión nueva, la app te avisa y la podés instalar desde acá con el botón “Actualizar”.",
+    "En Configuración también podés buscar actualizaciones a mano."
   ]
 }
