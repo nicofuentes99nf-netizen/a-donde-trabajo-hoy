@@ -3,11 +3,12 @@
 App para ver en qué kiosco trabajás hoy, tus horarios, tus horas del mes y cómo llegar a cada kiosco.
 
 ## Instalar en Android
-Descargá el APK de la última versión en [Releases](../../releases/latest) e instalalo. Cada versión nueva se instala encima de la anterior sin perder datos.
+Descargá el APK de la última versión en la carpeta [`apk/`](apk/) e instalalo. Cada versión nueva se instala encima de la anterior sin perder datos.
 
 ## Contenido
 - `android/`: la app de Android (WebView + avisos, alarma, widget).
 - `web/`: la versión web.
+- `apk/`: los APK de cada versión.
 - `version.json`: la última versión publicada. La app lo consulta para avisar cuando hay una actualización.
 
 La clave de firma no está en este repositorio.

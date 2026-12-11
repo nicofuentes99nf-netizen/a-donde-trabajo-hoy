@@ -1,7 +1,7 @@
 {
   "version": "1.5",
   "code": 7,
-  "apk": "https://github.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/releases/download/v1.5/A-donde-trabajo-hoy-v1.5.apk",
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v1.5.apk",
   "notes": [
     "En Configuración, tu nombre y legajo ahora se guardan con el botón “Guardar cambios”.",
     "Las estadísticas se abren con una animación desde abajo.",
