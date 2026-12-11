@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">¿A dónde trabajo hoy?</string>
+  <string name="widget_desc">Tu kiosco y horario de hoy, con cuenta regresiva</string>
+  <color name="ic_bg">#FFFFFF</color>
+  <color name="violet">#6D28D9</color>
+  <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@android:color/white</item>
+    <item name="android:statusBarColor">@color/violet</item>
+    <item name="android:navigationBarColor">@android:color/white</item>
+    <item name="android:colorAccent">@color/violet</item>
+    <item name="android:colorPrimary">@color/violet</item>
+  </style>
+</resources>
