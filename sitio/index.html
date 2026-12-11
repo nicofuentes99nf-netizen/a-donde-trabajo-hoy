@@ -136,6 +136,7 @@ nav.tabs a.on{color:var(--tint)}
 .load{margin:2px 0 14px}.load .btn{flex:1}
 .hbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .hello{margin:-6px 0 12px;font:600 20px "Barlow Condensed",sans-serif;color:var(--tint)}
+.getapp{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--red);border-radius:16px;padding:10px 10px 10px 14px;margin-bottom:14px}.getapp div{flex:1}.getapp b{display:block;font-size:16px}.getapp span{font-size:14px;color:var(--mut)}.getapp .btn{min-height:40px;padding:0 14px}.getapp .gx{background:none;border:0;color:var(--mut);font-size:24px;line-height:1;padding:4px;cursor:pointer}
 .remind{background:#f59e0b;color:#1d1730;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-weight:600}
 .q{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:6px;border-radius:50%;border:0;background:#fde68a;color:#78350f;font:800 14px Barlow,sans-serif;cursor:pointer;vertical-align:1px;padding:0}
 .q.w{background:#fff;color:#5b21b6}
@@ -221,6 +222,7 @@ __applyMode();new MutationObserver(__applyMode).observe(r,{attributes:true,attri
   <section class="view" id="v-hoy">
     <div class="top"><div class="brand"><img src="logo-star.webp" alt=""><h1>¿A dónde trabajo hoy?</h1></div><div class="hdr-r"><small id="today"></small></div></div>
     <p class="hello" id="hello"></p>
+    <div class="getapp" id="getApp" hidden><div><b>Instalá la app de Android</b><span>Con notificaciones, widget y alarma.</span></div><button class="btn r" id="getAppB">Instalar</button><button class="gx" id="getAppX" aria-label="Cerrar">×</button></div>
     <div id="remind"></div>
     <div id="sign"></div>
     <div class="xbox"><p><b>¿Hiciste horas extra?</b>Sumalas y se cuentan en tus horas del mes.</p><button class="btn r" id="bX">+ Extra</button></div>
@@ -299,6 +301,7 @@ __applyMode();new MutationObserver(__applyMode).observe(r,{attributes:true,attri
       <button class="btn danger" id="bWipe" style="margin-top:6px">Borrar todos mis datos</button>
     </div>
     <p class="note" style="text-align:center" id="ver"></p>
+    <button class="btn r" id="getApp2" type="button" style="display:block;margin:0 auto 10px" hidden>Instalar la app de Android</button>
     <p class="note" style="text-align:center;margin-top:-4px" id="webOnly" hidden>Estás usando la versión web. <a href="#" id="webOnlyL">¿Qué funciones no están acá?</a></p>
     <button class="btn o" id="bUpd" type="button" style="display:block;margin:0 auto 12px" hidden>Buscar actualizaciones</button>
   </section>
@@ -319,7 +322,7 @@ __applyMode();new MutationObserver(__applyMode).observe(r,{attributes:true,attri
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
-const APPV="1.6.2";
+const APPV="1.6.3";
 const ZONES=["Centro","Colón / Alberti / Güemes","Independencia / Luro / San Juan","Otras zonas"];
 const RAW=[
 [0,"Santiago","Santiago del Estero 1785"],[0,"San Martin","San Martín 2120"],[0,"Belgrano","Belgrano 2347"],[0,"Santa Fe","Santa Fe 1721"],[0,"Corrientes","San Martín 2287"],[0,"Peatonal","San Martín 2510"],[0,"Rivadavia","Rivadavia 2280"],[0,"Buenos Aires","Buenos Aires 1725"],[0,"Entre Rios","San Martín 2218"],[0,"Manolo","Rivadavia 2380"],[0,"San Luis","Rivadavia 2672"],[0,"Farmacia","Belgrano 2426"],[0,"Loteria","Belgrano 2119"],[0,"Moreno","Moreno 2193"],[0,"Tribunales","Luro 2414"],[0,"Punta Iglesia","Boulevard PP Ramos y Alberdi"],[0,"Reggio","Corrientes 1761"],[0,"Cafeteria","Belgrano 2393"],[0,"Teatro","Luro 2232"],[0,"Sacoa","San Martín 2371"],[0,"Lafayette","San Martín 2670"],[0,"Tronador","Santiago del Estero 1703"],[0,"Manzo","Rivadavia 2810"],[0,"Fravega","Av. Luro 2356"],
@@ -682,6 +685,13 @@ function webNotice(title,html){sheet.innerHTML=`<h3>${title}</h3>${html}<p class
 $("sNotif").addEventListener("change",()=>{S.notif=$("sNotif").checked;if(S.notif)askPerm();saveS();noteAvisos();
   if(S.notif&&!AND)webNotice("Avisos en la versión web","<p>Desde la web no se pueden mandar notificaciones al celular con la app cerrada. Lo que sí vas a ver es un aviso arriba en <b>Hoy</b> cuando falte poco para entrar y tengas la app abierta.</p>")});
 $("sAlarmB").addEventListener("click",()=>setAlarm());
+const ISAND=!AND&&/Android/i.test(navigator.userAgent);
+const APK_URL=/\.pages\.dev$/.test(location.hostname)?"A-donde-trabajo-hoy.apk":"https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy.apk";
+function getApp(){sheet.innerHTML=`<h3>Instalá la app de Android</h3><p>Tiene todo lo de la web y además notificaciones antes de entrar, el widget, la alarma y "Abrir con" para el Excel del mail.</p>
+<ol class="news" style="margin:10px 0"><li>Tocá <b>Descargar</b> y abrí el archivo cuando termine.</li><li>Si Android te avisa, tocá <b>Configuración</b> y activá <b>Permitir de esta fuente</b>.</li><li>Volvé y tocá <b>Instalar</b>.</li></ol>
+<p class="note">Tus turnos de la web no pasan solos a la app. Para llevarlos usá Exportar respaldo en Configuración y después Restaurar respaldo en la app.</p>
+<div class="acts"><button class="btn o" id="gaC">Ahora no</button><a class="btn r" id="gaD" href="${APK_URL}" download="A-donde-trabajo-hoy.apk">Descargar</a></div>`;modal.classList.add("on");$("gaC").onclick=close;$("gaD").onclick=()=>setTimeout(close,800)}
+if(ISAND){$("getApp2").hidden=false;$("getApp2").onclick=getApp;if(!LS_("adt.getapp.x"))$("getApp").hidden=false;$("getAppB").onclick=getApp;$("getAppX").onclick=()=>{LS_("adt.getapp.x","1");$("getApp").hidden=true}}
 $("webOnlyL").addEventListener("click",e=>{e.preventDefault();webNotice("Versión web","<p>La versión web tiene casi todo: turnos, horas, kioscos, reportes y notas.</p>")});
 $("sVib").addEventListener("change",()=>{S.vib=$("sVib").checked;saveS();if(S.vib)buzz();if(S.vib&&!AND&&(IOS||!navigator.vibrate))webNotice("Vibración en la versión web","<p>Este celular no deja que una página web vibre, así que acá no vas a sentir la vibración al marcar un turno.</p>")});
 $("sLead").addEventListener("change",()=>{S.lead=+$("sLead").value||2;saveS()});

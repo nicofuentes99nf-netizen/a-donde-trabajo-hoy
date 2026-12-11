@@ -4,3 +4,6 @@
   Cache-Control: no-cache
 /manifest.webmanifest
   Content-Type: application/manifest+json
+/A-donde-trabajo-hoy.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="A-donde-trabajo-hoy.apk"
