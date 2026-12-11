@@ -1,9 +1,8 @@
 {
-  "version": "1.6",
-  "code": 8,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v1.6.apk",
+  "version": "1.6.1",
+  "code": 9,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v1.6.1.apk",
   "notes": [
-    "Cuando haya una versión nueva, la app te avisa y la podés instalar desde acá con el botón “Actualizar”.",
-    "En Configuración también podés buscar actualizaciones a mano."
+    "La app tiene un logo nuevo."
   ]
 }
