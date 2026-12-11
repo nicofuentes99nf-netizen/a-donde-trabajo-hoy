@@ -8,6 +8,7 @@ Descargá el APK de la última versión en la carpeta [`apk/`](apk/) e instalalo
 ## Contenido
 - `android/`: la app de Android (WebView + avisos, alarma, widget).
 - `web/`: la versión web.
+- `sitio/`: la versión web lista para publicar en Cloudflare Pages (adondetrabajo.pages.dev), instalable en iPhone con "Agregar a inicio".
 - `apk/`: los APK de cada versión.
 - `version.json`: la última versión publicada. La app lo consulta para avisar cuando hay una actualización.
 
