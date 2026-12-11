@@ -1,8 +1,8 @@
 {
-  "version": "1.6.1",
-  "code": 9,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v1.6.1.apk",
+  "version": "1.6.2",
+  "code": 10,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v1.6.2.apk",
   "notes": [
-    "La app tiene un logo nuevo."
+    "La versión web ahora avisa qué funciones solo andan en la app de Android, para tus compañeros con iPhone."
   ]
 }

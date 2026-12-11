@@ -791,7 +791,7 @@ function paintMode(){const dk=document.documentElement.classList.contains("dark"
 $("mode").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b)setMode(b.dataset.m)});
 new MutationObserver(paintMode).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
 paintMode();
-const NEWS=["La app tiene un logo nuevo."];
+const NEWS=["La versión web ahora avisa qué funciones solo andan en la app de Android, para tus compañeros con iPhone."];
 function news(){LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img src="logo-star.webp" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${NEWS.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
 /* --- actualizaciones (solo Android) --- */
 const CANUPD=!!(AND&&AND.checkUpdate&&AND.downloadUpdate&&AND.versionCode);let updManual=false,updBusy=false;
