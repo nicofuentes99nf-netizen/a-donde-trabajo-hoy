@@ -1,9 +1,12 @@
 {
-  "version": "1.8",
-  "code": 12,
-  "min": 12,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v1.8.apk",
+  "version": "2.0",
+  "code": 13,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v2.0.apk",
   "notes": [
-    "Cuando salga una versión nueva importante, la app te va a pedir que actualices antes de seguir, así todos tienen siempre lo último."
+    "Configuración nueva y el horario fijo ahora está en Horarios.",
+    "¿Cerrás el kiosco? Te avisamos para empezar el cierre y para fichar y llevar las carpetas.",
+    "Aviso para sacar la basura, “¿Terminaste?” al salir y notas rápidas con aviso.",
+    "Hitos con trofeos, cuenta regresiva para tu franco y “Mi semana” para compartir.",
+    "Tema navideño y algunas sorpresas escondidas…"
   ]
 }
