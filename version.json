@@ -1,12 +1,10 @@
 {
-  "version": "2.0",
-  "code": 13,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v2.0.apk",
+  "version": "2.0.1",
+  "code": 14,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v2.0.1.apk",
   "notes": [
-    "Configuración nueva y el horario fijo ahora está en Horarios.",
-    "¿Cerrás el kiosco? Te avisamos para empezar el cierre y para fichar y llevar las carpetas.",
-    "Aviso para sacar la basura, “¿Terminaste?” al salir y notas rápidas con aviso.",
-    "Hitos con trofeos, cuenta regresiva para tu franco y “Mi semana” para compartir.",
-    "Tema navideño y algunas sorpresas escondidas…"
+    "Los hitos ahora tienen su propio botón en Horas, al lado de Estadísticas.",
+    "Ya se puede generar la imagen de “Mi semana”.",
+    "Arreglamos el sonido de los hitos y unos detalles de Configuración."
   ]
 }
