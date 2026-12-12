@@ -293,6 +293,11 @@ public class MainActivity extends Activity {
 
   @SuppressWarnings("deprecation")
   @Override public void onBackPressed() {
-    if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+    web.evaluateJavascript("(window.__back&&window.__back())?1:0", new ValueCallback<String>() {
+      @Override public void onReceiveValue(String v) {
+        if ("1".equals(v)) return;
+        if (web.canGoBack()) web.goBack(); else MainActivity.super.onBackPressed();
+      }
+    });
   }
 }
