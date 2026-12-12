@@ -231,6 +231,10 @@ public class MainActivity extends Activity {
       i.putExtra(AlarmClock.EXTRA_SKIP_UI, false);
       try { startActivity(i); return true; } catch (Exception e) { return false; }
     }
+    @JavascriptInterface public String takeDone() { return DoneReceiver.take(getApplicationContext()); }
+    @JavascriptInterface public boolean silent() {
+      try { android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE); return am.getRingerMode() != android.media.AudioManager.RINGER_MODE_NORMAL; } catch (Exception e) { return false; }
+    }
     @JavascriptInterface public void schedule(String json) { Sched.save(getApplicationContext(), json == null ? "[]" : json); }
     @JavascriptInterface public String notifState() {
       NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);

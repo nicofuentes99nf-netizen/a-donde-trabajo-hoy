@@ -17,7 +17,8 @@ import org.json.JSONObject;
 
 public final class Sched {
   static final String PREFS = "adt", KEY = "events", COUNT = "count";
-  static final String CH_N = "avisos", CH_A = "alarma2";
+  static final String CH_N = "avisos", CH_A = "alarma2", CH_F = "fin", CH_C = "cierre", CH_B = "basura", CH_Q = "notas";
+  static final int MAX = 100;
 
   static void save(Context c, String json) {
     c.getSharedPreferences(PREFS, 0).edit().putString(KEY, json).apply();
@@ -28,7 +29,7 @@ public final class Sched {
     SharedPreferences sp = c.getSharedPreferences(PREFS, 0);
     AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
     int old = sp.getInt(COUNT, 0);
-    for (int i = 0; i < Math.max(old, 60); i++) {
+    for (int i = 0; i < Math.max(old, MAX); i++) {
       PendingIntent pi = PendingIntent.getBroadcast(c, 1000 + i, new Intent(c, AlarmReceiver.class), PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
       if (pi != null) { am.cancel(pi); pi.cancel(); }
     }
@@ -36,7 +37,7 @@ public final class Sched {
     try {
       JSONArray a = new JSONArray(sp.getString(KEY, "[]"));
       long now = System.currentTimeMillis();
-      for (int i = 0; i < a.length() && n < 60; i++) {
+      for (int i = 0; i < a.length() && n < MAX; i++) {
         JSONObject e = a.getJSONObject(i);
         long at = e.optLong("at");
         if (at <= now) continue;
@@ -44,6 +45,9 @@ public final class Sched {
         it.putExtra("type", e.optString("type", "n"));
         it.putExtra("title", e.optString("title"));
         it.putExtra("text", e.optString("text"));
+        it.putExtra("ch", e.optString("ch", ""));
+        it.putExtra("act", e.optString("act", ""));
+        it.putExtra("sid", e.optString("sid", ""));
         it.putExtra("nid", 2000 + n);
         PendingIntent pi = PendingIntent.getBroadcast(c, 1000 + n, it, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
@@ -77,5 +81,15 @@ public final class Sched {
     a.setBypassDnd(true);
     a.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
     nm.createNotificationChannel(a);
+    ch(nm, CH_F, "¿Terminaste?", "Al terminar el turno, para marcarlo como realizado");
+    ch(nm, CH_C, "Cierre del kiosco", "Empezar el cierre y fichar la salida");
+    ch(nm, CH_B, "Basura", "Aviso para sacar la basura");
+    ch(nm, CH_Q, "Notas rápidas", "Avisos de tus notas");
+  }
+  private static void ch(NotificationManager nm, String id, String name, String desc) {
+    if (Build.VERSION.SDK_INT < 26) return;
+    NotificationChannel c = new NotificationChannel(id, name, NotificationManager.IMPORTANCE_HIGH);
+    c.setDescription(desc);
+    nm.createNotificationChannel(c);
   }
 }
