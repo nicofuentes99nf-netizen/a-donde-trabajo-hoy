@@ -196,6 +196,7 @@ nav.tabs a{font-size:12px;padding:6px 1px;white-space:nowrap}
 .toast.act button{background:none;border:0;color:var(--tint2,#c4b5fd);font:inherit;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:4px 2px;cursor:pointer}
 .news{margin:4px 0 0;padding-left:20px;display:grid;gap:10px;font-size:16px;line-height:1.35}
 .dark .toast.act button,:root.dark .toast.act button{color:#6d28d9}
+#force{position:fixed;inset:0;z-index:95;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 22px calc(24px + env(safe-area-inset-bottom));overflow-y:auto}#force[hidden]{display:none}#force .fb{width:100%;max-width:420px}#force .acts{display:flex;margin-top:16px}#force .acts .btn{flex:1}#force p{text-align:center}
 .updp{margin:12px 0 0}.updb{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.updb i{display:block;height:100%;width:0;background:var(--red);border-radius:99px;transition:width .2s}
 .tour{text-align:center}.tour .tsk{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font:600 14px Barlow,sans-serif}.tour .tsk button{background:none;border:0;color:var(--mut);font:600 14px Barlow,sans-serif;cursor:pointer;padding:6px 0}
 .tour .ill{height:220px;margin:12px 0 16px;border-radius:20px;background:var(--card);display:grid;place-items:center;position:relative;overflow:hidden}
@@ -333,7 +334,7 @@ __applyMode();new MutationObserver(__applyMode).observe(r,{attributes:true,attri
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
-const APPV="1.7";
+const APPV="1.8";
 const ZONES=["Centro","Colón / Alberti / Güemes","Independencia / Luro / San Juan","Otras zonas"];
 const RAW=[
 [0,"Santiago","Santiago del Estero 1785"],[0,"San Martin","San Martín 2120"],[0,"Belgrano","Belgrano 2347"],[0,"Santa Fe","Santa Fe 1721"],[0,"Corrientes","San Martín 2287"],[0,"Peatonal","San Martín 2510"],[0,"Rivadavia","Rivadavia 2280"],[0,"Buenos Aires","Buenos Aires 1725"],[0,"Entre Rios","San Martín 2218"],[0,"Manolo","Rivadavia 2380"],[0,"San Luis","Rivadavia 2672"],[0,"Farmacia","Belgrano 2426"],[0,"Loteria","Belgrano 2119"],[0,"Moreno","Moreno 2193"],[0,"Tribunales","Luro 2414"],[0,"Punta Iglesia","Boulevard PP Ramos y Alberdi"],[0,"Reggio","Corrientes 1761"],[0,"Cafeteria","Belgrano 2393"],[0,"Teatro","Luro 2232"],[0,"Sacoa","San Martín 2371"],[0,"Lafayette","San Martín 2670"],[0,"Tronador","Santiago del Estero 1703"],[0,"Manzo","Rivadavia 2810"],[0,"Fravega","Av. Luro 2356"],
@@ -820,7 +821,7 @@ function paintMode(){const dk=document.documentElement.classList.contains("dark"
 $("mode").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b)setMode(b.dataset.m)});
 new MutationObserver(paintMode).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
 paintMode();
-const NEWS=["“Cómo llegar” ahora te muestra el recorrido hasta el kiosco y vos elegís si vas en auto, colectivo, caminando o en bici.","Nuevo botón Sugerencias en Configuración, para mandarnos ideas o avisar si algo falla.","Los que recién instalan la app ven un recorrido corto que explica cómo usarla."];
+const NEWS=["Cuando salga una versión nueva importante, la app te va a pedir que actualices antes de seguir, así todos tienen siempre lo último."];
 function news(){LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img src="logo-star.webp" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${NEWS.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
 /* --- actualizaciones (solo Android) --- */
 const CANUPD=!!(AND&&AND.checkUpdate&&AND.downloadUpdate&&AND.versionCode);let updManual=false,updBusy=false;
@@ -829,12 +830,32 @@ window.__adtUpd=txt=>{let d=null;try{d=txt?JSON.parse(txt):null}catch(e){}
   if(!d||!d.code||!d.apk){if(updManual)toast("No pude buscar actualizaciones. Revisá tu conexión.");return}
   let mine=0;try{mine=AND.versionCode()}catch(e){}
   if(d.code<=mine){if(updManual)toast("Ya tenés la última versión");return}
+  const min=Number.isFinite(+d.min)&&d.min!==null&&d.min!==""?+d.min:d.code;
+  if(mine>0&&mine<min){forceUpd(d);return}
   if(modal.classList.contains("on")&&!updManual)updQ=d;else updModal(d)};
+/* actualización obligatoria: tapa la app hasta instalar la versión nueva */
+let forced=null;
+function forceUpd(d){forced=d;updQ=null;let o=$("force");if(!o){o=document.createElement("div");o.id="force";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.appendChild(o)}
+  if(updBusy&&o.querySelector("#updP"))return;
+  const notes=Array.isArray(d.notes)?d.notes:[];
+  o.innerHTML=`<div class="fb"><div class="wel"><img src="logo-star.webp" alt=""><h3>Actualizá la app para seguir</h3></div><p class="note">Salió la versión ${esc(String(d.version||""))}. Para seguir usando la app tenés que actualizarla. Tus turnos y datos se mantienen.</p>${notes.length?`<ul class="news">${notes.map(n=>`<li>${esc(String(n))}</li>`).join("")}</ul>`:""}<div id="updP" class="updp" hidden><div class="updb"><i id="updBar"></i></div><p class="note" id="updT">Descargando…</p></div><div class="acts" id="updA"><button class="btn r" id="updGo">Actualizar</button></div></div>`;
+  o.hidden=false;modal.classList.remove("on");sheet.innerHTML="";try{document.activeElement&&document.activeElement.blur()}catch(e){}
+  $("updGo").onclick=forceGo}
+function forceGo(){if(!forced)return;updBusy=true;$("updP").hidden=false;$("updA").hidden=true;$("updBar").style.width="0%";$("updT").textContent="Descargando…";try{AND.downloadUpdate(forced.apk)}catch(e){window.__adtUpdP(-1)}}
 function updModal(d){const notes=Array.isArray(d.notes)?d.notes:[];
   sheet.innerHTML=`<div class="wel"><img src="logo-star.webp" alt=""><h3>Hay una actualización (${esc(String(d.version||""))})</h3></div>${notes.length?`<ul class="news">${notes.map(n=>`<li>${esc(String(n))}</li>`).join("")}</ul>`:""}<div id="updP" class="updp" hidden><div class="updb"><i id="updBar"></i></div><p class="note" id="updT">Descargando…</p></div><p class="note" id="updN">Tus turnos y datos se mantienen.</p><div class="acts" id="updA"><button class="btn o" id="updL">Más tarde</button><button class="btn r" id="updGo">Actualizar</button></div>`;
   modal.classList.add("on");slideUp();$("updL").onclick=close;
   $("updGo").onclick=()=>{updBusy=true;$("updP").hidden=false;$("updA").hidden=true;$("updN").hidden=true;$("updBar").style.width="0%";try{AND.downloadUpdate(d.apk)}catch(e){window.__adtUpdP(-1)}}}
 window.__adtUpdP=p=>{const bar=$("updBar"),t=$("updT"),a=$("updA");
+  if(forced&&$("force")&&!$("force").hidden){
+    if(p>=0&&p<100){if(bar)bar.style.width=p+"%";if(t)t.textContent="Descargando… "+p+"%";return}
+    if(p===-4){if(t)t.textContent="Descargando…";return}
+    if(p===-2){if(t)t.textContent="Activá “Permitir de esta fuente” y volvé a la app. La instalación sigue sola.";return}
+    updBusy=false;
+    if(p===100){if(bar)bar.style.width="100%";if(t)t.textContent="Listo. Tocá “Instalar” en la pantalla de Android. Si la cerraste, tocá Actualizar de nuevo."}
+    else if(t)t.textContent=p===-3?"Para actualizar hay que permitir instalar desde esta app. Tocá Actualizar y activalo.":"No se pudo descargar. Revisá tu conexión y tocá Actualizar de nuevo.";
+    if(a){a.hidden=false;a.innerHTML=`<button class="btn r" id="updGo">Actualizar</button>`;$("updGo").onclick=forceGo}
+    return}
   if(p>=0&&p<100){if(bar)bar.style.width=p+"%";if(t)t.textContent="Descargando… "+p+"%";return}
   if(p===-4){if(t)t.textContent="Descargando…";return}
   if(p===100){updBusy=false;if(bar)bar.style.width="100%";if(t)t.textContent="Listo. Tocá “Instalar” en la pantalla de Android.";if(a){a.hidden=false;a.innerHTML=`<button class="btn o" id="updC">Cerrar</button>`;$("updC").onclick=close}return}
@@ -844,6 +865,7 @@ window.__adtUpdP=p=>{const bar=$("updBar"),t=$("updT"),a=$("updA");
   if(a){a.hidden=false;a.innerHTML=`<button class="btn o" id="updC">Cerrar</button>`;$("updC").onclick=close}};
 if(CANUPD){$("bUpd").hidden=false;$("bUpd").addEventListener("click",()=>checkUpd(true))}
 setTimeout(()=>checkUpd(false),2600);
+let lastUpdChk=Date.now();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&CANUPD&&!updBusy&&Date.now()-lastUpdChk>36e5){lastUpdChk=Date.now();checkUpd(false)}});
 function startFlow(){if(!LS_("adt.disc")){disclaimer();return}
   if(!S.name&&!LS_("adt.welcomed")){LS_("adt.seenv",APPV);welcome();return}
   if(LS_("adt.seenv")!==APPV){if(AND)news();else LS_("adt.seenv",APPV)}}

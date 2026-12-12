@@ -1,10 +1,9 @@
 {
-  "version": "1.7",
-  "code": 11,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v1.7.apk",
+  "version": "1.8",
+  "code": 12,
+  "min": 12,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v1.8.apk",
   "notes": [
-    "“Cómo llegar” ahora te muestra el recorrido hasta el kiosco y vos elegís si vas en auto, colectivo, caminando o en bici.",
-    "Nuevo botón Sugerencias en Configuración, para mandarnos ideas o avisar si algo falla.",
-    "Los que recién instalan la app ven un recorrido corto que explica cómo usarla."
+    "Cuando salga una versión nueva importante, la app te va a pedir que actualices antes de seguir, así todos tienen siempre lo último."
   ]
 }
