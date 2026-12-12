@@ -1,10 +1,8 @@
 {
-  "version": "2.0.1",
-  "code": 14,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v2.0.1.apk",
+  "version": "2.0.2",
+  "code": 15,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v2.0.2.apk",
   "notes": [
-    "Los hitos ahora tienen su propio botón en Horas, al lado de Estadísticas.",
-    "Ya se puede generar la imagen de “Mi semana”.",
-    "Arreglamos el sonido de los hitos y unos detalles de Configuración."
+    "El botón “atrás” del celular ahora cierra primero el menú que tengas abierto."
   ]
 }
