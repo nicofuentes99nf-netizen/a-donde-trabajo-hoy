@@ -97,6 +97,7 @@ public class MainActivity extends Activity {
     s.setAllowFileAccess(true);
     s.setAllowContentAccess(true);
     s.setTextZoom(100);
+    s.setMediaPlaybackRequiresUserGesture(false);
     s.setSupportMultipleWindows(false);
     web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
     web.setWebViewClient(new WebViewClient() {
