@@ -491,7 +491,7 @@ __applyMode();new MutationObserver(function(){__applyMode()}).observe(r,{attribu
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
-const APPV="2.0.4";
+const APPV="2.0.5";
 const ZONES=["Centro","Colón / Alberti / Güemes","Independencia / Luro / San Juan","Otras zonas"];
 const RAW=[
 [0,"Santiago","Santiago del Estero 1785"],[0,"San Martin","San Martín 2120"],[0,"Belgrano","Belgrano 2347"],[0,"Santa Fe","Santa Fe 1721"],[0,"Corrientes","San Martín 2287"],[0,"Peatonal","San Martín 2510"],[0,"Rivadavia","Rivadavia 2280"],[0,"Buenos Aires","Buenos Aires 1725"],[0,"Entre Rios","San Martín 2218"],[0,"Manolo","Rivadavia 2380"],[0,"San Luis","Rivadavia 2672"],[0,"Farmacia","Belgrano 2426"],[0,"Loteria","Belgrano 2119"],[0,"Moreno","Moreno 2193"],[0,"Tribunales","Luro 2414"],[0,"Punta Iglesia","Boulevard PP Ramos y Alberdi"],[0,"Reggio","Corrientes 1761"],[0,"Cafeteria","Belgrano 2393"],[0,"Teatro","Luro 2232"],[0,"Sacoa","San Martín 2371"],[0,"Lafayette","San Martín 2670"],[0,"Tronador","Santiago del Estero 1703"],[0,"Manzo","Rivadavia 2810"],[0,"Fravega","Av. Luro 2356"],
@@ -1399,9 +1399,10 @@ function paintMode(){}
 const NEWS=["Configuración nueva: cada sección es un botón que se abre desde abajo.","El horario fijo ahora está en Horarios, con “Copiar a todos” para cargarlo más rápido.","¿Cerrás el kiosco? Marcalo en Hoy y te avisamos para empezar el cierre y para fichar y llevar las carpetas.","Aviso para sacar la basura a las 19 h, si estás de turno.","“¿Terminaste?”: al salir te llega un aviso para marcar el turno con un toque.","Notas rápidas en Hoy, con aviso a la hora que elijas.","Hitos en Horas, con trofeos de bronce, plata y oro.","Cuenta regresiva para tu próximo franco o tus vacaciones.","“Mi semana” en Horarios: una imagen con tus turnos para compartir.","Tema navideño del 1/12 al 6/1.","¡Secreto! Hay algo escondido en Configuración…"];
 const NEWS202=["El botón “atrás” del celular ahora cierra primero el menú que tengas abierto."];
 const NEWS203=["Los menús ahora bajan con una animación al cerrarse."];
+const NEWS205=["Las notas ahora respetan los saltos de línea: si apretás Enter, la nota baja un renglón."];
 const NEWS204=["Ahora podés deslizar el dedo a los costados para pasar de una pestaña a otra."];
 const NEWS201=["Los hitos ahora tienen su propio botón en Horas, al lado de Estadísticas.","Ya se puede generar la imagen de “Mi semana”.","Arreglamos el sonido de los hitos y unos detalles de Configuración."];
-function news(){const sv=String(LS_("adt.seenv")||""),L=sv==="2.0.3"?NEWS204:sv==="2.0.2"?NEWS204.concat(NEWS203):sv==="2.0.1"?NEWS204.concat(NEWS203,NEWS202):sv.startsWith("2.0")?NEWS204.concat(NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img src="logo-star.webp" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
+function news(){const sv=String(LS_("adt.seenv")||""),L=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img src="logo-star.webp" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
 /* --- actualizaciones (solo Android) --- */
 const CANUPD=!!(AND&&AND.checkUpdate&&AND.downloadUpdate&&AND.versionCode);let updManual=false,updBusy=false;
 function checkUpd(manual){if(!CANUPD||updBusy)return;updManual=!!manual;if(manual)toast("Buscando actualizaciones…");try{AND.checkUpdate()}catch(e){}}

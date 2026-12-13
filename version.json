@@ -1,8 +1,8 @@
 {
-  "version": "2.0.4",
-  "code": 17,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v2.0.4.apk",
+  "version": "2.0.5",
+  "code": 18,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v2.0.5.apk",
   "notes": [
-    "Ahora podés deslizar el dedo a los costados para pasar de una pestaña a otra."
+    "Las notas ahora respetan los saltos de línea: si apretás Enter, la nota baja un renglón."
   ]
 }
