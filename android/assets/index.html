@@ -496,7 +496,7 @@ __applyMode();new MutationObserver(function(){__applyMode()}).observe(r,{attribu
 <script src="xlsx.full.min.js"></script>
 <script>
 {
-const APPV="2.0.3";
+const APPV="2.0.4";
 const ZONES=["Centro","Colón / Alberti / Güemes","Independencia / Luro / San Juan","Otras zonas"];
 const RAW=[
 [0,"Santiago","Santiago del Estero 1785"],[0,"San Martin","San Martín 2120"],[0,"Belgrano","Belgrano 2347"],[0,"Santa Fe","Santa Fe 1721"],[0,"Corrientes","San Martín 2287"],[0,"Peatonal","San Martín 2510"],[0,"Rivadavia","Rivadavia 2280"],[0,"Buenos Aires","Buenos Aires 1725"],[0,"Entre Rios","San Martín 2218"],[0,"Manolo","Rivadavia 2380"],[0,"San Luis","Rivadavia 2672"],[0,"Farmacia","Belgrano 2426"],[0,"Loteria","Belgrano 2119"],[0,"Moreno","Moreno 2193"],[0,"Tribunales","Luro 2414"],[0,"Punta Iglesia","Boulevard PP Ramos y Alberdi"],[0,"Reggio","Corrientes 1761"],[0,"Cafeteria","Belgrano 2393"],[0,"Teatro","Luro 2232"],[0,"Sacoa","San Martín 2371"],[0,"Lafayette","San Martín 2670"],[0,"Tronador","Santiago del Estero 1703"],[0,"Manzo","Rivadavia 2810"],[0,"Fravega","Av. Luro 2356"],
@@ -1371,11 +1371,25 @@ const ORD=["hoy","horarios","horas","kioscos","ajustes"];
 function route(force){const v=typeof force==="string"?force:(location.hash||"#hoy").slice(1);const ok=ORD.includes(v)?v:"hoy";
   const prev=document.querySelector(".view.on");const pv=prev?prev.id.slice(2):null;
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+ok));
-  const nv=$("v-"+ok);if(pv&&pv!==ok&&nv.animate){const dir=ORD.indexOf(ok)>ORD.indexOf(pv)?1:-1;const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
-    nv.animate(rm?[{opacity:0},{opacity:1}]:[{opacity:0,transform:`translate3d(${dir*28}px,0,0)`},{opacity:1,transform:"translate3d(0,0,0)"}],{duration:rm?220:320,easing:"cubic-bezier(.2,.8,.2,1)"})}
+  const nv=$("v-"+ok);const sw=window.__swIn;window.__swIn=0;if(pv&&pv!==ok&&nv.animate){const dir=ORD.indexOf(ok)>ORD.indexOf(pv)?1:-1;const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    nv.animate(rm?[{opacity:0},{opacity:1}]:sw?[{opacity:.3,transform:`translate3d(${dir*innerWidth*.6}px,0,0)`},{opacity:1,transform:"translate3d(0,0,0)"}]:[{opacity:0,transform:`translate3d(${dir*28}px,0,0)`},{opacity:1,transform:"translate3d(0,0,0)"}],{duration:rm?220:sw?260:320,easing:"cubic-bezier(.2,.8,.2,1)"})}
   if(ok==="ajustes")renderAj();
   document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===ok));window.scrollTo(0,0)}
 window.addEventListener("hashchange",route);
+/* --- deslizar entre pestañas --- */
+{let sx=0,sy=0,st=0,dx=0,lk=0,sv=null,busy=false;window.__swIn=0;
+const cur=()=>{const v=(location.hash||"#hoy").slice(1);return ORD.includes(v)?v:"hoy"};
+const noSw=t=>modal.classList.contains("on")||!$("game").hidden||!$("achO").hidden||!!(t.closest&&t.closest(".chips,input,textarea,select,canvas,nav.tabs,#toast,[data-noswipe]"));
+addEventListener("touchstart",e=>{if(busy||e.touches.length>1||noSw(e.target)){lk=-1;return}const p=e.touches[0];sx=p.clientX;sy=p.clientY;st=performance.now();dx=0;lk=0;sv=document.querySelector(".view.on")},{passive:true});
+addEventListener("touchmove",e=>{if(lk<0||!sv)return;const p=e.touches[0],x=p.clientX-sx,y=p.clientY-sy;
+  if(!lk){if(Math.abs(x)<12&&Math.abs(y)<12)return;lk=Math.abs(x)>Math.abs(y)*1.4?1:-1;if(lk<0)return}
+  const i=ORD.indexOf(cur());dx=(x>0&&i===0)||(x<0&&i===ORD.length-1)?x/4:x;
+  sv.style.transition="none";sv.style.transform=`translate3d(${dx}px,0,0)`;sv.style.opacity=String(1-Math.min(.5,Math.abs(dx)/innerWidth*.7));if(e.cancelable)e.preventDefault()},{passive:false});
+const endSw=()=>{if(lk!==1||!sv){lk=0;return}lk=0;const v=sv;sv=null;const i=ORD.indexOf(cur()),w=innerWidth,fast=Math.abs(dx)/(performance.now()-st)>.45,dir=dx<0?1:-1,ni=i+dir;
+  if((Math.abs(dx)>w*.28||(fast&&Math.abs(dx)>40))&&ni>=0&&ni<ORD.length){busy=true;v.style.transition="transform .18s ease-in,opacity .18s ease-in";v.style.transform=`translate3d(${-dir*w}px,0,0)`;v.style.opacity="0";
+    setTimeout(()=>{v.style.transition=v.style.transform=v.style.opacity="";window.__swIn=dir;location.hash="#"+ORD[ni];busy=false},180)}
+  else{v.style.transition="transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s";v.style.transform="";v.style.opacity="";setTimeout(()=>{v.style.transition=""},260)}};
+addEventListener("touchend",endSw,{passive:true});addEventListener("touchcancel",endSw,{passive:true});}
 window.__back=function(){try{const f=$("force");if(f&&f.offsetParent!==null)return true;
   if(!$("game").hidden){$("gx").click();return true}
   const o=$("achO");if(!o.hidden){if(o.onclick)o.onclick();return true}
@@ -1390,8 +1404,9 @@ function paintMode(){}
 const NEWS=["Configuración nueva: cada sección es un botón que se abre desde abajo.","El horario fijo ahora está en Horarios, con “Copiar a todos” para cargarlo más rápido.","¿Cerrás el kiosco? Marcalo en Hoy y te avisamos para empezar el cierre y para fichar y llevar las carpetas.","Aviso para sacar la basura a las 19 h, si estás de turno.","“¿Terminaste?”: al salir te llega un aviso para marcar el turno con un toque.","Notas rápidas en Hoy, con aviso a la hora que elijas.","Hitos en Horas, con trofeos de bronce, plata y oro.","Cuenta regresiva para tu próximo franco o tus vacaciones.","“Mi semana” en Horarios: una imagen con tus turnos para compartir.","Tema navideño del 1/12 al 6/1.","¡Secreto! Hay algo escondido en Configuración…"];
 const NEWS202=["El botón “atrás” del celular ahora cierra primero el menú que tengas abierto."];
 const NEWS203=["Los menús ahora bajan con una animación al cerrarse."];
+const NEWS204=["Ahora podés deslizar el dedo a los costados para pasar de una pestaña a otra."];
 const NEWS201=["Los hitos ahora tienen su propio botón en Horas, al lado de Estadísticas.","Ya se puede generar la imagen de “Mi semana”.","Arreglamos el sonido de los hitos y unos detalles de Configuración."];
-function news(){const sv=String(LS_("adt.seenv")||""),L=sv==="2.0.2"?NEWS203:sv==="2.0.1"?NEWS203.concat(NEWS202):sv.startsWith("2.0")?NEWS203.concat(NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img src="logo-star.webp" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
+function news(){const sv=String(LS_("adt.seenv")||""),L=sv==="2.0.3"?NEWS204:sv==="2.0.2"?NEWS204.concat(NEWS203):sv==="2.0.1"?NEWS204.concat(NEWS203,NEWS202):sv.startsWith("2.0")?NEWS204.concat(NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img src="logo-star.webp" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
 /* --- actualizaciones (solo Android) --- */
 const CANUPD=!!(AND&&AND.checkUpdate&&AND.downloadUpdate&&AND.versionCode);let updManual=false,updBusy=false;
 function checkUpd(manual){if(!CANUPD||updBusy)return;updManual=!!manual;if(manual)toast("Buscando actualizaciones…");try{AND.checkUpdate()}catch(e){}}
