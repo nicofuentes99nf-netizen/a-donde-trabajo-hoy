@@ -1,4 +1,6 @@
-# ¿A dónde trabajo hoy?
+# Turnito
+
+(Antes “¿A dónde trabajo hoy?”.) Hecho por Nico Fuentes y Claude “Claudito” · 2026.
 
 App para ver en qué kiosco trabajás hoy, tus horarios, tus horas del mes y cómo llegar a cada kiosco.
 

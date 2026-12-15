@@ -1,6 +1,7 @@
 {
-  "name": "¿A dónde trabajo hoy?",
-  "short_name": "Dónde trabajo",
+  "name": "Turnito",
+  "short_name": "Turnito",
+  "description": "¿A qué kiosco te toca hoy y en qué horario?",
   "lang": "es-AR",
   "start_url": "/",
   "scope": "/",
