@@ -1,8 +1,11 @@
 {
-  "version": "2.0.5",
-  "code": 18,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v2.0.5.apk",
+  "version": "2.5",
+  "code": 19,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v2.5.apk",
   "notes": [
-    "Las notas ahora respetan los saltos de línea: si apretás Enter, la nota baja un renglón."
+    "Kioscos: arriba del buscador aparece el kiosco más cercano a vos, con los metros y “Cómo llegar”.",
+    "“Armar ruta” en Kioscos: cargás los fletes entre kioscos y la app arma el recorrido más corto, caminando o en auto, y lo abre en Google Maps.",
+    "Aviso de fin de turno (en Configuración): al tocar “Terminé mi turno” le avisás a tu familia por WhatsApp o SMS.",
+    "Lo nuevo lleva un cartelito “NUEVO” hasta que lo tocás."
   ]
 }

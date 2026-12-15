@@ -25,6 +25,11 @@ import android.widget.Toast;
 public class MainActivity extends Activity {
   private static final int PICK = 41;
   private static final int SAVE = 42;
+  private static final int CONTACT = 43;
+  private static final int PERM_LOC = 8, PERM_SMS = 9;
+  private android.location.LocationManager lm;
+  private android.location.LocationListener locL;
+  private boolean locWanted = false;
   private byte[] saveBytes;
   private WebView web;
   private ValueCallback<Uri[]> pending;
@@ -84,7 +89,8 @@ public class MainActivity extends Activity {
     web.evaluateJavascript("window.__adtImport&&window.__adtImport('" + b + "')", null);
   }
 
-  @Override protected void onNewIntent(Intent in) { super.onNewIntent(in); setIntent(in); takeFile(in); }
+  @Override protected void onNewIntent(Intent in) { super.onNewIntent(in); setIntent(in); takeFile(in); takeDoneIntent(in); }
+  @Override protected void onPause() { super.onPause(); locOff(); }
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -130,6 +136,7 @@ public class MainActivity extends Activity {
     if (b != null) web.restoreState(b);
     else web.loadUrl("file:///android_asset/index.html");
     takeFile(getIntent());
+    takeDoneIntent(getIntent());
   }
 
   private boolean openOutside(Uri u) {
@@ -149,6 +156,18 @@ public class MainActivity extends Activity {
       saveBytes = null;
       return;
     }
+    if (req == CONTACT) {
+      String name = null, num = null;
+      if (res == RESULT_OK && data != null && data.getData() != null) {
+        android.database.Cursor c = null;
+        try {
+          c = getContentResolver().query(data.getData(), new String[]{android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER}, null, null, null);
+          if (c != null && c.moveToFirst()) { name = c.getString(0); num = c.getString(1); }
+        } catch (Exception e) {} finally { if (c != null) c.close(); }
+      }
+      js("window.__adtContact&&window.__adtContact(" + (name == null ? "null" : org.json.JSONObject.quote(name)) + "," + (num == null ? "null" : org.json.JSONObject.quote(num)) + ")");
+      return;
+    }
     if (req == PICK) {
       Uri[] r = null;
       if (res == RESULT_OK && data != null) {
@@ -164,6 +183,7 @@ public class MainActivity extends Activity {
 
   @Override protected void onResume() {
     super.onResume();
+    if (locWanted) locOn();
     if (web != null) web.evaluateJavascript("window.__adtResume&&window.__adtResume()", null);
     if (pendingInstall) {
       if (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls()) installUpdate();
@@ -171,8 +191,107 @@ public class MainActivity extends Activity {
     }
   }
 
+  /* ---- 2.5: ubicación (solo mientras estás en Kioscos; se usa en el celu para calcular distancias) ---- */
+  private boolean hasLoc() {
+    return Build.VERSION.SDK_INT < 23 || checkSelfPermission("android.permission.ACCESS_FINE_LOCATION") == android.content.pm.PackageManager.PERMISSION_GRANTED
+      || checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") == android.content.pm.PackageManager.PERMISSION_GRANTED;
+  }
+  private void sendLoc(android.location.Location l) {
+    if (l == null) return;
+    js("window.__adtLoc&&window.__adtLoc(" + l.getLatitude() + "," + l.getLongitude() + "," + (l.hasAccuracy() ? l.getAccuracy() : 0) + ")");
+  }
+  @SuppressWarnings("MissingPermission")
+  private void locOn() {
+    if (!hasLoc()) return;
+    if (lm == null) lm = (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
+    if (lm == null) return;
+    locOff();
+    android.location.Location best = null;
+    for (String pr : new String[]{"gps", "network", "passive"}) {
+      try { android.location.Location l = lm.getLastKnownLocation(pr); if (l != null && (best == null || l.getTime() > best.getTime())) best = l; } catch (Exception e) {}
+    }
+    if (best != null && System.currentTimeMillis() - best.getTime() < 30 * 60000L) sendLoc(best);
+    locL = new android.location.LocationListener() {
+      @Override public void onLocationChanged(android.location.Location l) { sendLoc(l); }
+      @Override public void onStatusChanged(String p, int st, Bundle b) {}
+      @Override public void onProviderEnabled(String p) {}
+      @Override public void onProviderDisabled(String p) {}
+    };
+    for (String pr : new String[]{"network", "gps"}) {
+      try { if (lm.isProviderEnabled(pr)) lm.requestLocationUpdates(pr, 4000, 10, locL, getMainLooper()); } catch (Exception e) {}
+    }
+  }
+  private void locOff() { if (lm != null && locL != null) { try { lm.removeUpdates(locL); } catch (Exception e) {} } locL = null; }
+  private String smsState() {
+    if (Build.VERSION.SDK_INT < 23 || checkSelfPermission("android.permission.SEND_SMS") == android.content.pm.PackageManager.PERMISSION_GRANTED) return "granted";
+    return getSharedPreferences(Sched.PREFS, 0).getBoolean("askSms", false) && !shouldShowRequestPermissionRationale("android.permission.SEND_SMS") ? "blocked" : "ask";
+  }
+  @Override public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+    boolean ok = res != null && res.length > 0;
+    if (ok) for (int r : res) if (r != android.content.pm.PackageManager.PERMISSION_GRANTED) { ok = false; }
+    if (req == PERM_LOC) {
+      ok = hasLoc();
+      js("window.__adtLocPerm&&window.__adtLocPerm('" + (ok ? "granted" : "denied") + "')");
+      if (ok && locWanted) locOn();
+    } else if (req == PERM_SMS) js("window.__adtSmsPerm&&window.__adtSmsPerm('" + (ok ? "granted" : "denied") + "')");
+  }
+  /* "Marcar realizado" de la notificación con aviso por WhatsApp: marca el turno y abre WhatsApp con el mensaje */
+  private void takeDoneIntent(Intent in) {
+    if (in == null) return;
+    String sid = in.getStringExtra("adtDone");
+    if (sid == null) return;
+    in.removeExtra("adtDone");
+    DoneReceiver.add(this, sid);
+    ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(in.getIntExtra("nid", 0));
+    String u = in.getStringExtra("adtUrl");
+    if (u != null && u.startsWith("https://wa.me/")) {
+      try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception e) { Toast.makeText(this, "No encontré WhatsApp", Toast.LENGTH_LONG).show(); }
+    }
+    if (ready) js("window.__adtResume&&window.__adtResume()");
+  }
+
   final class Bridge {
     @JavascriptInterface public String platform() { return "android"; }
+    @JavascriptInterface public String locState() {
+      if (hasLoc()) return "granted";
+      return getSharedPreferences(Sched.PREFS, 0).getBoolean("askLoc", false) && !shouldShowRequestPermissionRationale("android.permission.ACCESS_FINE_LOCATION") ? "blocked" : "ask";
+    }
+    @JavascriptInterface public void locStart() {
+      runOnUiThread(new Runnable() { @Override public void run() {
+        locWanted = true;
+        if (hasLoc()) { locOn(); return; }
+        if (Build.VERSION.SDK_INT >= 23) {
+          getSharedPreferences(Sched.PREFS, 0).edit().putBoolean("askLoc", true).apply();
+          requestPermissions(new String[]{"android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"}, PERM_LOC);
+        }
+      }});
+    }
+    @JavascriptInterface public void locStop() { runOnUiThread(new Runnable() { @Override public void run() { locWanted = false; locOff(); } }); }
+    @JavascriptInterface public void openAppSettings() {
+      try { startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } catch (Exception e) {}
+    }
+    @JavascriptInterface public void openUrl(final String url) {
+      runOnUiThread(new Runnable() { @Override public void run() { if (url != null && url.startsWith("https://")) openOutside(Uri.parse(url)); } });
+    }
+    @JavascriptInterface public void pickContact() {
+      runOnUiThread(new Runnable() { @Override public void run() {
+        try { startActivityForResult(new Intent(Intent.ACTION_PICK, android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI), CONTACT); }
+        catch (Exception e) { js("window.__adtContact&&window.__adtContact(null,null)"); Toast.makeText(MainActivity.this, "No pude abrir tus contactos", Toast.LENGTH_SHORT).show(); }
+      }});
+    }
+    @JavascriptInterface public String smsState() { return MainActivity.this.smsState(); }
+    @JavascriptInterface public void requestSms() {
+      if (Build.VERSION.SDK_INT >= 23) runOnUiThread(new Runnable() { @Override public void run() {
+        if ("blocked".equals(MainActivity.this.smsState())) { Toast.makeText(MainActivity.this, "Activá el permiso de SMS en los ajustes del celular", Toast.LENGTH_LONG).show(); new Bridge().openAppSettings(); return; }
+        getSharedPreferences(Sched.PREFS, 0).edit().putBoolean("askSms", true).apply();
+        requestPermissions(new String[]{"android.permission.SEND_SMS"}, PERM_SMS);
+      }});
+    }
+    /* devuelve cuántos SMS salieron, o -1 si falta el permiso */
+    @JavascriptInterface public int sendSms(String numsJson, String text) {
+      if (!"granted".equals(MainActivity.this.smsState())) return -1;
+      return DoneReceiver.sms(getApplicationContext(), numsJson, text);
+    }
     @JavascriptInterface public int versionCode() { return myCode(); }
     @JavascriptInterface public void checkUpdate() {
       new Thread(new Runnable() { @Override public void run() {

@@ -48,6 +48,9 @@ public final class Sched {
         it.putExtra("ch", e.optString("ch", ""));
         it.putExtra("act", e.optString("act", ""));
         it.putExtra("sid", e.optString("sid", ""));
+        it.putExtra("av", e.optString("av", ""));
+        it.putExtra("avt", e.optString("avt", ""));
+        it.putExtra("avto", e.optString("avto", ""));
         it.putExtra("nid", 2000 + n);
         PendingIntent pi = PendingIntent.getBroadcast(c, 1000 + n, it, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
