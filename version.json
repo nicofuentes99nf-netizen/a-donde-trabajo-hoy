@@ -1,11 +1,12 @@
 {
-  "version": "2.5",
-  "code": 19,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v2.5.apk",
+  "version": "2.6",
+  "code": 20,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v2.6.apk",
   "notes": [
-    "Kioscos: arriba del buscador aparece el kiosco más cercano a vos, con los metros y “Cómo llegar”.",
-    "“Armar ruta” en Kioscos: cargás los fletes entre kioscos y la app arma el recorrido más corto, caminando o en auto, y lo abre en Google Maps.",
-    "Aviso de fin de turno (en Configuración): al tocar “Terminé mi turno” le avisás a tu familia por WhatsApp o SMS.",
-    "Lo nuevo lleva un cartelito “NUEVO” hasta que lo tocás."
+    "¡Ahora somos Turnito! Nombre y logo nuevos: un pin con un reloj.",
+    "En Horas, al lado de lo que llevás, ves cuántas horas tendrías a fin de mes si marcás todos tus turnos.",
+    "En diciembre el logo se pone navideño solo.",
+    "“Mi semana” y el reporte de horas (imagen y PDF) llevan el logo nuevo.",
+    "“Acerca de” en Configuración, con la versión y quién hizo la app."
   ]
 }

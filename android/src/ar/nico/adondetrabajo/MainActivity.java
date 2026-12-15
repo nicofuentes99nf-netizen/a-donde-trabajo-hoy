@@ -400,7 +400,7 @@ public class MainActivity extends Activity {
       runOnUiThread(new Runnable() { @Override public void run() {
         Intent i = new Intent(Intent.ACTION_SEND);
         i.setType("text/plain");
-        i.putExtra(Intent.EXTRA_SUBJECT, "Respaldo - A donde trabajo hoy");
+        i.putExtra(Intent.EXTRA_SUBJECT, "Respaldo - Turnito");
         i.putExtra(Intent.EXTRA_TEXT, text);
         try { startActivity(Intent.createChooser(i, "Guardar o enviar respaldo")); }
         catch (Exception e) { Toast.makeText(MainActivity.this, "No se pudo compartir", Toast.LENGTH_SHORT).show(); }

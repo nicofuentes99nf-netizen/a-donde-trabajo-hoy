@@ -58,7 +58,8 @@ public class TurnoWidget extends AppWidgetProvider {
     } catch (Exception e) { /* sin datos */ }
     JSONObject show = cur != null ? cur : nx;
     if (show == null) {
-      v.setTextViewText(R.id.w_lbl, "¿A dónde trabajo hoy?");
+      v.setTextViewText(R.id.w_lbl, "Turnito");
+      v.setViewVisibility(R.id.w_brand, View.GONE);
       v.setTextViewText(R.id.w_k, "Sin turnos");
       v.setTextViewText(R.id.w_h, "Abrí la app para cargar tus horarios");
       v.setViewVisibility(R.id.w_cd, View.GONE);
@@ -68,6 +69,7 @@ public class TurnoWidget extends AppWidgetProvider {
       long target = cur != null ? show.optLong("en") : show.optLong("st");
       String lbl = cur != null ? "Ahora estás en" : day(show.optLong("st")).equals(day(now)) ? "Hoy te toca en" : "Próximo turno · " + show.optString("d");
       v.setTextViewText(R.id.w_lbl, lbl);
+      v.setViewVisibility(R.id.w_brand, View.VISIBLE);
       v.setTextViewText(R.id.w_k, show.optString("k"));
       String addr = show.optString("a");
       v.setTextViewText(R.id.w_h, show.optString("h") + (addr.length() > 0 ? " · " + addr : ""));
