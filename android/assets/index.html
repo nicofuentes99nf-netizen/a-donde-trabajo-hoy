@@ -414,6 +414,57 @@ body.t-spi-b{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www
 
 .t-spi .tot .split .x{background:#fff;color:#c1121f}
 .snow[hidden]{display:none}
+/* ---- 2.5: cartelito NUEVO, kiosco más cercano, rutas para fletes, aviso de fin de turno ---- */
+.nb{position:absolute;top:-9px;right:-6px;background:#16a34a;color:#fff;font:800 10px/1 Barlow,sans-serif;letter-spacing:.05em;padding:3px 6px;border-radius:99px;pointer-events:none;box-shadow:0 0 0 2px var(--bg)}
+.cfg b .nb{position:static;display:inline-block;vertical-align:3px;margin-left:6px;box-shadow:none}
+#bRuta{position:relative}.tbtns .btn svg{width:18px;height:18px}
+.near{position:relative;display:flex;align-items:center;gap:12px;background:var(--red);color:#fff;border-radius:18px;padding:12px 12px 12px 16px;margin-bottom:18px;box-shadow:0 6px 0 var(--redd);overflow:hidden}
+.near::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 10% 0%,rgba(255,255,255,.2),transparent 60%);pointer-events:none}
+.near .nm{flex:1;display:grid;gap:1px}.near .nl{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;opacity:.92}.near .nl svg{width:15px;height:15px;flex:none}
+.near b{font:800 30px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.3px;overflow-wrap:anywhere}.near .nm>span:not(.nl){font-size:14px;opacity:.92}.near small{font-size:12px;opacity:.75}
+.near .ngo{flex:none;width:50px;height:50px;border-radius:14px;background:#fff;color:var(--red);display:grid;place-items:center}.near .ngo svg{width:24px;height:24px}
+.near.wait{display:grid;background:transparent;color:var(--tint);border:2px dashed var(--line);box-shadow:none;gap:8px}.near.wait::before{display:none}
+.near.wait i{display:block;height:12px;border-radius:6px;background:var(--card);width:70%;animation:nw 1.2s ease-in-out infinite alternate}.near.wait i+i{width:45%}
+@keyframes nw{to{opacity:.4}}
+.from{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:2px solid transparent;border-radius:14px;padding:10px 12px;margin-bottom:12px;color:var(--ink);font:inherit;text-align:left}
+.from.pick{cursor:pointer}.from.on{border-color:var(--tint)}.from div{flex:1}.from small{display:block;color:var(--mut);font-size:13px}.from b{font-size:16px}
+.kd{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--tint);border:2px solid var(--tint)}.kd svg{width:18px;height:18px}
+.lk2{background:none;border:0;color:var(--tint);font:700 15px Barlow,sans-serif;cursor:pointer;padding:8px 4px}
+.trips,.stops{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
+.trips li{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:8px 4px 8px 12px}.trips li div{flex:1}.trips b{font-size:16px}.trips small{display:block;color:var(--mut);font-size:13px}.trips .iconb{width:38px;height:38px}
+.arr{color:var(--tint)}
+.num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 14px Barlow,sans-serif;border:2px solid var(--tint);color:var(--tint);background:var(--bg)}.num.f{background:var(--red);border-color:var(--red);color:#fff}.num.o svg{width:16px;height:16px}
+.addt,.addc{display:block;width:100%;min-height:46px;border:2px dashed var(--line);border-radius:14px;background:transparent;color:var(--tint);font:700 15px Barlow,sans-serif;cursor:pointer;margin-bottom:12px}
+.addc{border:0;margin:0;text-align:left;padding:0 2px}
+.btn.wide{width:100%}
+.kpick{margin-bottom:2px}.kpick input{margin:0}.kopts{display:grid;gap:4px;margin-top:6px}
+.kopts button{display:flex;justify-content:space-between;gap:10px;align-items:baseline;text-align:left;background:var(--card);border:0;border-radius:10px;padding:10px 12px;color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}.kopts small{color:var(--mut);font-weight:400;font-size:13px;white-space:nowrap}
+.kchip{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:14px;padding:6px 4px 6px 10px}.kchip div{flex:1}.kchip b{display:block;font-size:16px}.kchip small{color:var(--mut);font-size:13px}.kchip .kd{width:30px;height:30px}
+.tarr{text-align:center;color:var(--mut);font-weight:700;margin:-4px 0}.opt2{color:var(--mut);font-weight:400;font-size:13px}
+.rh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.rh h3{margin:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:12px;padding:4px}
+.seg button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:38px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:600 14px Barlow,sans-serif;cursor:pointer}.seg button svg{width:16px;height:16px}.seg button.on{background:var(--red);color:#fff}
+.rstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}.rstat div{background:var(--card);border-radius:12px;padding:8px;text-align:center}.rstat b{display:block;font:800 24px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}.rstat small{color:var(--mut);font-size:13px}
+.stops li{display:flex;gap:10px;align-items:flex-start}.stops li div{flex:1}.stops b{font-size:16px}.stops small{display:block;color:var(--mut);font-size:13px}.stops .sa{font-size:13px;color:var(--mut);margin-top:2px}
+.tg{display:inline-block;font:800 11px/1 Barlow,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:3px 6px;border-radius:6px;margin-right:6px;vertical-align:1px}.tg.p{background:var(--yel);color:#4c1d95}.tg.d{background:var(--red);color:#fff}
+.okn{background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mut);margin:0 0 12px}
+.tramo{border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}.tramo.nx{border-color:var(--tint)}.tramo .th{display:flex;justify-content:space-between;align-items:center}.tramo .th b{font:700 20px "Barlow Condensed",sans-serif}
+.tramo small{color:var(--mut);font-size:13px}.tramo .ok{color:#16a34a;font-weight:700;font-size:13px}.tramo .sg{background:var(--red);color:#fff;font-weight:700;font-size:12px;padding:2px 8px;border-radius:99px}
+.tn{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 10px}.tn span{background:var(--card);border-radius:8px;padding:2px 8px;font-size:13px}.tramo.op .tn span{text-decoration:line-through;color:var(--mut)}
+.rads{display:grid;gap:8px}.rads.off{opacity:.45;pointer-events:none}
+.rad{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:2px solid var(--line);border-radius:14px;padding:12px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.rad.on{border-color:var(--tint);background:var(--card)}.rad i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--mut);margin-top:2px}.rad.on i{border:6px solid var(--tint)}
+.rad b{font-size:16px}.rad small{display:block;color:var(--mut);font-size:13px}.free{display:inline-block;background:var(--yel);color:#4c1d95;font:800 10px/1 Barlow,sans-serif;letter-spacing:.05em;padding:3px 6px;border-radius:6px;vertical-align:2px;margin-left:4px}
+.how3{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px}.how3 ol{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.warn{display:flex;gap:10px;background:#fef3c7;color:#422006;border:2px solid #f59e0b;border-radius:14px;padding:12px;margin-top:10px;font-size:14px;line-height:1.4}.warn b{display:block;font-size:15px;color:#92400e}
+.askc{background:var(--bg);border-radius:14px;padding:2px 0 6px;margin-top:6px}.askc p{margin:10px 0;font-size:15px}
+.ct{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.ct:last-of-type{border-bottom:0}.ct div{flex:1}.ct b{font-size:16px}.ct small{display:block;color:var(--mut);font-size:13px}
+.av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700}
+#avMan{margin:8px 0}.sheet textarea{width:100%;font:16px Barlow,sans-serif;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.mchips button{min-height:34px;padding:0 12px;border-radius:99px;border:2px solid var(--line);background:transparent;color:var(--tint);font:700 14px Barlow,sans-serif;cursor:pointer}
+.asi{background:var(--card);border-radius:12px;padding:8px 12px;font-size:15px}.asi small{display:block;color:var(--mut);font-size:12px}
+.toast:not(.act){white-space:normal;text-align:center;width:max-content}
+.sign .tmb{width:100%;flex-basis:100%;min-height:48px}.sign .tmb[disabled]{opacity:1;background:rgba(255,255,255,.88)}.sign .avl{flex-basis:100%;text-align:center;font-size:14px;opacity:.9;margin-top:-4px}
 </style>
 <script>
 (function(){var r=document.documentElement;function g(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
@@ -463,7 +514,8 @@ __applyMode();new MutationObserver(function(){__applyMode()}).observe(r,{attribu
   </section>
 
   <section class="view" id="v-kioscos">
-    <div class="top"><h1>Kioscos</h1><a class="btn o" id="mymap" href="https://www.google.com/maps/d/u/0/viewer?mid=13wc6bRcnTcC5nvLrzsQ_LDKpmjxIGbc" target="_blank" rel="noopener">Ver mapa</a></div>
+    <div class="top"><h1>Kioscos</h1><div class="tbtns"><button class="btn o" id="bRuta" type="button" data-nbk="ruta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v10H2zM14 9h4l3 3v4h-7z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>Armar ruta</button><a class="btn o" id="mymap" href="https://www.google.com/maps/d/u/0/viewer?mid=13wc6bRcnTcC5nvLrzsQ_LDKpmjxIGbc" target="_blank" rel="noopener">Ver mapa</a></div></div>
+    <div id="near" hidden></div>
     <input class="search" id="q" type="search" placeholder="Buscar kiosco o calle…" autocomplete="off">
     <div class="chips" id="chips"></div>
     <ul class="klist" id="klist"></ul>
@@ -497,13 +549,15 @@ __applyMode();new MutationObserver(function(){__applyMode()}).observe(r,{attribu
 <script src="xlsx.full.min.js"></script>
 <script>
 {
-const APPV="2.0.5";
+const APPV="2.5";
 const ZONES=["Centro","Colón / Alberti / Güemes","Independencia / Luro / San Juan","Otras zonas"];
 const RAW=[
 [0,"Santiago","Santiago del Estero 1785"],[0,"San Martin","San Martín 2120"],[0,"Belgrano","Belgrano 2347"],[0,"Santa Fe","Santa Fe 1721"],[0,"Corrientes","San Martín 2287"],[0,"Peatonal","San Martín 2510"],[0,"Rivadavia","Rivadavia 2280"],[0,"Buenos Aires","Buenos Aires 1725"],[0,"Entre Rios","San Martín 2218"],[0,"Manolo","Rivadavia 2380"],[0,"San Luis","Rivadavia 2672"],[0,"Farmacia","Belgrano 2426"],[0,"Loteria","Belgrano 2119"],[0,"Moreno","Moreno 2193"],[0,"Tribunales","Luro 2414"],[0,"Punta Iglesia","Boulevard PP Ramos y Alberdi"],[0,"Reggio","Corrientes 1761"],[0,"Cafeteria","Belgrano 2393"],[0,"Teatro","Luro 2232"],[0,"Sacoa","San Martín 2371"],[0,"Lafayette","San Martín 2670"],[0,"Tronador","Santiago del Estero 1703"],[0,"Manzo","Rivadavia 2810"],[0,"Fravega","Av. Luro 2356"],
 [1,"Italia","Colón 2227"],[1,"Mitre","Colón 2691"],[1,"Lamadrid","Colón 1805"],[1,"Gym","Colón 2622"],[1,"Hotel","Colón 2151"],[1,"Brown","Lamadrid 2351"],[1,"Aca","Santa Fe 2296"],[1,"Floreria","Corrientes 2605"],[1,"Imprenta","La Rioja 2302"],[1,"Almirante","Entre Ríos 2282"],[1,"Juzgado","Tucumán 2302"],[1,"Disco","San Luis 2055"],[1,"Aerolineas","Córdoba 2004"],[1,"Provincial","Boulevard Marítimo 2441"],[1,"Garay","Sarmiento 2780"],[1,"Aldrey","Sarmiento 2650"],[1,"Gascon","Córdoba 2496"],[1,"Panaderia","Gascón 1801"],[1,"Gianelli","Sarmiento 2606"],[1,"Güemes","Güemes 3231"],[1,"San Lorenzo","Güemes 3166"],[1,"Alberti","Alberti 1681"],[1,"Arenales","Alberti 1915"],[1,"Hospital","Gascón 2701"],[1,"Inmobiliaria","Arenales 2297"],[1,"Boronat","Tucumán 2413"],[1,"La Palmera","Olavarría 3106"],[1,"Condor","Güemes 2940"],[1,"Dimora","Santiago del Estero 2401"],[1,"Estocolmo","Bolívar 2413"],
 [2,"Independencia","Independencia 1714"],[2,"Esquina","Independencia 1802"],[2,"Catamarca","Luro 3096"],[2,"Havanna","Independencia 1613"],[2,"Salta","Luro 3293"],[2,"Jujuy","Luro 3357"],[2,"Rio","Independencia 1892"],[2,"Iglesia","Independencia 1663"],[2,"La Rioja","San Martín 2998"],[2,"Galicia","Luro 3071"],[2,"Lopez","25 de Mayo 2963"],[2,"Los Gallegos","Rivadavia 3050"],[2,"Shopping","La Rioja 1936"],[2,"Derecho","25 de Mayo 2835"],[2,"España","España 1692"],[2,"Distribuidora 2","Jujuy 1802"],[2,"Cliper","Independencia 1494"],[2,"Sastreria","Colón 3315"],[2,"San Juan","San Juan 1926"],[2,"Toy","San Juan 1862"],[2,"Quilmes","Luro 3814"],[2,"Libertad","Independencia 1002"],[2,"Pintureria","San Juan 2190"],[2,"3 de Febrero","San Juan 1302"],[2,"Ituzaingó","Independencia 619"],[2,"Oxford","San Juan 1771"],[2,"20 de Septiembre","San Martín 3587"],
 [3,"Peralta Ramos","Av. Jacinto Peralta Ramos 2071"],[3,"Alem","Alem 3789"],[3,"Jara","Luro 5016"],[3,"Termas","Luro 7681"],[3,"Constitución","Constitución 6109"],[3,"Derqui","Constitución 4070"],[3,"Hermitage","Colón 1689"],[3,"Vinoteca","Independencia 2318"],[3,"Roca","Independencia 3273"],[3,"Acevedo","Tejedor 1584"],[3,"HPC","Juan B. Justo 2579"],[3,"Rex","Independencia 2383"],[3,"Veterinaria","Independencia 2607"],[3,"Toledo","Colón 1578"],[3,"Carasa","Av. Jacinto Peralta Ramos 1891"],[3,"Magallanes","Av. Tomás Edison 494"],[3,"Gap","Constitución 5777"],[3,"Kimberley","Av. Independencia 3069"],[3,"Ingenieria","Av. Juan B. Justo 4298"],[3,"Armenia","Av. Luro 7518"]];
+/* ubicación de cada kiosco [latitud, longitud], sacada del mapa de Google de la app (Ver mapa) */
+const GEO={"Santiago":[-38.000636,-57.546571],"San Martin":[-38.001937,-57.542385],"Belgrano":[-38.002302,-57.54558],"Santa Fe":[-38.00056,-57.545183],"Corrientes":[-38.000908,-57.543657],"Peatonal":[-37.999996,-57.546133],"Rivadavia":[-38.001946,-57.544405],"Buenos Aires":[-38.002177,-57.542192],"Entre Rios":[-38.001383,-57.543115],"Manolo":[-38.001427,-57.545291],"San Luis":[-38.000034,-57.548278],"Farmacia":[-38.001963,-57.546531],"Loteria":[-38.003366,-57.543378],"Moreno":[-38.00387,-57.544612],"Tribunales":[-37.999671,-57.544457],"Punta Iglesia":[-37.998998,-57.54193],"Reggio":[-38.001242,-57.544452],"Cafeteria":[-38.00204,-57.546016],"Teatro":[-38.000423,-57.542872],"Sacoa":[-38.000571,-57.54439],"Lafayette":[-37.999211,-57.548409],"Tronador":[-37.999992,-57.545941],"Manzo":[-37.999237,-57.549768],"Fravega":[-38.000001,-57.543849],"Italia":[-38.005248,-57.546334],"Mitre":[-38.002848,-57.550857],"Lamadrid":[-38.007297,-57.542122],"Gym":[-38.00346,-57.550183],"Hotel":[-38.00561,-57.545576],"Brown":[-38.008666,-57.543426],"Aca":[-38.005315,-57.548571],"Floreria":[-38.008194,-57.549957],"Imprenta":[-38.002457,-57.554775],"Almirante":[-38.006235,-57.546627],"Juzgado":[-38.007352,-57.544872],"Disco":[-38.001652,-57.550276],"Aerolineas":[-38.002016,-57.548629],"Provincial":[-38.006582,-57.542098],"Garay":[-38.013241,-57.543789],"Aldrey":[-38.012201,-57.542965],"Gascon":[-38.005879,-57.552062],"Panaderia":[-38.009929,-57.544141],"Gianelli":[-38.011868,-57.542736],"Güemes":[-38.018275,-57.543949],"San Lorenzo":[-38.017783,-57.543215],"Alberti":[-38.011321,-57.543418],"Arenales":[-38.009915,-57.545901],"Hospital":[-38.0054,-57.553059],"Inmobiliaria":[-38.007837,-57.543835],"Boronat":[-38.008263,-57.545799],"La Palmera":[-38.016881,-57.543954],"Condor":[-38.016048,-57.541832],"Dimora":[-38.005632,-57.550597],"Estocolmo":[-38.003423,-57.547515],"Independencia":[-37.996588,-57.552849],"Esquina":[-37.997178,-57.55356],"Catamarca":[-37.996294,-57.551251],"Havanna":[-37.995572,-57.552529],"Salta":[-37.995013,-57.553192],"Jujuy":[-37.994562,-57.553803],"Rio":[-37.997902,-57.554193],"Iglesia":[-37.995903,-57.552882],"La Rioja":[-37.997633,-57.550876],"Galicia":[-37.996051,-57.550882],"Lopez":[-37.995844,-57.548963],"Los Gallegos":[-37.998302,-57.552194],"Shopping":[-37.999381,-57.55233],"Derecho":[-37.99639,-57.547725],"España":[-37.994856,-57.555887],"Distribuidora 2":[-37.996105,-57.555698],"Cliper":[-37.994575,-57.551288],"Sastreria":[-37.999537,-57.557446],"San Juan":[-37.993174,-57.564424],"Toy":[-37.992576,-57.563904],"Quilmes":[-37.992471,-57.558733],"Libertad":[-37.990883,-57.548282],"Pintureria":[-37.995183,-57.566016],"3 de Febrero":[-37.988071,-57.56027],"Ituzaingó":[-37.987492,-57.546115],"Oxford":[-37.991603,-57.563421],"20 de Septiembre":[-37.994387,-57.55679],"Peralta Ramos":[-38.033085,-57.588636],"Alem":[-38.028146,-57.536487],"Jara":[-37.986374,-57.570788],"Termas":[-37.972537,-57.597125],"Constitución":[-37.959697,-57.564636],"Derqui":[-37.970094,-57.544202],"Hermitage":[-38.007928,-57.540821],"Vinoteca":[-38.001593,-57.556848],"Roca":[-38.00879,-57.563234],"Acevedo":[-37.960995,-57.549585],"HPC":[-38.022979,-57.565536],"Rex":[-38.001832,-57.557704],"Veterinaria":[-38.003666,-57.559159],"Toledo":[-38.008823,-57.540027],"Carasa":[-38.031694,-57.58689],"Magallanes":[-38.042228,-57.548712],"Gap":[-37.96038,-57.563256],"Kimberley":[-38.007198,-57.561926],"Ingenieria":[-38.011993,-57.580797],"Armenia":[-37.973618,-57.595953]};
 const KIOS=RAW.map(([z,n,a])=>({z,n,a})).sort((x,y)=>x.n.localeCompare(y.n,"es"));
 const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
 const KMAP=new Map(KIOS.map(k=>[norm(k.n),k]));
@@ -548,8 +602,8 @@ const addM=(ym,d)=>{let[y,m]=ym.split("-").map(Number);m+=d;while(m<1){m+=12;y--
 const LS="adt.shifts.v1",SK="adt.settings.v1",NK="adt.notes.v1";
 let shifts=[];try{shifts=JSON.parse(LS_(LS)||"[]")}catch(e){}
 const DEF=()=>({name:"",legajo:"",vib:true,offDays:[],notif:true,alarm:false,lead:1,zone:-1,autoDone:false,autoSince:0,fixed:{on:false,kiosk:"",since:"",days:{},skip:[]},
-  finish:true,qnN:true,closeOn:true,closeLead:2,close15:true,trash:true,sounds:true,closeK:{},theme:"",unlocked:[],ach:null,flags:{},gameBest:0});
-const mergeS=o=>{const d=DEF();o=o||{};return{...d,...o,fixed:{...d.fixed,...(o.fixed||{}),days:{...((o.fixed||{}).days||{})}},closeK:{...(o.closeK||{})},flags:{...(o.flags||{})},unlocked:Array.isArray(o.unlocked)?o.unlocked.slice():[]}};
+  finish:true,av:{on:false,how:"wa",to:"one",wa:null,sms:[],msg:""},nearOn:true,qnN:true,closeOn:true,closeLead:2,close15:true,trash:true,sounds:true,closeK:{},theme:"",unlocked:[],ach:null,flags:{},gameBest:0});
+const mergeS=o=>{const d=DEF();o=o||{};return{...d,...o,fixed:{...d.fixed,...(o.fixed||{}),days:{...((o.fixed||{}).days||{})}},closeK:{...(o.closeK||{})},av:{...d.av,...(o.av||{}),sms:Array.isArray((o.av||{}).sms)?o.av.sms.slice(0,3):[]},flags:{...(o.flags||{})},unlocked:Array.isArray(o.unlocked)?o.unlocked.slice():[]}};
 let S=DEF();try{S=mergeS(JSON.parse(LS_(SK)||"{}"))}catch(e){}
 let NOTES={};try{NOTES=JSON.parse(LS_(NK)||"{}")||{}}catch(e){}
 const QK="adt.qn.v1";let QN={};try{QN=JSON.parse(LS_(QK)||"{}")||{}}catch(e){}
@@ -608,7 +662,7 @@ let saT;function syncAlarms(){if(!AND)return;clearTimeout(saT);saT=setTimeout(()
   for(const s of sorted()){if(s.st>now+21*864e5)break;const k=kio(s.kiosk),nm=kn(s);
     if(S.notif){const at=s.st-lead;if(at>now)ev.push({id:s.id,at,type:"n",title:"En "+S.lead+(S.lead>1?" horas":" hora")+" entrás a trabajar",text:nm+" · "+hrs(s)+(k?" · "+k.a:"")})}
     if(s.st>lim)continue;
-    if(S.finish&&!S.autoDone&&!s.done&&!s.extra&&s.en>now)ev.push({id:"f"+s.id,at:s.en,type:"n",ch:"fin",title:"¿Terminaste tu turno?",text:nm+" · "+hrs(s)+". Tocá “Marcar realizado” para sumar las horas.",act:"done",sid:s.id});
+    if(S.finish&&!S.autoDone&&!s.done&&!s.extra&&s.en>now)ev.push({id:"f"+s.id,at:s.en,type:"n",ch:"fin",title:"¿Terminaste tu turno?",text:nm+" · "+hrs(s)+". Tocá “Marcar realizado” para sumar las horas.",act:"done",sid:s.id,...(avReady()?(S.av.how==="sms"?{av:"sms",avt:avText(s,s.end),avto:JSON.stringify(S.av.sms.map(c=>c.p))}:{av:"wa",avto:avWaUrl(avText(s,s.end))}):{})});
     if(closes(s)){const c=closeT(s);if(S.closeOn&&c.a>now)ev.push({id:"c"+s.id,at:c.a,type:"n",ch:"cierre",title:"Recordá empezar el cierre del kiosco",text:"Tu turno en "+nm+" termina a las "+s.end+"."});
       if(S.close15&&c.b>now)ev.push({id:"d"+s.id,at:c.b,type:"n",ch:"cierre",title:"Recordá fichar la salida y llevar las carpetas",text:"Faltan 15 minutos para cerrar "+nm+"."})}
     if(S.qnN)(QN[s.id]||[]).forEach(n=>{const at=qnAt(s,n.at);if(at>now)ev.push({id:"q"+n.id,at,type:"n",ch:"notas",title:"Nota de tu turno en "+nm,text:n.t})})}
@@ -638,6 +692,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-al]");if(b
 /* --- vista HOY --- */
 const fitName=n=>{const L=Math.max(5,...String(n).split(/\s+/).map(w=>w.length));return`font-size:clamp(34px,calc((min(600px,100vw) - 76px) / ${(L*0.72).toFixed(2)}),84px)`};
 const qBtn=s=>s.chg?`<button class="q" data-q="${esc(s.id)}" aria-label="Este turno cambió con el último Excel">!</button>`:"";
+/* 2.5: "Terminé mi turno" en el turno en curso, desde 30 minutos antes de la salida, si el aviso está activado */
+function tmHTML(s){const now=Date.now();if(!(S.av&&S.av.on)||s.extra||s.st>now||now>=s.en||now<s.en-30*6e4)return"";
+  if(s.done)return`<button class="btn w tmb" type="button" disabled>${CHK} Turno terminado</button><div class="avl">Turno marcado como realizado · ${esc(fmtH(dur(s)))} sumadas</div>`;
+  return`<button class="btn w tmb" type="button" data-tm="${esc(s.id)}">${CHK} Terminé mi turno</button><div class="avl">${avReady()?`➤ Le avisa a ${esc(avNames())} por ${S.av.how==="sms"?"SMS":"WhatsApp"}`:"Falta elegir a quién avisarle en Configuración"}</div>`}
 function signHTML(){
   const all=sorted(),now=Date.now(),t=todayStr();
   if(!all.length)return`<div class="sign"><div class="lbl">Todavía no cargaste horarios</div><div class="kname" style="font-size:clamp(40px,11vw,64px)">Cargá tus turnos</div><div class="addr">Importá tu Excel o agregalos a mano en Horarios.</div><div class="acts"><a class="btn w" href="#horarios">Ir a Horarios</a></div></div>`;
@@ -650,7 +708,7 @@ function signHTML(){
   const kcard=(s,l,c,tg,extra)=>{const k=kio(s.kiosk),nm=k?k.n:s.kiosk,nt=NOTES[nm],cl=closes(s),ct=closeT(s),qs=QN[s.id]||[];
     const cbox=cl?`<div class="closebox"><b>Cerrás vos.</b> ${S.closeOn&&S.close15?`A las ${hhmm(ct.a)} te avisamos para empezar el cierre y a las ${hhmm(ct.b)} para fichar la salida y llevar las carpetas.`:S.closeOn?`A las ${hhmm(ct.a)} te avisamos para empezar el cierre.`:S.close15?`A las ${hhmm(ct.b)} te avisamos para fichar la salida y llevar las carpetas.`:"Los avisos del cierre están apagados en Configuración."} <button type="button" class="lk" data-cln="${esc(s.id)}">¿Al final cierra otro? Desmarcar</button></div>`:"";
     const qh=qs.length?`<div class="qns">${qs.map(n=>`<div class="qn"><span data-qne="${esc(s.id)}|${esc(n.id)}">📝 ${esc(n.t)}${n.at?` <small>· aviso ${esc(n.at)}</small>`:""}</span><button type="button" data-qnd="${esc(s.id)}|${esc(n.id)}" aria-label="Borrar nota">×</button></div>`).join("")}</div>`:"";
-    return`<div class="sign"><div class="lbl">${esc(l)}${s.chg?` <button class="q w" data-q="${esc(s.id)}" aria-label="Este turno cambió">!</button>`:""}</div><div class="kname" style="${fitName(nm)}">${esc(nm)}</div><div class="addr">${k?esc(k.a):"Dirección no encontrada en el listado"}</div>${nt?`<div class="knote"><b>Nota:</b> ${esc(nt)}</div>`:""}${qh}<div class="hrs">${esc(hrs(s))} <small>(${esc(fmtH(dur(s)))})</small></div><div class="cd"><span>${esc(c)}</span><b data-t="${tg}">${fmtCd(tg-now)}</b></div>${cbox}${extra||""}<div class="acts">${k?`<a class="btn w" href="${esc(mapsUrl(k.a))}" target="_blank" rel="noopener">${PIN} Cómo llegar</a>`:""}${cl?`<button class="btn w" data-cl="${esc(s.id)}">${CHK} Sí, cierro yo</button>`:`<button class="btn wo" data-cl="${esc(s.id)}">${LOCK} ¿Cerrás hoy?</button>`}${s.st-S.lead*36e5>now?`<button class="btn wo" data-al="${esc(s.id)}">${BELL} Alarma ${S.lead} h antes</button>`:""}<button class="btn wo" data-qn="${esc(s.id)}">${NOTE} Nota</button><a class="btn wo" href="${esc(waUrl(s,s.st<=now))}" target="_blank" rel="noopener">${WA} Compartir</a></div></div>`};
+    return`<div class="sign"><div class="lbl">${esc(l)}${s.chg?` <button class="q w" data-q="${esc(s.id)}" aria-label="Este turno cambió">!</button>`:""}</div><div class="kname" style="${fitName(nm)}">${esc(nm)}</div><div class="addr">${k?esc(k.a):"Dirección no encontrada en el listado"}</div>${nt?`<div class="knote"><b>Nota:</b> ${esc(nt)}</div>`:""}${qh}<div class="hrs">${esc(hrs(s))} <small>(${esc(fmtH(dur(s)))})</small></div><div class="cd"><span>${esc(c)}</span><b data-t="${tg}">${fmtCd(tg-now)}</b></div>${cbox}${extra||""}<div class="acts">${tmHTML(s)}${k?`<a class="btn w" href="${esc(mapsUrl(k.a))}" target="_blank" rel="noopener">${PIN} Cómo llegar</a>`:""}${cl?`<button class="btn w" data-cl="${esc(s.id)}">${CHK} Sí, cierro yo</button>`:`<button class="btn wo" data-cl="${esc(s.id)}">${LOCK} ¿Cerrás hoy?</button>`}${s.st-S.lead*36e5>now?`<button class="btn wo" data-al="${esc(s.id)}">${BELL} Alarma ${S.lead} h antes</button>`:""}<button class="btn wo" data-qn="${esc(s.id)}">${NOTE} Nota</button><a class="btn wo" href="${esc(waUrl(s,s.st<=now))}" target="_blank" rel="noopener">${WA} Compartir</a></div></div>`};
   if(main){
     const after=all.find(s=>s.st>main.st&&s.st<now+864e5&&s.id!==main.id&&(s.date===t||s.date===main.date));
     const extra=after?`<div class="extra">Después: <b>${esc(after.kiosk)}</b> · ${esc(hrs(after))}</div>`:"";
@@ -698,7 +756,8 @@ setInterval(()=>{const now=Date.now();let redo=false;document.querySelectorAll("
 /* acciones del cartel de Hoy y avisos */
 document.addEventListener("click",e=>{
   const x=e.target.closest("[data-bx]");if(x){dism(x.dataset.bx);return}
-  const fi=e.target.closest("[data-fin]");if(fi){const s=shifts.find(z=>z.id===fi.dataset.fin);if(s){putShift({...s,done:true,auto:true});buzz();toast("Turno realizado: +"+fmtH(dur(s)))}return}
+  const fi=e.target.closest("[data-fin]");if(fi){const s=shifts.find(z=>z.id===fi.dataset.fin);if(s){putShift({...s,done:true,auto:true});buzz();toast("Turno realizado: +"+fmtH(dur(s)));if(avReady())setTimeout(()=>sendAviso(s),700)}return}
+  const tm=e.target.closest("[data-tm]");if(tm){const s=shifts.find(z=>z.id===tm.dataset.tm);if(s){putShift({...s,done:true});buzz();if(avReady())sendAviso(s);else{toast("Turno realizado: +"+fmtH(dur(s)));setTimeout(()=>{location.hash="#ajustes";setTimeout(()=>cfgAviso(),350)},900)}}return}
   const cl=e.target.closest("[data-cl]");if(cl){const s=shifts.find(z=>z.id===cl.dataset.cl);if(!s)return;const nm=kn(s);
     if(closes(s)){putShift({...s,cl:"n"});toast("Listo, ese día no cerrás vos")}
     else{S.closeK={...(S.closeK||{}),[nm]:true};saveS();putShift({...s,cl:"y"});toast("Cerrás vos. Queda marcado para tus próximos turnos en "+nm)}return}
@@ -919,6 +978,7 @@ let zone=S.zone;
 function renderChips(){$("chips").innerHTML=[`<button class="chip${zone<0?" on":""}" data-z="-1">Todos</button>`].concat(ZONES.map((z,i)=>`<button class="chip${zone===i?" on":""}" data-z="${i}">${esc(z)}</button>`)).join("")}
 $("chips").addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(!b)return;zone=+b.dataset.z;renderChips();renderK()});
 $("q").addEventListener("input",()=>renderK());
+$("bRuta").addEventListener("click",()=>openRuta());
 function renderK(){const qq=norm($("q").value);
   const l=KIOS.filter(k=>(zone<0||k.z===zone)&&(!qq||norm(k.n+" "+k.a+" "+(NOTES[k.n]||"")).includes(qq)));
   $("klist").innerHTML=l.length?l.map(k=>`<li class="row"><div class="m"><b>${esc(k.n)}</b><span>${esc(k.a)}</span><br><span class="zone">${esc(ZONES[k.z])}</span>${NOTES[k.n]?`<span class="knote2"><b>Nota:</b> ${esc(NOTES[k.n])}</span>`:""}</div><button class="iconb" data-n="${esc(k.n)}" aria-label="${NOTES[k.n]?"Editar":"Agregar"} nota de ${esc(k.n)}">${PEN}</button><a class="go" href="${esc(mapsUrl(k.a))}" target="_blank" rel="noopener" aria-label="Cómo llegar a ${esc(k.n)}">${PIN}</a></li>`).join(""):`<li class="empty">No encontré kioscos con “${esc($("q").value)}”.</li>`}
@@ -928,10 +988,212 @@ $("klist").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(
   if(NOTES[n])$("nd").onclick=()=>{delete NOTES[n];saveNotes();renderK();renderHoy();close();toast("Nota borrada")};
   $("nf").onsubmit=ev=>{ev.preventDefault();const v=$("nt").value.trim();if(v)NOTES[n]=v;else delete NOTES[n];saveNotes();renderK();renderHoy();close();toast("Nota guardada")}});
 
+/* ====== 2.5: cartelito NUEVO ====== */
+/* Cada cosa nueva tiene su cartelito; se apaga para siempre cuando la tocás. */
+let NBS=[];try{NBS=JSON.parse(LS_("adt.nb")||"[]")||[]}catch(e){}
+const nbHTML=id=>NBS.includes(id)?"":`<span class="nb" data-nbs="${id}">NUEVO</span>`;
+function nbSeen(id){if(NBS.includes(id))return;NBS=NBS.concat(id);LS_("adt.nb",JSON.stringify(NBS));document.querySelectorAll(`[data-nbs="${id}"]`).forEach(e=>e.remove())}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-nbk]");if(b)nbSeen(b.dataset.nbk)},true);
+function paintNB(){const r=$("bRuta");if(r&&!r.querySelector(".nb")&&!NBS.includes("ruta"))r.insertAdjacentHTML("beforeend",nbHTML("ruta"))}
+
+/* ====== 2.5: ubicación y distancias ====== */
+/* La ubicación se usa solo en el celu (para calcular distancias) y no se manda a ningún lado. */
+KIOS.forEach(k=>{const p=GEO[k.n];if(p){k.lat=p[0];k.lng=p[1]}});
+const distM=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*6371e3};
+const kDist=(p,k)=>distM(p.lat,p.lng,k.lat,k.lng);
+const fmtD=m=>m<1000?Math.max(10,Math.round(m/10)*10)+" m":(m/1000).toFixed(1).replace(".",",")+" km";
+const fmtMin=n=>n<60?n+" min":Math.floor(n/60)+" h"+(n%60?" "+n%60+" min":"");
+const walkMin=m=>Math.max(1,Math.round(m*1.3/80));/* 1,3 por las cuadras; 80 m por minuto */
+const TARGET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+const LOC={pos:null,on:false,watch:null,fix:false,cbs:new Set()};
+try{LOC.pos=JSON.parse(LS_("adt.loc")||"null")}catch(e){}
+function locStart(){if(LOC.on)return;LOC.on=true;LOC.fix=false;
+  if(AND&&AND.locStart){try{AND.locStart()}catch(e){}return}
+  if(!navigator.geolocation){locFail();return}
+  LOC.watch=navigator.geolocation.watchPosition(p=>locGot(p.coords.latitude,p.coords.longitude,p.coords.accuracy),e=>{if(e.code===1)locFail()},{enableHighAccuracy:true,maximumAge:30000,timeout:30000})}
+function locStop(){if(!LOC.on)return;LOC.on=false;if(AND&&AND.locStop){try{AND.locStop()}catch(e){}}if(LOC.watch!=null){try{navigator.geolocation.clearWatch(LOC.watch)}catch(e){}LOC.watch=null}}
+function locGot(lat,lng,acc){if(!isFinite(lat)||!isFinite(lng))return;LOC.denied=false;LOC.pos={lat,lng,acc,t:Date.now()};LOC.fix=true;LS_("adt.loc",JSON.stringify(LOC.pos));LOC.cbs.forEach(f=>f("ok"))}
+function locFail(){LOC.denied=true;locStop();LOC.cbs.forEach(f=>f("denied"))}
+window.__adtLoc=(lat,lng,acc)=>locGot(+lat,+lng,+acc);
+window.__adtLocPerm=st=>{if(st!=="granted")locFail()};
+
+/* --- kiosco más cercano (arriba del buscador en Kioscos) --- */
+let nearAt=null,nearMoved=false;
+function nearRender(){const el=$("near");if(!el)return;if(S.nearOn===false||LOC.denied){el.hidden=true;el.innerHTML="";return}el.hidden=false;
+  const p=LOC.pos;if(!p){el.innerHTML=`<div class="near wait"><span class="nl">${TARGET} Buscando el kiosco más cercano…</span><i></i><i></i></div>`;return}
+  let best=null,bd=1/0;for(const k of KIOS){if(k.lat==null)continue;const d=kDist(p,k);if(d<bd){bd=d;best=k}}if(!best){el.hidden=true;return}
+  const how=bd>3000?"bastante lejos":walkMin(bd)+" min caminando";
+  const st=!LOC.fix?"Última ubicación conocida · buscando…":nearMoved?"Te moviste: se actualizó solo":"Actualizado recién";
+  el.innerHTML=`<div class="near"><div class="nm"><span class="nl">${TARGET} Más cerca tuyo · a ${fmtD(bd)}</span><b>${esc(best.n)}</b><span>${esc(best.a)} · ${how}</span><small>${st}</small></div><a class="ngo" href="${esc(mapsUrl(best.a))}" target="_blank" rel="noopener" aria-label="Cómo llegar a ${esc(best.n)}">${PIN}</a></div>`}
+LOC.cbs.add(st=>{if(!$("v-kioscos").classList.contains("on")||S.nearOn===false)return;
+  if(st==="denied"){if(!LS_("adt.locNo")){LS_("adt.locNo","1");S.nearOn=false;saveS();toast("Sin ubicación no se muestra el más cercano. Lo podés activar en Configuración.")}nearRender();return}
+  const p=LOC.pos;if(nearAt&&distM(nearAt.lat,nearAt.lng,p.lat,p.lng)<50&&nearAt.fix)return;nearMoved=!!(nearAt&&nearAt.fix);nearAt={lat:p.lat,lng:p.lng,fix:true};nearRender()});
+function kiosEnter(){nearAt=null;nearMoved=false;LOC.denied=false;paintNB();if(S.nearOn===false){nearRender();return}nearRender();if(LOC.pos)nearAt={lat:LOC.pos.lat,lng:LOC.pos.lng,fix:false};locStart()}
+function kiosLeave(){locStop()}
+
+/* ====== 2.5: rutas para fletes ====== */
+const FK="adt.flete.v1";let FL={trips:[],from:"",mode:"walk",opened:[]};
+try{FL={...FL,...(JSON.parse(LS_(FK)||"{}")||{})}}catch(e){}
+const saveFL=()=>LS_(FK,JSON.stringify(FL));
+const TRUCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v10H2zM14 9h4l3 3v4h-7z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>';
+const WALK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M8 12l2-4 4 1 2 3 2 1M10 8l-1 5"/></svg>';
+const CAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM5 11h14"/><circle cx="7.5" cy="16" r=".5"/><circle cx="16.5" cy="16" r=".5"/></svg>';
+const MAPI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>';
+const PER_TRAMO=9;/* Google Maps acepta hasta 9 paradas por viaje: si son más, se parte en tramos */
+const addrQ=k=>k.a+", Mar del Plata, Buenos Aires, Argentina";
+/* selector de kiosco con buscador */
+function kPickHTML(id,val,ph){const k=val&&kio(val);return`<div class="kpick" id="${id}" data-v="${k?esc(k.n):""}">${k?kChip(k):`<input type="search" placeholder="${esc(ph)}" autocomplete="off"><div class="kopts"></div>`}</div>`}
+const kChip=k=>`<div class="kchip"><span class="kd">${PIN}</span><div><b>${esc(k.n)}</b><small>${esc(k.a)} · ${esc(ZONES[k.z])}</small></div><button type="button" class="iconb" data-kx aria-label="Cambiar">×</button></div>`;
+function kPickBind(id,onPick){const box=$(id);if(!box)return;
+  const bind=()=>{const inp=box.querySelector("input"),opts=box.querySelector(".kopts");
+    if(inp){const paint=()=>{const qq=norm(inp.value);const L=qq?KIOS.map(k=>{const n=norm(k.n),r=n.startsWith(qq)?0:n.includes(qq)?1:norm(k.a).includes(qq)?2:9;return[r,k]}).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,6).map(x=>x[1]):[];
+        opts.innerHTML=L.map(k=>`<button type="button" data-kp="${esc(k.n)}"><b>${esc(k.n)}</b><small>${esc(k.a)}</small></button>`).join("")||(qq?`<p class="note">No encontré ese kiosco.</p>`:"")};
+      inp.oninput=paint;paint()}
+    box.onclick=e=>{const p=e.target.closest("[data-kp]");if(p){const k=kio(p.dataset.kp);box.dataset.v=k.n;box.innerHTML=kChip(k);bind();onPick&&onPick(k);return}
+      if(e.target.closest("[data-kx]")){box.dataset.v="";box.innerHTML=`<input type="search" placeholder="Buscar kiosco o calle…" autocomplete="off"><div class="kopts"></div>`;bind();box.querySelector("input").focus();onPick&&onPick(null)}}};bind()}
+function openRuta(){if(!FL.trips.length){tripForm(true);return}rutaList(true)}
+function rutaList(first){const n=FL.trips.length,fk=FL.from&&kio(FL.from);
+  const html=`<h3>Ruta de flete</h3><p class="sub">${n} ${n===1?"viaje cargado":"viajes cargados"}. Podés sumar los que quieras.</p>
+  <div class="from"><span class="kd">${TARGET}</span><div><small>Salís desde</small><b>${fk?esc(fk.n):"Tu ubicación"}</b></div><button type="button" class="lk2" id="rFrom">Cambiar</button></div>
+  <ul class="trips">${FL.trips.map((t,i)=>`<li><span class="num">${i+1}</span><div><b>${esc(kn({kiosk:t.a}))} <span class="arr">→</span> ${esc(kn({kiosk:t.b}))}</b>${t.w?`<small>${esc(t.w)}</small>`:""}</div><button type="button" class="iconb" data-te="${i}" aria-label="Editar viaje">${PEN}</button><button type="button" class="iconb" data-td="${i}" aria-label="Borrar viaje">×</button></li>`).join("")}</ul>
+  <button type="button" class="addt" id="rAdd">+ Agregar viaje</button>
+  <button type="button" class="btn r wide" id="rGo">${MAPI} Armar la ruta más corta</button>
+  <p class="note" style="text-align:center">Los viajes quedan guardados hasta que borres la ruta.</p>
+  <div class="acts"><button type="button" class="btn danger" id="rDel">Borrar ruta</button><button type="button" class="btn o" id="rC">Cerrar</button></div>`;
+  if(first)openSheet(html);else{sheet.innerHTML=html;sheet.scrollTop=0}
+  $("rC").onclick=close;$("rAdd").onclick=()=>tripForm();$("rGo").onclick=()=>rutaView();$("rFrom").onclick=fromForm;
+  $("rDel").onclick=()=>{const bk=JSON.stringify(FL);FL={trips:[],from:FL.from,mode:FL.mode,opened:[]};saveFL();close();toast("Ruta borrada","Deshacer",()=>{FL=JSON.parse(bk);saveFL()})};
+  sheet.querySelectorAll("[data-td]").forEach(b=>b.onclick=()=>{FL.trips.splice(+b.dataset.td,1);FL.opened=[];saveFL();if(FL.trips.length)rutaList();else{close();toast("Ruta borrada")}});
+  sheet.querySelectorAll("[data-te]").forEach(b=>b.onclick=()=>tripForm(false,+b.dataset.te))}
+function tripForm(first,ei){const t=ei!=null?FL.trips[ei]:null;
+  const html=`<h3>${t?"Editar viaje":"Nuevo viaje"}</h3><p class="sub">Elegí de dónde sacás y a dónde lo llevás.</p><form class="f" id="tf">
+  <label>Pasás a buscar en</label>${kPickHTML("tA",t&&t.a,"Buscar kiosco o calle…")}<div class="tarr">↓</div>
+  <label>Lo llevás a</label>${kPickHTML("tB",t&&t.b,"Buscar kiosco o calle…")}
+  <label><span>¿Qué llevás? <span class="opt2">(opcional)</span></span><input id="tW" maxlength="60" placeholder="Ej: 2 cajas de bebidas" value="${esc(t?t.w:"")}"></label>
+  <div class="acts"><button type="button" class="btn o" id="tC">Cancelar</button><button class="btn r">${t?"Guardar":"Agregar viaje"}</button></div></form>`;
+  if(first)openSheet(html);else{sheet.innerHTML=html;sheet.scrollTop=0}
+  kPickBind("tA",k=>{if(k&&!$("tB").dataset.v){const i=$("tB").querySelector("input");i&&i.focus()}});kPickBind("tB");
+  if(!t)setTimeout(()=>{const i=$("tA").querySelector("input");i&&i.focus()},80);
+  $("tC").onclick=()=>FL.trips.length?rutaList():close();
+  $("tf").onsubmit=e=>{e.preventDefault();const a=$("tA").dataset.v,b=$("tB").dataset.v;if(!a){toast("Elegí de qué kiosco sacás");return}if(!b){toast("Elegí a qué kiosco lo llevás");return}if(a===b){toast("Es el mismo kiosco: elegí otro destino");return}
+    const it={id:t?t.id:"t"+Date.now().toString(36),a,b,w:$("tW").value.trim()};if(t)FL.trips[ei]=it;else FL.trips.push(it);FL.opened=[];saveFL();rutaList()}}
+function fromForm(){sheet.innerHTML=`<h3>¿Desde dónde salís?</h3><p class="sub">La ruta arranca acá.</p><button type="button" class="from pick${FL.from?"":" on"}" id="fMe"><span class="kd">${TARGET}</span><div><b>Tu ubicación</b><small>Donde estés cuando armás la ruta</small></div></button><label class="sh4">O desde un kiosco</label>${kPickHTML("fK",FL.from,"Buscar kiosco o calle…")}<div class="acts"><button type="button" class="btn o" id="fC">Volver</button></div>`;sheet.scrollTop=0;
+  $("fMe").onclick=()=>{FL.from="";FL.opened=[];saveFL();rutaList()};$("fC").onclick=()=>rutaList();kPickBind("fK",k=>{if(k){FL.from=k.n;FL.opened=[];saveFL();rutaList()}})}
+/* Ordena las paradas para hacer el menor recorrido, siempre buscando antes de entregar.
+   Hasta 9 viajes prueba todas las combinaciones posibles; con más, arma una buena y la va mejorando. */
+function planRuta(start){const T0=FL.trips.map(t=>({a:kio(t.a),b:kio(t.b),t})).filter(x=>x.a&&x.b&&x.a.lat!=null&&x.b.lat!=null),n=T0.length;
+  const pt=i=>i<0?start:(i%2?T0[i>>1].b:T0[i>>1].a),D=(i,j)=>{const a=pt(i),b=pt(j);return distM(a.lat,a.lng,b.lat,b.lng)};
+  let order=[];
+  if(n<=9){const P3=[1];for(let i=1;i<=n;i++)P3[i]=P3[i-1]*3;const NS=P3[n],M=2*n,dp=new Float64Array(NS*M).fill(1/0),par=new Int32Array(NS*M).fill(-1);
+    for(let i=0;i<n;i++){dp[P3[i]*M+2*i]=D(-1,2*i)}
+    for(let s=0;s<NS;s++)for(let l=0;l<M;l++){const v=dp[s*M+l];if(v===1/0)continue;
+      for(let i=0;i<n;i++){const st=Math.floor(s/P3[i])%3;if(st===2)continue;const nx=st===0?2*i:2*i+1,ns=s+P3[i],w=v+D(l,nx);if(w<dp[ns*M+nx]){dp[ns*M+nx]=w;par[ns*M+nx]=s*M+l}}}
+    const full=NS-1;let bl=0;for(let l=1;l<M;l++)if(dp[full*M+l]<dp[full*M+bl])bl=l;let cur=full*M+bl;while(cur>=0){order.unshift(cur%M);cur=par[cur]}}
+  else{const done=new Set();let last=-1;while(order.length<2*n){let bi=-1,bd=1/0;for(let i=0;i<2*n;i++){if(done.has(i)||(i%2&&!done.has(i-1)))continue;const d=D(last,i);if(d<bd){bd=d;bi=i}}order.push(bi);done.add(bi);last=bi}
+    const cost=o=>{let c=0,l=-1;for(const i of o){c+=D(l,i);l=i}return c},ok=o=>{const pos={};o.forEach((x,k)=>pos[x]=k);return o.every(x=>!(x%2)||pos[x-1]<pos[x])};
+    let best=cost(order),imp=true,it=0;while(imp&&it++<60){imp=false;for(let a=0;a<order.length;a++)for(let b=0;b<order.length;b++){if(a===b)continue;const o=order.slice(),[x]=o.splice(a,1);o.splice(b,0,x);if(!ok(o))continue;const c=cost(o);if(c<best-.5){best=c;order=o;imp=true}}}}
+  /* paradas: se juntan las seguidas en el mismo kiosco */
+  const stops=[];for(const i of order){const tr=T0[i>>1],k=pt(i),act={d:i%2===1,t:tr.t};const L=stops[stops.length-1];if(L&&L.k===k)L.acts.push(act);else stops.push({k,acts:[act]})}
+  let dist=0,prev=start;for(const s of stops){dist+=distM(prev.lat,prev.lng,s.k.lat,s.k.lng);prev=s.k}dist*=1.3;
+  return{stops,dist,walk:Math.round(dist/80),car:Math.round(dist/330)+stops.length}}
+let rWait=null;
+function rutaView(){const fk=FL.from&&kio(FL.from);let start=fk;
+  if(!fk){if(LOC.pos&&Date.now()-LOC.pos.t<10*6e4)start={lat:LOC.pos.lat,lng:LOC.pos.lng};
+    else{sheet.innerHTML=`<h3>Tu ruta</h3><div class="near wait" style="margin:10px 0"><span class="nl">${TARGET} Buscando tu ubicación…</span><i></i><i></i></div><p class="note">Si preferís, elegí de qué kiosco salís.</p><div class="acts"><button type="button" class="btn o" id="rwK">Salir desde un kiosco</button></div>`;sheet.scrollTop=0;
+      $("rwK").onclick=fromForm;clearTimeout(rWait);
+      const cb=st=>{LOC.cbs.delete(cb);clearTimeout(rWait);if(!modal.classList.contains("on")||!$("rwK"))return;if(st==="ok")rutaView();else{toast("No tengo tu ubicación: elegí de qué kiosco salís");fromForm()}};
+      LOC.cbs.add(cb);rWait=setTimeout(()=>cb(LOC.pos?"ok":"no"),15000);if(LOC.on&&AND&&AND.locStart){try{AND.locStart()}catch(e){}}else locStart();return}}
+  const P=planRuta(start),S2=P.stops,nt=Math.ceil(S2.length/PER_TRAMO),car=FL.mode==="car";
+  const act=a=>`<div class="sa"><span class="tg ${a.d?"d":"p"}">${a.d?"Entregar":"Buscar"}</span>${a.d?"de "+esc(kn({kiosk:a.t.a})):"para "+esc(kn({kiosk:a.t.b}))}${a.t.w?` · ${esc(a.t.w)}`:""}</div>`;
+  const stopsH=S2.map((s,i)=>`<li><span class="num${s.acts.some(a=>a.d)?" f":""}">${i+1}</span><div><b>${esc(s.k.n)}</b><small>${esc(s.k.a)}</small>${s.acts.map(act).join("")}</div></li>`).join("");
+  const tramos=nt>1?`<p class="pend">Google Maps acepta <b>hasta ${PER_TRAMO} paradas</b> por viaje, así que la ruta se parte en <b>${nt} tramos</b>. Hacé el primero y después abrí el siguiente.</p>`+[...Array(nt)].map((_,i)=>{const ss=S2.slice(i*PER_TRAMO,(i+1)*PER_TRAMO),op=FL.opened.includes(i),nx=!op&&[...Array(i)].every((_,j)=>FL.opened.includes(j));
+      return`<div class="tramo${nx?" nx":""}${op?" op":""}"><div class="th"><b>Tramo ${i+1}</b>${op?`<span class="ok">✓ Ya lo abriste</span>`:nx?`<span class="sg">Siguiente</span>`:""}</div><small>Paradas ${i*PER_TRAMO+1} a ${i*PER_TRAMO+ss.length}${i?" · sale desde donde estés":""}</small><div class="tn">${ss.map(s=>`<span>${esc(s.k.n)}</span>`).join("")}</div><button type="button" class="btn ${nx?"r":"o"} wide" data-tr="${i}">${MAPI} ${op?"Abrir de nuevo":"Abrir tramo "+(i+1)+" en Google Maps"}</button></div>`}).join(""):"";
+  sheet.innerHTML=`<div class="rh"><h3>Tu ruta</h3><div class="seg" id="rMode"><button type="button" data-m="walk" class="${car?"":"on"}">${WALK} Caminando</button><button type="button" data-m="car" class="${car?"on":""}">${CAR} En auto</button></div></div>
+  <div class="rstat"><div><b>${S2.length}</b><small>paradas</small></div><div><b>${fmtD(P.dist).replace(" km","")}${P.dist<1000?"":" km"}</b><small>en total</small></div><div><b>~${fmtMin(car?P.car:P.walk)}</b><small>${car?"en auto":"caminando"}</small></div></div>
+  <ul class="stops"><li class="st0"><span class="num o">${TARGET}</span><div><b>${fk?esc(fk.n):"Tu ubicación"}</b><small>Salida</small></div></li>${stopsH}</ul>
+  <p class="okn">✓ Ordenada para hacer el menor recorrido, y siempre pasás a buscar antes de entregar.</p>${tramos}
+  <div class="acts"><button type="button" class="btn o" id="rEd">Editar viajes</button>${nt>1?`<button type="button" class="btn danger" id="rDel2">Borrar ruta</button>`:`<button type="button" class="btn r" data-tr="0">${MAPI} Abrir en Google Maps</button>`}</div>`;sheet.scrollTop=0;
+  $("rEd").onclick=()=>rutaList();if($("rDel2"))$("rDel2").onclick=()=>{FL={trips:[],from:FL.from,mode:FL.mode,opened:[]};saveFL();close();toast("Ruta borrada")};
+  $("rMode").onclick=e=>{const b=e.target.closest("[data-m]");if(!b||FL.mode===b.dataset.m)return;FL.mode=b.dataset.m;saveFL();rutaView()};
+  sheet.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{const i=+b.dataset.tr,ss=S2.slice(i*PER_TRAMO,(i+1)*PER_TRAMO);if(!ss.length)return;
+    const u=new URLSearchParams({api:"1"});if(!i&&fk)u.set("origin",addrQ(fk));u.set("destination",addrQ(ss[ss.length-1].k));if(ss.length>1)u.set("waypoints",ss.slice(0,-1).map(s=>addrQ(s.k)).join("|"));u.set("travelmode",car?"driving":"walking");
+    if(!FL.opened.includes(i)){FL.opened.push(i);saveFL()}if(!(S.flags||{}).viajero){S.flags={...(S.flags||{}),viajero:1};saveS()}openExt("https://www.google.com/maps/dir/?"+u.toString());if(nt>1)setTimeout(rutaView,400)})}
+function openExt(url){if(AND&&AND.openUrl){try{AND.openUrl(url);return}catch(e){}}const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
+
+/* ====== 2.5: aviso de fin de turno ====== */
+/* Al tocar "Terminé mi turno" se marca el turno y se le avisa a los contactos elegidos: por WhatsApp (se abre con el mensaje escrito)
+   o por SMS automático (solo Android, lo paga la línea del usuario). Viene apagado. */
+const AVMSG="¡Ya terminé mi turno en {kiosco}! Salgo para casa 🙌";
+const avText=(s,hora)=>(S.av.msg||AVMSG).replace(/\{kiosco\}/g,kn(s)).replace(/\{hora\}/g,hora||hhmm(Date.now()));
+const joinY=L=>L.length<2?(L[0]||""):L.slice(0,-1).join(", ")+" y "+L[L.length-1];
+const avNames=()=>S.av.how==="sms"?joinY((S.av.sms||[]).map(c=>c.n||c.p)):S.av.to==="group"?"tu grupo":(S.av.wa?S.av.wa.n||S.av.wa.p:"");
+const avReady=()=>!!(S.av&&S.av.on&&(S.av.how==="sms"?AND&&(S.av.sms||[]).length:S.av.to==="group"||(S.av.wa&&S.av.wa.p)));
+/* número para WhatsApp: formato internacional de Argentina (549 + característica + número, sin 0 ni 15) */
+function waNum(p){let d=String(p||"").replace(/\D/g,"");if(String(p).trim().startsWith("+")&&!d.startsWith("54"))return d;
+  if(d.startsWith("549"))return d;if(d.startsWith("54"))d=d.slice(2);if(d.startsWith("0"))d=d.slice(1);
+  if(d.length===12)for(const al of [2,3,4])if(d.substr(al,2)==="15"){d=d.slice(0,al)+d.slice(al+2);break}
+  if(d.length===9&&d.startsWith("15"))d="223"+d.slice(2);if(d.length===7)d="223"+d;return"549"+d}
+const avWaUrl=t=>S.av.to==="group"||!S.av.wa?"https://wa.me/?text="+encodeURIComponent(t):"https://wa.me/"+waNum(S.av.wa.p)+"?text="+encodeURIComponent(t);
+function sendAviso(s,test){const t=s?avText(s):avText({kiosk:"Peatonal"});
+  if(S.av.how==="sms"){if(!AND||!AND.sendSms){toast("El SMS automático funciona solo en la app de Android");return false}
+    let n=-1;try{n=AND.sendSms(JSON.stringify((S.av.sms||[]).map(c=>c.p)),t)}catch(e){}
+    if(n===-1){try{AND.requestSms()}catch(e){}toast("Dale permiso para mandar SMS y probá de nuevo");return false}
+    if(n>0){toast((test?"Mandamos la prueba a ":"Les avisamos a ")+avNames()+" por SMS");return true}toast("No se pudo mandar el SMS");return false}
+  openExt(avWaUrl(t));setTimeout(()=>toast("Se abrió WhatsApp: solo tocá enviar"),300);return true}
+window.__adtSmsPerm=st=>{if(st==="granted")toast("Listo, ya se pueden mandar los SMS");else toast("Sin el permiso no se pueden mandar SMS. Podés usar WhatsApp")};
+let avPend=null;
+window.__adtContact=(n,p)=>{const f=avPend;avPend=null;if(!f||!p)return;f({n:String(n||"").trim().slice(0,30),p:String(p).trim().slice(0,24)})};
+function pickContact(done){if(AND&&AND.pickContact){avPend=done;try{AND.pickContact();return}catch(e){avPend=null}}manualContact(done)}
+function manualContact(done){const box=$("avMan");if(!box)return;box.hidden=false;box.innerHTML=`<div class="f"><label>Nombre<input id="mcN" maxlength="30" placeholder="Ej: Mamá"></label><label>Número<input id="mcP" maxlength="24" inputmode="tel" placeholder="Ej: 223 555-0142"></label><div class="two"><button type="button" class="btn o" id="mcC">Cancelar</button><button type="button" class="btn r" id="mcOk">Agregar</button></div></div>`;
+  $("mcN").focus();$("mcC").onclick=()=>{box.hidden=true;box.innerHTML=""};$("mcOk").onclick=()=>{const p=$("mcP").value.trim();if(String(p).replace(/\D/g,"").length<7){toast("Revisá el número");$("mcP").focus();return}done({n:$("mcN").value.trim()||p,p})}}
+const avSummary=()=>!S.av.on?"Apagado · avisale a tu familia cuando salís":S.av.how==="sms"?((S.av.sms||[]).length?"SMS a "+avNames():"SMS · falta elegir a quién"):S.av.to==="group"?"WhatsApp a un grupo":S.av.wa?"WhatsApp a "+avNames():"WhatsApp · falta elegir a quién";
+let avAsk=false;
+function cfgAviso(re){const A=S.av,on=A.on,sms=A.how==="sms",ex=sorted().find(s=>s.en>Date.now())||{kiosk:"Peatonal"};
+  const ct=(c,i,del)=>`<div class="ct"><span class="av">${esc((c.n||c.p||"?").trim().charAt(0).toUpperCase())}</span><div><b>${esc(c.n||c.p)}</b><small>${esc(c.p)}</small></div><button type="button" class="lk2" ${del?`data-cq="${i}"`:"data-cw"}>${del?"Quitar":"Cambiar"}</button></div>`;
+  const warn=`<div class="warn"><span>⚠️</span><div><b>El costo del SMS lo pagás vos</b>Cada aviso es un SMS común que sale de tu línea. Si tu plan no trae SMS incluidos, tu compañía te lo cobra.</div></div>`;
+  const how=`<h4 class="sh4">¿Cómo se manda?</h4><div class="rads${on?"":" off"}"><button type="button" class="rad${!sms?" on":""}" data-how="wa"><i></i><div><b>WhatsApp <span class="free">GRATIS</span></b><small>Se abre WhatsApp con el mensaje ya escrito. Vos solo tocás enviar.</small></div></button><button type="button" class="rad${sms?" on":""}" data-how="sms"><i></i><div><b>SMS automático</b><small>${AND?"Se manda solo, sin abrir nada. Lo paga tu línea.":"Solo en la app de Android."}</small></div></button></div>`;
+  let body="";
+  if(!on)body=how+`<div class="how3"><b>Cómo funciona</b><ol><li>Elegís cómo mandarlo: WhatsApp o SMS.</li><li>Elegís a quién: un contacto o el grupo de tu familia.</li><li>Al salir tocás <b>Terminé mi turno</b> en Hoy. Se marca el turno como realizado y sale el aviso.</li></ol></div><p class="note">No necesitás cuenta de Google ni nada extra.</p>`;
+  else if(avAsk)body=how+`<div class="askc">${warn}<p>¿Querés usar SMS igual? Si no, WhatsApp es gratis.</p><div class="two"><button type="button" class="btn o" id="avKeep">Seguir con WhatsApp</button><button type="button" class="btn r" id="avSms">Usar SMS</button></div></div>`;
+  else{body=how+(sms?warn:"");
+    if(!sms)body+=`<h4 class="sh4">¿A quién?</h4><div class="seg" id="avTo"><button type="button" data-to="one" class="${A.to!=="group"?"on":""}">Un contacto</button><button type="button" data-to="group" class="${A.to==="group"?"on":""}">Un grupo</button></div>
+      ${A.to!=="group"?`<div class="grp">${A.wa?ct(A.wa,0,false):`<button type="button" class="addc" id="avAdd">+ Elegir contacto</button>`}</div>`:""}
+      <p class="note">${A.to==="group"?"WhatsApp no deja abrir un grupo directo: se abre tu lista de chats con el mensaje cargado y tocás el grupo y enviar.":"Con un contacto se abre su chat directo. Con un grupo, WhatsApp te muestra tus chats: tocás el grupo y enviar."}</p>`;
+    else body+=`<h4 class="sh4">¿A quién? <small class="opt2">hasta 3 contactos</small></h4><div class="grp">${(A.sms||[]).map((c,i)=>ct(c,i,true)).join("")}${(A.sms||[]).length<3?`<button type="button" class="addc" id="avAdd">+ Agregar contacto</button>`:""}</div>`;
+    body+=`<div id="avMan" hidden></div>${AND&&AND.pickContact?`<button type="button" class="lk2" id="avManB">Escribir el número a mano</button>`:""}
+      <h4 class="sh4">Mensaje</h4><textarea id="avMsg" rows="2" maxlength="160">${esc(A.msg||AVMSG)}</textarea><div class="mchips"><button type="button" data-ins="{kiosco}">+ Kiosco</button><button type="button" data-ins="{hora}">+ Hora</button><button type="button" id="avRst">Restablecer</button></div>
+      <div class="asi"><small>Así le llega</small><span id="avPrev">${esc(avText(ex))}</span></div>${sms?`<p class="note">Solo en la app de Android. La primera vez el celular te pide permiso para enviar SMS.</p>`:""}`}
+  const html=`<h3>Aviso de fin de turno</h3><p class="sub">Cuando tocás “Terminé mi turno”, le avisamos a tu familia que ya saliste.</p>
+  <div class="grp"><label class="opt"><span class="t">Avisar cuando termino<small>${on?"Activado":"Viene apagado. Activalo si querés usarlo."}</small></span><input type="checkbox" class="sw" id="avOn" ${on?"checked":""}></label></div>${body}
+  <div class="acts">${on?`<button type="button" class="btn o" id="avTest">Probar</button>`:""}<button type="button" class="btn r" id="avC">Cerrar</button></div>`;
+  const top=re?sheet.scrollTop:0;if(re)sheet.innerHTML=html;else openSheet(html);sheet.scrollTop=top;
+  const save=()=>{saveS();renderAj()};$("avC").onclick=close;
+  $("avOn").onchange=()=>{S.av={...S.av,on:$("avOn").checked};avAsk=false;save();cfgAviso(true)};
+  sheet.querySelectorAll("[data-how]").forEach(b=>b.onclick=()=>{if(!on)return;const h=b.dataset.how;if(h==="sms"){if(!AND){webNotice("SMS en la versión web","<p>Desde la web no se pueden mandar SMS solos. En la app de Android sí. Acá podés usar WhatsApp, que es gratis.</p>");return}if(!sms){avAsk=true;cfgAviso(true)}return}avAsk=false;S.av={...S.av,how:"wa"};save();cfgAviso(true)});
+  if($("avKeep"))$("avKeep").onclick=()=>{avAsk=false;cfgAviso(true)};
+  if($("avSms"))$("avSms").onclick=()=>{avAsk=false;S.av={...S.av,how:"sms"};save();try{if(AND.smsState&&AND.smsState()!=="granted")AND.requestSms()}catch(e){}cfgAviso(true)};
+  if($("avTo"))$("avTo").onclick=e=>{const b=e.target.closest("[data-to]");if(!b)return;S.av={...S.av,to:b.dataset.to};save();cfgAviso(true)};
+  const addC=c=>{if(sms){if((S.av.sms||[]).some(x=>x.p.replace(/\D/g,"")===c.p.replace(/\D/g,""))){toast("Ese contacto ya está");return}S.av={...S.av,sms:(S.av.sms||[]).concat(c).slice(0,3)}}else S.av={...S.av,wa:c};save();cfgAviso(true)};
+  if($("avAdd"))$("avAdd").onclick=()=>pickContact(addC);
+  if($("avManB"))$("avManB").onclick=()=>{$("avManB").hidden=true;manualContact(addC)};
+  sheet.querySelectorAll("[data-cw]").forEach(b=>b.onclick=()=>pickContact(addC));
+  sheet.querySelectorAll("[data-cq]").forEach(b=>b.onclick=()=>{S.av={...S.av,sms:(S.av.sms||[]).filter((_,i)=>i!==+b.dataset.cq)};save();cfgAviso(true)});
+  const m=$("avMsg");if(m){const upd=()=>{S.av={...S.av,msg:m.value.trim()===AVMSG?"":m.value.trim()};LS_(SK,JSON.stringify(S));$("avPrev").textContent=avText(ex)};m.oninput=upd;m.onblur=()=>{saveS()};
+    sheet.querySelectorAll("[data-ins]").forEach(b=>b.onclick=()=>{const p=m.selectionStart??m.value.length;m.value=(m.value.slice(0,p)+b.dataset.ins+m.value.slice(m.selectionEnd??p)).slice(0,160);m.focus();upd();saveS()});
+    $("avRst").onclick=()=>{m.value=AVMSG;upd();saveS()}}
+  if($("avTest"))$("avTest").onclick=()=>{if(!avReady()){toast(sms?"Primero agregá a quién avisarle":"Primero elegí a quién avisarle");return}
+    if(sms){sheet.querySelector(".acts").insertAdjacentHTML("beforebegin",`<div class="askc" id="avTC"><p>Se manda un SMS de prueba a ${esc(avNames())}. Lo paga tu línea.</p><div class="two"><button type="button" class="btn o" id="avTN">Cancelar</button><button type="button" class="btn r" id="avTY">Mandar prueba</button></div></div>`);$("avTest").disabled=true;
+      $("avTN").onclick=()=>cfgAviso(true);$("avTY").onclick=()=>{sendAviso(ex,true);cfgAviso(true)};return}
+    sendAviso(ex,true)}}
+function cfgKios(){openSheet(`<h3>Kioscos</h3><p class="sub">Lo que ves en la pestaña Kioscos.</p><div class="grp"><label class="opt"><span class="t">Mostrar el kiosco más cercano<small>Arriba del buscador, con los metros y Cómo llegar</small></span><input type="checkbox" class="sw" id="kNear" ${S.nearOn!==false?"checked":""}></label></div>
+  <p class="note">Usa tu ubicación solo mientras estás en Kioscos, para calcular las distancias en el celu. No se manda a ningún lado.</p><div class="acts"><button class="btn r" id="kC">Cerrar</button></div>`);$("kC").onclick=close;
+  $("kNear").onchange=()=>{S.nearOn=$("kNear").checked;LS_("adt.locNo","");saveS();renderAj();
+    if(S.nearOn&&AND&&AND.locState&&AND.locState()==="blocked"){sheet.innerHTML=`<h3>Falta el permiso de ubicación</h3><p>El celular tiene bloqueada la ubicación para esta app. Activala en los ajustes: <b>Permisos › Ubicación › Permitir solo con la app en uso</b>.</p><div class="acts"><button class="btn o" id="kpC">Ahora no</button><button class="btn r" id="kpS">Abrir ajustes</button></div>`;$("kpC").onclick=close;$("kpS").onclick=()=>{try{AND.openAppSettings()}catch(e){}close()}}}}
+
 /* --- vista AJUSTES --- */
 const ORDW=[1,2,3,4,5,6,0];
 const SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-const IC={perfil:SV('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),notif:SV('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/>'),apar:SV('<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>'),turnos:SV('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>'),rep:SV('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/>'),sug:SV('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8 11h8M8 14h5"/>'),datos:SV('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>')};
+const IC={perfil:SV('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),notif:SV('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/>'),apar:SV('<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>'),turnos:SV('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>'),rep:SV('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/>'),sug:SV('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8 11h8M8 14h5"/>'),aviso:SV('<path d="M3 11l18-8-8 18-2-8z"/>'),kios:SV('<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>'),datos:SV('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>')};
 const CHEV=SV('<path d="M9 5l7 7-7 7"/>'),CAL=SV('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3v3H8z"/>');
 const THEMES={violeta:{n:"Violeta",c:["#ffffff","#6d28d9","#ffffff","#e7e2f3"]},navidad:{n:"Navidad",c:["#fffdfa","#c1121f","#ffffff","#f0dfd9"]},batman:{n:"Batman",c:["#0c0c0e","#141418","#facc15","#26262b"]},boca:{n:"Boca",c:["#0a2458","#0b3d91","#ffd200","#1a3a7e"]},spider:{n:"Spider-Man",c:["#2a080c","#d62828","#ffffff","#4a1218"]},argentina:{n:"Argentina",c:["#eaf4fd","#75aadb","#ffffff","#c9e0f5"]},mdq:{n:"Mar del Plata",c:["#fbf5ea","#0e6ba8","#f1d7a1","#eadfc9"]},leyenda:{n:"Leyenda",c:["#09090b","#1c1810","#e8c25a","#2a2516"]}};
 const SECRET={"batman":"batman","palermo":"boca","peter parker":"spider","messi":"argentina","lobo":"mdq"};
@@ -942,12 +1204,12 @@ const NKEYS=["notif","finish","qnN","closeOn","close15","trash"];
 function notifSummary(){const n=NKEYS.filter(k=>S[k]).length;return n===NKEYS.length?"Todas activadas":n?n+" de "+NKEYS.length+" activadas":"Todas apagadas"}
 function renderAj(){
   const fr=ORDW.filter(w=>(S.offDays||[]).includes(w)).map(w=>DIASL[w].toLowerCase());
-  const rows=[["perfil","Perfil",S.name?S.name+(S.legajo?" · legajo "+S.legajo:""):"Tu nombre y legajo"],["notif","Notificaciones",notifSummary()],["apar","Apariencia",THEMES[curTheme()].n+" · "+({auto:"automático",light:"claro",dark:"oscuro"}[getMode()]||"automático")],["turnos","Turnos",fr.length?"Franco fijo: "+fr.join(", "):"Marcado automático y franco fijo"],["rep","Reporte de horas","PDF o imagen de tus horas del mes"],["sug","Sugerencias","Mandanos ideas o avisá si algo falla"],["datos","Tus datos","Respaldo y borrar todo"]];
-  $("cfgl").innerHTML=rows.map(([k,t,d])=>`<button type="button" class="cfg" data-cfg="${k}"><span class="ic">${IC[k]}</span><div><b>${t}</b><small>${esc(d)}</small></div>${CHEV}</button>`).join("");
+  const rows=[["perfil","Perfil",S.name?S.name+(S.legajo?" · legajo "+S.legajo:""):"Tu nombre y legajo"],["notif","Notificaciones",notifSummary()],["aviso","Aviso de fin de turno",avSummary()],["apar","Apariencia",THEMES[curTheme()].n+" · "+({auto:"automático",light:"claro",dark:"oscuro"}[getMode()]||"automático")],["turnos","Turnos",fr.length?"Franco fijo: "+fr.join(", "):"Marcado automático y franco fijo"],["kios","Kioscos",S.nearOn!==false?"Kiosco más cercano: activado":"Kiosco más cercano: apagado"],["rep","Reporte de horas","PDF o imagen de tus horas del mes"],["sug","Sugerencias","Mandanos ideas o avisá si algo falla"],["datos","Tus datos","Respaldo y borrar todo"]];
+  $("cfgl").innerHTML=rows.map(([k,t,d])=>`<button type="button" class="cfg" data-cfg="${k}"${k==="aviso"||k==="kios"?` data-nbk="cfg-${k}"`:""}><span class="ic">${IC[k]}</span><div><b>${t}${k==="aviso"||k==="kios"?nbHTML("cfg-"+k):""}</b><small>${esc(d)}</small></div>${CHEV}</button>`).join("");
   $("ver").textContent="Versión "+APPV+(AND?" · Android":" · web");$("webOnly").hidden=!!AND;
 }
 function openSheet(html){sheet.innerHTML=html;modal.classList.add("on");slideUp()}
-$("cfgl").addEventListener("click",e=>{const b=e.target.closest("[data-cfg]");if(!b)return;({perfil:cfgPerfil,notif:cfgNotif,apar:()=>cfgApar(true),turnos:cfgTurnos,rep:()=>{openRep();slideUp()},sug:cfgSug,datos:cfgDatos})[b.dataset.cfg]()});
+$("cfgl").addEventListener("click",e=>{const b=e.target.closest("[data-cfg]");if(!b)return;({perfil:cfgPerfil,notif:cfgNotif,apar:()=>cfgApar(true),turnos:cfgTurnos,aviso:()=>{avAsk=false;cfgAviso()},kios:cfgKios,rep:()=>{openRep();slideUp()},sug:cfgSug,datos:cfgDatos})[b.dataset.cfg]()});
 function cfgPerfil(){
   openSheet(`<h3>Perfil</h3><p class="sub">Para saludarte y para tus reportes.</p><div class="grp"><label class="opt col"><span class="t">Tu nombre<small>Aparece en la pantalla principal</small></span><input id="sName" maxlength="40" placeholder="Ej: Martin" autocomplete="name" value="${esc(S.name)}"></label><label class="opt col"><span class="t">Número de legajo<small>Aparece en el PDF de tus horas</small></span><input id="sLeg" maxlength="12" inputmode="numeric" placeholder="Ej: 2611" value="${esc(S.legajo||"")}"></label></div><div class="acts"><button class="btn o" id="pfC">Cerrar</button><button class="btn r" id="pfSave" disabled>Guardar cambios</button></div>`);
   const dirty=()=>{$("pfSave").disabled=!($("sName").value.trim()!==(S.name||"")||$("sLeg").value.trim()!==(S.legajo||""))};
@@ -1408,6 +1670,7 @@ function route(force){const v=typeof force==="string"?force:(location.hash||"#ho
   const nv=$("v-"+ok);const sw=window.__swIn;window.__swIn=0;if(pv&&pv!==ok&&nv.animate){const dir=ORD.indexOf(ok)>ORD.indexOf(pv)?1:-1;const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
     nv.animate(rm?[{opacity:0},{opacity:1}]:sw?[{opacity:.3,transform:`translate3d(${dir*innerWidth*.6}px,0,0)`},{opacity:1,transform:"translate3d(0,0,0)"}]:[{opacity:0,transform:`translate3d(${dir*28}px,0,0)`},{opacity:1,transform:"translate3d(0,0,0)"}],{duration:rm?220:sw?260:320,easing:"cubic-bezier(.2,.8,.2,1)"})}
   if(ok==="ajustes")renderAj();
+  if(ok==="kioscos")kiosEnter();else kiosLeave();
   document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===ok));window.scrollTo(0,0)}
 window.addEventListener("hashchange",route);
 /* --- deslizar entre pestañas --- */
@@ -1441,7 +1704,8 @@ const NEWS203=["Los menús ahora bajan con una animación al cerrarse."];
 const NEWS205=["Las notas ahora respetan los saltos de línea: si apretás Enter, la nota baja un renglón."];
 const NEWS204=["Ahora podés deslizar el dedo a los costados para pasar de una pestaña a otra."];
 const NEWS201=["Los hitos ahora tienen su propio botón en Horas, al lado de Estadísticas.","Ya se puede generar la imagen de “Mi semana”.","Arreglamos el sonido de los hitos y unos detalles de Configuración."];
-function news(){const sv=String(LS_("adt.seenv")||""),L=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img src="logo-star.webp" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
+const NEWS25=["Kioscos: arriba del buscador aparece el kiosco más cercano a vos, con los metros y “Cómo llegar”.","“Armar ruta” en Kioscos: cargás los fletes entre kioscos y la app arma el recorrido más corto, caminando o en auto, y lo abre en Google Maps.","Aviso de fin de turno (en Configuración): al tocar “Terminé mi turno” le avisás a tu familia por WhatsApp o SMS.","Kiosco Match anda mucho más fluido.","Lo nuevo lleva un cartelito “NUEVO” hasta que lo tocás."];
+function news(){const sv=String(LS_("adt.seenv")||""),L=sv.startsWith("2.0")||sv==="2.5"?NEWS25:NEWS25.concat(NEWS),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img src="logo-star.webp" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
 /* --- actualizaciones (solo Android) --- */
 const CANUPD=!!(AND&&AND.checkUpdate&&AND.downloadUpdate&&AND.versionCode);let updManual=false,updBusy=false;
 function checkUpd(manual){if(!CANUPD||updBusy)return;updManual=!!manual;if(manual)toast("Buscando actualizaciones…");try{AND.checkUpdate()}catch(e){}}

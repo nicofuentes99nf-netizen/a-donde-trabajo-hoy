@@ -38,8 +38,17 @@ public class AlarmReceiver extends BroadcastReceiver {
     }
     String sid = in.getStringExtra("sid");
     if (!alarm && "done".equals(in.getStringExtra("act")) && sid != null && sid.length() > 0) {
-      Intent d = new Intent(c, DoneReceiver.class).putExtra("sid", sid).putExtra("nid", nid);
-      PendingIntent dp = PendingIntent.getBroadcast(c, nid + 900, d, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+      String av = in.getStringExtra("av"), avto = in.getStringExtra("avto");
+      PendingIntent dp;
+      if ("wa".equals(av) && avto != null && avto.startsWith("https://wa.me/")) {
+        /* con aviso por WhatsApp: abre la app, marca el turno y abre WhatsApp con el mensaje */
+        Intent d = new Intent(c, MainActivity.class).putExtra("adtDone", sid).putExtra("adtUrl", avto).putExtra("nid", nid).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        dp = PendingIntent.getActivity(c, nid + 900, d, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+      } else {
+        Intent d = new Intent(c, DoneReceiver.class).putExtra("sid", sid).putExtra("nid", nid);
+        if ("sms".equals(av) && avto != null && avto.length() > 2) d.putExtra("smsTo", avto).putExtra("smsText", in.getStringExtra("avt"));
+        dp = PendingIntent.getBroadcast(c, nid + 900, d, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+      }
       b.addAction(new Notification.Action.Builder(null, "Marcar realizado", dp).build());
     }
     Notification n = b.build();
