@@ -1434,7 +1434,7 @@ function cfgTurnos(){
 function cfgAbout(){openSheet(`<div class="about"><img class="lg" src="${LOGO()}" alt=""><h3>Turnito</h3><p class="sub">¿A qué kiosco te toca hoy y en qué horario?</p><div class="abt"><div><span>Versión</span><b>${APPV} · ${AND?"Android":"web"}</b></div><div><span>Creada y diseñada por</span><b>Nico Fuentes</b></div><div><span>Programada con</span><b>Claude “Claudito”</b></div></div><p class="note">Es un proyecto independiente, sin relación oficial con ninguna empresa ni kiosco.</p><p class="note"><a href="${PRIV_URL}" id="abPriv" target="_blank" rel="noopener">Política de privacidad</a></p><div class="acts"><button class="btn r" id="abC" type="button">Cerrar</button></div></div>`);$("abC").onclick=close;if(AND&&AND.openUrl)$("abPriv").onclick=e=>{e.preventDefault();AND.openUrl(PRIV_URL)}}
 /* ===== Cuentas de Google (versión 3.0) ===== */
 const FB_CFG={apiKey:"AIzaSyDmdWRF3KLNqK4juxRRmNaga_NF_ywc1Ss",authDomain:"turnito-e881b.firebaseapp.com",projectId:"turnito-e881b",storageBucket:"turnito-e881b.firebasestorage.app",messagingSenderId:"45098128020",appId:"1:45098128020:web:d15005cc4afd22bcc21a81"};
-const PRIV_URL="https://turnito.pages.dev/privacidad.html";
+const PRIV_URL="https://turnito-ck2.pages.dev/privacidad.html";
 const ME_K="adt.me",OWN_K="adt.owner",PEND_K="adt.pend";
 let ME=null;try{ME=JSON.parse(LS_(ME_K)||"null")}catch(e){}
 let fbP=null;

@@ -10,7 +10,7 @@ Descargá el APK de la última versión en la carpeta [`apk/`](apk/) e instalalo
 ## Contenido
 - `android/`: la app de Android (WebView + avisos, alarma, widget).
 - `web/`: la versión web.
-- `sitio/`: la versión web lista para publicar en Cloudflare Pages (turnito.pages.dev), instalable en iPhone con "Agregar a inicio".
+- `sitio/`: la versión web lista para publicar en Cloudflare Pages (turnito-ck2.pages.dev), instalable en iPhone con "Agregar a inicio".
   `web/` y `sitio/` se arman desde la app de Android con `python3 tools/armar-web.py` (también copia `firebase.js`).
 - `firebase/`: reglas de la base de datos y pruebas (ver `firebase/README.md`).
 - `apk/`: los APK de cada versión. `apk/A-donde-trabajo-hoy.apk` (y su copia en `sitio/`) es siempre la última, para el botón "Instalar la app de Android" de la web.
