@@ -6,16 +6,19 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function isMe(uid) { return signedIn() && request.auth.uid == uid; }
-    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    // Los admins se marcan por mail: /admins/{mail en minúsculas}. El mail lo verifica Google.
+    function myEmail() { return request.auth.token.email.lower(); }
+    function adminPath(mail) { return /databases/$(database)/documents/admins/$(mail.lower()); }
+    function isAdmin() { return signedIn() && request.auth.token.email_verified == true && exists(adminPath(request.auth.token.email)); }
     // Un admin puede tocar los turnos de un usuario común (no de otro admin, ni los suyos).
-    function adminOver(uid) { return isAdmin() && !exists(/databases/$(database)/documents/admins/$(uid)); }
+    function adminOver(uid) { return isAdmin() && uid != request.auth.uid && !exists(adminPath(get(userPath(uid)).data.email)); }
     function userPath(uid) { return /databases/$(database)/documents/usuarios/$(uid); }
     function legajoPath(l) { return /databases/$(database)/documents/legajos/$(l); }
     function validLegajo(l) { return l is string && l.matches('^[0-9]{1,8}$'); }
     function validNombre(n) { return n is string && n.size() > 0 && n.size() <= 40; }
     function perfilOk(d) {
       return d.keys().hasOnly(['nombre', 'legajo', 'email', 'creado', 'actualizado'])
-        && validNombre(d.nombre) && validLegajo(d.legajo);
+        && validNombre(d.nombre) && validLegajo(d.legajo) && d.email == request.auth.token.email;
     }
     function asg(d) { return d.get('asg', false) == true; }
 
@@ -73,9 +76,10 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.uid == request.auth.uid || adminOver(resource.data.uid));
     }
 
-    // Admins: solo se marcan a mano desde la consola. Todos pueden ver quién es admin.
-    match /admins/{uid} {
-      allow read: if signedIn();
+    // Admins: solo se marcan a mano desde la consola, con el mail como ID del documento.
+    // Cada uno puede ver si es admin; la lista completa la ven solo los admins.
+    match /admins/{mail} {
+      allow read: if isAdmin() || (signedIn() && mail == myEmail());
     }
 
     // Ranking de Kiosco Match: cada uno guarda su mejor puntaje (solo puede subir).

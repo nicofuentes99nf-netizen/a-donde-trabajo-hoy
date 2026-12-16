@@ -1654,7 +1654,8 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-asgok]")){asgAc
 var USERS=null,ADMS=new Set(),admQ="",admF="all",admSel=null,TG=null,tgUnsub=null,usersAt=0;
 function admTab(){const a=document.querySelector('nav.tabs a[data-v="admin"]');const on=!!(ADM&&ME);if(a)a.hidden=!on;document.querySelector("nav.tabs").classList.toggle("six",on);
   const i=ORD.indexOf("admin");if(on&&i<0)ORD.push("admin");if(!on&&i>=0){ORD.splice(i,1);if(location.hash==="#admin")location.hash="#hoy"}}
-async function admCheck(fb,uid){try{const Z=fb.F,x=await Z.getDoc(Z.doc(fb.db,"admins",uid));if(x.metadata.fromCache&&!x.exists())return;ADM=x.exists();LS_("adt.adm",ADM?"1":"");admTab()}catch(e){}}
+const isAdmU=u=>ADMS.has(String(u.email||"").trim().toLowerCase());
+async function admCheck(fb){try{const Z=fb.F,u=fb.auth.currentUser,m=String(u&&u.email||"").trim().toLowerCase();if(!m)return;const x=await Z.getDoc(Z.doc(fb.db,"admins",m));if(x.metadata.fromCache&&!x.exists())return;ADM=x.exists();LS_("adt.adm",ADM?"1":"");admTab()}catch(e){}}
 async function loadUsers(force){if(!FBX)return;if(USERS&&!force&&Date.now()-usersAt<60000)return;const Z=FBX.F,d=FBX.db;
   try{const[u,a]=await Promise.all([Z.getDocs(Z.collection(d,"usuarios")),Z.getDocs(Z.collection(d,"admins"))]);
     USERS=u.docs.map(x=>({uid:x.id,...x.data()})).filter(x=>x.legajo);ADMS=new Set(a.docs.map(x=>x.id));usersAt=Date.now()}
@@ -1677,13 +1678,13 @@ function renderAdmList(){const now=Date.now(),U=USERS||[];$("admNow").textConten
   $("admS").innerHTML=[["work",nW,"Trabajando"],["today",nN,"Entran hoy"],["all",U.length,"Usuarios"]].map(([k,n,l])=>`<button type="button" class="ast${k==="work"?" hi":""}${admF===k&&k!=="all"?" on":""}" data-af="${k}"><b>${USERS?n:"–"}</b><span>${l}</span></button>`).join("");
   $("admC").innerHTML=[["all","Todos"],["work","Trabajando ahora"],["today","Entran hoy"],["adm","Admins"]].map(([k,l])=>`<button type="button" class="chip${admF===k?" on":""}" data-af="${k}">${l}</button>`).join("");
   const q=norm(admQ.trim());
-  let L=U.filter(u=>{const s=st.get(u.uid);if(admF==="work"&&!s.w)return false;if(admF==="today"&&(s.w||!s.n))return false;if(admF==="adm"&&!ADMS.has(u.uid))return false;
+  let L=U.filter(u=>{const s=st.get(u.uid);if(admF==="work"&&!s.w)return false;if(admF==="today"&&(s.w||!s.n))return false;if(admF==="adm"&&!isAdmU(u))return false;
     return!q||norm(u.nombre).includes(q)||String(u.email||"").toLowerCase().includes(admQ.trim().toLowerCase())||String(u.legajo).includes(q)});
-  const rk=u=>{const s=st.get(u.uid);return s.w?0:s.n?1:ADMS.has(u.uid)?3:2};
+  const rk=u=>{const s=st.get(u.uid);return s.w?0:s.n?1:isAdmU(u)?3:2};
   L.sort((a,b)=>rk(a)-rk(b)||String(a.nombre).localeCompare(String(b.nombre),"es"));
   $("admR").hidden=!q;$("admR").textContent=plural(L.length,"resultado","resultados")+" para “"+admQ.trim()+"”";
   if(!USERS){$("admL").innerHTML=`<li class="empty">Cargando usuarios…</li>`;return}
-  $("admL").innerHTML=L.length?L.map(u=>{const s=st.get(u.uid),ad=ADMS.has(u.uid);
+  $("admL").innerHTML=L.length?L.map(u=>{const s=st.get(u.uid),ad=isAdmU(u);
     const line=s.w?`<i class="dt g"></i><span class="g">Trabajando en ${esc(s.w.kiosk)} · ${esc(rng(s.w.start,s.w.end))}</span>`:s.n?`<i class="dt o"></i><span>Entra ${esc(s.n.start)} en ${esc(s.n.kiosk)}</span>`:ad?`<i class="dt"></i><span class="m">Admin · no se le asignan horarios</span>`:`<i class="dt"></i><span class="m">Hoy sin turno</span>`;
     return`<li><button type="button" class="urow" data-u="${esc(u.uid)}">${avHTML(u)}<span class="ui"><span class="un"><b>${esc(u.nombre)}</b> <small>· ${esc(u.legajo)}</small>${ad?`<em class="adb">Admin</em>`:""}${u.uid===ME.uid?`<em class="adb vos">Vos</em>`:""}</span><span class="ue">${esc(u.email||"")}</span><span class="us">${line}</span></span><svg class="car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button></li>`}).join(""):`<li class="empty">${q?"No hay usuarios que coincidan.":"No hay usuarios en esta lista."}</li>`}
 /* ficha de un usuario */
@@ -1692,8 +1693,8 @@ function openFicha(uid){admSel=uid;TG=null;if(tgUnsub)tgUnsub();tgUnsub=null;con
   renderAdmin();window.scrollTo(0,0)}
 function closeFicha(){admSel=null;if(tgUnsub)tgUnsub();tgUnsub=null;TG=null;renderAdmin();window.scrollTo(0,0)}
 const selU=()=>(USERS||[]).find(u=>u.uid===admSel);
-const canAsg=u=>u&&!ADMS.has(u.uid)&&u.uid!==ME.uid;
-function renderFicha(){const v=$("v-admin"),u=selU();if(!u){closeFicha();return}const ad=ADMS.has(u.uid),me=u.uid===ME.uid,ok=canAsg(u),now=Date.now(),t=todayStr();
+const canAsg=u=>u&&!isAdmU(u)&&u.uid!==ME.uid;
+function renderFicha(){const v=$("v-admin"),u=selU();if(!u){closeFicha();return}const ad=isAdmU(u),me=u.uid===ME.uid,ok=canAsg(u),now=Date.now(),t=todayStr();
   const L=TG||[],cur=L.find(s=>s.st<=now&&now<s.en),nt=L.find(s=>s.date===t&&s.st>now),nx=L.find(s=>s.st>now&&s.date>t);
   const kc=(lbl,s,cl,tg)=>{const k=kio(s.kiosk);return`<div class="sign afc"><div class="lbl">${lbl}</div><div class="kname" style="${fitName(k?k.n:s.kiosk)}">${esc(k?k.n:s.kiosk)}</div>${k?`<div class="addr">${esc(k.a)}</div>`:""}<div class="hrs">${esc(hrs(s))}</div><div class="cd sm"><span>${cl}</span><b data-t="${tg}">${fmtCd(tg-now)}</b></div></div>`};
   const hero=TG===null?`<div class="sign afc"><div class="lbl">Cargando sus turnos…</div></div>`:cur?kc("Ahora está trabajando en",cur,"Sale en",cur.en):nt?kc("Hoy entra en",nt,"Entra en",nt.st):
@@ -1810,7 +1811,7 @@ function rankClose(){const o=$("rankO");if(o){o.hidden=true;o.innerHTML=""}}
 const rankOpen=()=>{const o=$("rankO");return!!(o&&!o.hidden)};
 
 /* arranque: se llama cuando ya hay cuenta y sincronización */
-function acctExtras(fb,uid){FBX=fb;agSub(fb);agWatchMine(fb);admCheck(fb,uid);admTab();
+function acctExtras(fb,uid){FBX=fb;agSub(fb);agWatchMine(fb);admCheck(fb);admTab();
   if(+S.gameBest>0&&LS_("adt.rkUp")!==uid)rankSubmit(+S.gameBest,true).then(()=>LS_("adt.rkUp",uid)).catch(()=>{})}
 setInterval(()=>{if(FBX&&agDay&&agDay!==todayStr())agSub(FBX);if(document.querySelector("#v-admin.on")&&!admSel&&$("admNow"))$("admNow").textContent=admNowTxt()},30000);
 

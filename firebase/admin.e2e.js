@@ -39,7 +39,7 @@ const docs=async p=>(await get(p)).documents||[];
  await E.p.screenshot({path:'/tmp/rt/a5-hoy-compartis.png'});
  check(await A.p.evaluate(()=>document.querySelector('nav.tabs a[data-v="admin"]').hidden),'sin marca de admin no hay pestaña Admin');
  // marcar admin y volver a abrir
- await put('admins/'+au,{desde:{stringValue:'test'}});
+ await put('admins/nico@test.com',{desde:{stringValue:'test'}});
  await A.p.reload();await A.p.waitForTimeout(4000);
  check(!(await A.p.evaluate(()=>document.querySelector('nav.tabs a[data-v="admin"]').hidden)),'con la marca aparece la pestaña Admin');
  await A.p.evaluate(()=>{location.hash="#admin"});await A.p.waitForTimeout(2000);
@@ -101,7 +101,7 @@ const docs=async p=>(await get(p)).documents||[];
  await E.p.screenshot({path:'/tmp/rt/r2-ranking.png'});
  await E.p.click('[data-rk="mes"]');await E.p.waitForTimeout(1200);await E.p.screenshot({path:'/tmp/rt/r3-mes.png'});
  // admin a admin
- await put('admins/'+eu,{desde:{stringValue:'test'}});
+ await put('admins/nahuel@test.com',{desde:{stringValue:'test'}});
  await A.p.click('#afB');await A.p.evaluate(()=>{location.hash="#hoy"});await A.p.waitForTimeout(300);await A.p.evaluate(()=>{location.hash="#admin"});await A.p.waitForTimeout(500);
  await A.p.evaluate(()=>{});
  console.log(fails?fails+' FALLAS':'TODO OK');await b.close();process.exit(fails?1:0)})().catch(e=>{console.log('ERROR',e);process.exit(1)});

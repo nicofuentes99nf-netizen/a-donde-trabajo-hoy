@@ -2,10 +2,11 @@ import {initializeTestEnvironment, assertSucceeds as ok, assertFails as no} from
 import {readFileSync} from "fs";
 import {doc, setDoc, getDoc, updateDoc, deleteDoc, writeBatch} from "firebase/firestore";
 const env = await initializeTestEnvironment({projectId:"turnito-test", firestore:{rules:readFileSync("/home/user/a-donde-trabajo-hoy/firebase/firestore.rules","utf8"), host:"127.0.0.1", port:8085}});
-const A=env.authenticatedContext("ana").firestore(), B=env.authenticatedContext("beto").firestore(), X=env.unauthenticatedContext().firestore();
+const ctx=u=>env.authenticatedContext(u,{email:u+"@x.com",email_verified:true}).firestore();
+const A=ctx("ana"), B=ctx("beto"), X=env.unauthenticatedContext().firestore();
 let n=0, fail=0; const t=async(name,p)=>{n++;try{await p;console.log("ok  ",name)}catch(e){fail++;console.log("FAIL",name,e.message.split("\n")[0])}};
-const perfil=(l,extra={})=>({nombre:"Ana",legajo:l,email:"a@x.com",...extra});
-const alta=(db,uid,l,p)=>{const b=writeBatch(db);b.set(doc(db,"legajos",l),{uid});b.set(doc(db,"usuarios",uid),p||perfil(l));return b.commit()};
+const perfil=(l,extra={})=>({nombre:"Ana",legajo:l,email:"ana@x.com",...extra});
+const alta=(db,uid,l,p)=>{const b=writeBatch(db);b.set(doc(db,"legajos",l),{uid});b.set(doc(db,"usuarios",uid),p||perfil(l,{email:uid+"@x.com"}));return b.commit()};
 await t("sin login no lee perfiles", no(getDoc(doc(X,"usuarios","ana"))));
 await t("perfil sin legajo reservado falla", no(setDoc(doc(A,"usuarios","ana"),perfil("2611"))));
 await t("legajo solo sin perfil falla", no(setDoc(doc(A,"legajos","2611"),{uid:"ana"})));
@@ -13,6 +14,7 @@ await t("legajo no numérico falla", no(alta(A,"ana","26a1")));
 await t("Ana se da de alta con 2611", ok(alta(A,"ana","2611")));
 await t("Beto no puede usar 2611", no(alta(B,"beto","2611")));
 await t("Ana no puede reservar otro legajo", no(setDoc(doc(A,"legajos","9999"),{uid:"ana"})));
+await t("Beto no puede ponerse el mail de otro", no(alta(B,"beto","1751",perfil("1751",{email:"ana@x.com"}))));
 await t("Beto se da de alta con 1751", ok(alta(B,"beto","1751")));
 await t("Ana cambia su nombre", ok(updateDoc(doc(A,"usuarios","ana"),{nombre:"Anita"})));
 await t("Ana no puede cambiar su legajo", no(updateDoc(doc(A,"usuarios","ana"),{legajo:"1234"})));
@@ -23,18 +25,20 @@ await t("Ana no puede crear otro doc en datos", no(setDoc(doc(A,"usuarios/ana/da
 await t("Beto no lee el perfil de Ana", no(getDoc(doc(B,"usuarios","ana"))));
 await t("Beto no lee los turnos de Ana", no(getDoc(doc(B,"usuarios/ana/turnos/s1"))));
 await t("Beto no escribe turnos de Ana", no(setDoc(doc(B,"usuarios/ana/turnos/s2"),{date:"x"})));
-await t("Beto no puede hacerse admin", no(setDoc(doc(B,"admins","beto"),{})));
+await t("Beto no puede hacerse admin", no(setDoc(doc(B,"admins","beto@x.com"),{})));
 await t("Beto no borra el legajo de Ana", no(deleteDoc(doc(B,"legajos","2611"))));
 await t("Ana no puede soltar su legajo sin borrar la cuenta", no(deleteDoc(doc(A,"legajos","2611"))));
-await env.withSecurityRulesDisabled(async c=>{await setDoc(doc(c.firestore(),"admins","beto"),{})});
+await env.withSecurityRulesDisabled(async c=>{await setDoc(doc(c.firestore(),"admins","beto@x.com"),{})});
 await t("Beto admin lee el perfil de Ana", ok(getDoc(doc(B,"usuarios","ana"))));
-await t("Ana lee si es admin (no)", ok(getDoc(doc(A,"admins","ana"))));
+await t("Ana lee si es admin (no)", ok(getDoc(doc(A,"admins","ana@x.com"))));
+await t("Ana no ve la lista de admins", no(getDoc(doc(A,"admins","beto@x.com"))));
+await t("Un mail no verificado no es admin", no(getDoc(doc(env.authenticatedContext("beto",{email:"beto@x.com",email_verified:false}).firestore(),"usuarios","ana"))));
 await t("Ana borra su cuenta y suelta el legajo", ok((()=>{const b=writeBatch(A);b.delete(doc(A,"usuarios","ana"));b.delete(doc(A,"legajos","2611"));return b.commit()})()));
-await t("Otra cuenta puede usar 2611 después", ok(alta(env.authenticatedContext("caro").firestore(),"caro","2611")));
+await t("Otra cuenta puede usar 2611 después", ok(alta(ctx("caro"),"caro","2611")));
 
 // --- turnos asignados, agenda y ranking ---
-const C=env.authenticatedContext("caro").firestore();
-await env.withSecurityRulesDisabled(async c=>{await setDoc(doc(c.firestore(),"admins","beto"),{})});
+const C=ctx("caro");
+await env.withSecurityRulesDisabled(async c=>{await setDoc(doc(c.firestore(),"admins","beto@x.com"),{})});
 const T={date:"2026-12-20",kiosk:"Loteria",start:"14:00",end:"22:00",done:false,extra:false,fx:false,auto:false,chg:"",cl:""};
 await t("Caro no puede crear un turno marcado como asignado", no(setDoc(doc(C,"usuarios/caro/turnos/x1"),{...T,asg:true})));
 await t("Beto (admin) asigna un turno a Caro", ok(setDoc(doc(B,"usuarios/caro/turnos/a1"),{...T,asg:true,asgBy:"Beto"})));
@@ -44,7 +48,7 @@ await t("Caro marca el asignado como realizado", ok(setDoc(doc(C,"usuarios/caro/
 await t("Caro dice que cierra en el asignado", ok(updateDoc(doc(C,"usuarios/caro/turnos/a1"),{cl:"y"})));
 await t("Caro no puede sacarle la marca de asignado", no(setDoc(doc(C,"usuarios/caro/turnos/a1"),{...T,done:true})));
 await t("Beto (admin) borra un turno de Caro", ok(deleteDoc(doc(B,"usuarios/caro/turnos/a1"))));
-await env.withSecurityRulesDisabled(async c=>{await setDoc(doc(c.firestore(),"admins","dani"),{})});
+await env.withSecurityRulesDisabled(async c=>{await setDoc(doc(c.firestore(),"admins","dani@x.com"),{});await setDoc(doc(c.firestore(),"usuarios","dani"),{nombre:"Dani",legajo:"5555",email:"dani@x.com"})});
 await t("Beto no puede asignarle a otro admin", no(setDoc(doc(B,"usuarios/dani/turnos/a2"),{...T,asg:true})));
 await t("Beto no puede asignarse a sí mismo", no(setDoc(doc(B,"usuarios/beto/turnos/a3"),{...T,asg:true})));
 await t("Caro no lee turnos de Beto", no(getDoc(doc(C,"usuarios/beto/turnos/s1"))));
@@ -58,7 +62,10 @@ await t("Sin login no se lee la agenda", no(getDoc(doc(X,"agenda","caro_s1"))));
 await t("Beto (admin) publica en la agenda por Caro", ok(setDoc(doc(B,"agenda","caro_a9"),{...AG,sid:"a9",asg:true})));
 await t("Beto (admin) no publica por otro admin", no(setDoc(doc(B,"agenda","dani_a9"),{...AG,uid:"dani",sid:"a9"})));
 await t("Caro borra lo suyo de la agenda", ok(deleteDoc(doc(C,"agenda","caro_s1"))));
-await t("Cualquiera ve quién es admin", ok(getDoc(doc(C,"admins","beto"))));
+await t("Caro no ve quién es admin", no(getDoc(doc(C,"admins","beto@x.com"))));
+await t("Beto (admin) ve la lista de admins", ok(getDoc(doc(B,"admins","dani@x.com"))));
+{const b=writeBatch(B);for(let i=0;i<31;i++){b.set(doc(B,"usuarios/caro/turnos/m"+i),{...T,asg:true});b.set(doc(B,"agenda","caro_m"+i),{...AG,sid:"m"+i,asg:true})}
+ await t("Beto (admin) asigna un mes entero en un solo envío", ok(b.commit()))}
 await t("Caro guarda su puntaje", ok(setDoc(doc(C,"ranking","caro"),{nombre:"Caro",legajo:"2611",puntos:900})));
 await t("Caro no puede bajar su puntaje", no(setDoc(doc(C,"ranking","caro"),{nombre:"Caro",legajo:"2611",puntos:100})));
 await t("Caro sube su puntaje", ok(setDoc(doc(C,"ranking","caro"),{nombre:"Caro",legajo:"2611",puntos:1500})));
