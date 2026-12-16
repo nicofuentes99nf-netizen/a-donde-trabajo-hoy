@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');const fs=require('fs');const X=require('/home/user/a-donde-trabajo-hoy/android/assets/xlsx.full.min.js');
 const BUNDLE=fs.readFileSync('/tmp/rt/fbtest.js','utf8');
-const URL='file:///home/user/a-donde-trabajo-hoy/android/assets/index.html';
+const URL=process.env.URL||'file:///home/user/a-donde-trabajo-hoy/android/assets/index.html';
 const FS='http://127.0.0.1:8085/v1/projects/turnito-e881b/databases/(default)/documents/';
 const H={Authorization:'Bearer owner','Content-Type':'application/json'};
 const get=async p=>{const r=await fetch(FS+p,{headers:H});return r.json()};
@@ -16,7 +16,7 @@ const today=ymd(art),plus=n=>ymd(new Date(art.getTime()+n*864e5)),hh=h=>pad(((ar
 const flags=`localStorage.setItem("adt.disc","1");localStorage.setItem("adt.turnito","1");localStorage.setItem("adt.tour","1");localStorage.setItem("adt.seenv","3.0 prueba");localStorage.setItem("adt.welcomed","1");`;
 async function page(b,user,extra){const ctx=await b.newContext({viewport:{width:400,height:860}});await ctx.addInitScript(init(user));
  await ctx.addInitScript(`(()=>{if(localStorage.getItem("seeded"))return;localStorage.setItem("seeded","1");${flags}${extra||""}})();`);
- const p=await ctx.newPage();p.on('console',m=>{if(/error/.test(m.type()))console.log('CONSOLE',m.text().slice(0,400))});p.on('pageerror',e=>{console.log('PAGEERROR',e.message);fails++});return {ctx,p}}
+ await ctx.route(/cdnjs\.cloudflare\.com/,r=>r.fulfill({path:'/home/user/a-donde-trabajo-hoy/android/assets/'+(r.request().url().includes('xlsx')?'xlsx.full.min.js':'jspdf.umd.min.js'),contentType:'text/javascript'}));const p=await ctx.newPage();p.on('console',m=>{if(/error/.test(m.type()))console.log('CONSOLE',m.text().slice(0,400))});p.on('pageerror',e=>{console.log('PAGEERROR',e.message);fails++});return {ctx,p}}
 async function login(p,n,l){await p.goto(URL);await p.waitForSelector('#gIn',{timeout:10000});await p.click('#gIn');await p.waitForSelector('#gL',{timeout:10000});
  await p.fill('#gN',n);await p.fill('#gL',l);await p.click('#gGo');await p.click('#gYes');
  await p.waitForFunction(()=>!document.getElementById('gate'),null,{timeout:15000});await p.waitForTimeout(1500);return JSON.parse(await p.evaluate(()=>localStorage.getItem('adt.me'))).uid}

@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');const fs=require('fs');
 const BUNDLE=fs.readFileSync('/tmp/rt/fbtest.js','utf8');
-const URL='file:///home/user/a-donde-trabajo-hoy/android/assets/index.html';
+const URL=process.env.URL||'file:///home/user/a-donde-trabajo-hoy/android/assets/index.html';
 const FS='http://127.0.0.1:8085/v1/projects/turnito-e881b/databases/(default)/documents/';
 const get=async p=>{const r=await fetch(FS+p,{headers:{Authorization:'Bearer owner'}});return r.json()};
 let fails=0;const check=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fails++};
@@ -14,7 +14,7 @@ const seed=`(()=>{if(localStorage.getItem("seeded"))return;localStorage.setItem(
  localStorage.setItem("adt.settings.v1",JSON.stringify({name:"Nico",legajo:"2611"}));
  localStorage.setItem("adt.notes.v1",JSON.stringify({Loteria:"Llave en el cajón"}));})();`;
 async function page(b,user,doSeed){const ctx=await b.newContext({viewport:{width:400,height:860}});await ctx.addInitScript(init(user));if(doSeed)await ctx.addInitScript(seed);
- const p=await ctx.newPage();p.on('console',m=>{if(/warn|error/.test(m.type()))console.log('CONSOLE',m.text().slice(0,600))});p.on('pageerror',e=>{console.log('PAGEERROR',e.message);fails++});return {ctx,p}}
+ await ctx.route(/cdnjs\.cloudflare\.com/,r=>r.fulfill({path:'/home/user/a-donde-trabajo-hoy/android/assets/'+(r.request().url().includes('xlsx')?'xlsx.full.min.js':'jspdf.umd.min.js'),contentType:'text/javascript'}));const p=await ctx.newPage();p.on('console',m=>{if(/warn|error/.test(m.type()))console.log('CONSOLE',m.text().slice(0,600))});p.on('pageerror',e=>{console.log('PAGEERROR',e.message);fails++});return {ctx,p}}
 const vis=async(p,id)=>p.evaluate(i=>{const e=document.getElementById(i);return !!e&&!e.closest('[hidden]')&&!document.getElementById('gate')?.classList.contains('out')},id);
 (async()=>{const b=await chromium.launch();
  const nico={sub:"g-nico",email:"nico@test.com",name:"Nico Fuentes"};

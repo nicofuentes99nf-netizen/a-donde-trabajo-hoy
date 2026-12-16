@@ -27,6 +27,89 @@
 :root.dark{color-scheme:dark;--bg:#1f1f24;--ink:#f1eff6;--mut:#a7a3b3;--line:#34343c;--card:#2a2a31;--red:#7c3aed;--redd:#4c1d95;--yel:#e4d4ff;--tint:#b794ff}
 #splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .45s ease,visibility .45s}
 #splash.out{opacity:0;visibility:hidden}
+/* barra de estado invisible (Android): la app deja libre el alto de la barra */
+body{padding-top:var(--sbh,0px)}
+#game{top:var(--sbh,0px)}body.gm{background:#000}
+/* ===== animaciones (3.0) ===== */
+/* 1. pulso al confirmar */
+.btn{position:relative}
+.btn.pls{animation:pls .5s cubic-bezier(.3,1.4,.5,1)}
+.btn.pls::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:plsR .65s ease-out forwards}
+@keyframes pls{0%{transform:scale(1)}25%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes plsR{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 65%,transparent)}to{box-shadow:0 0 0 16px color-mix(in srgb,var(--red) 0%,transparent)}}
+.btn .bsw{display:grid;place-items:center}.btn .bsw>span{grid-area:1/1;display:inline-flex;align-items:center;gap:6px}
+.btn .bsw .o{animation:icOut .25s ease-in forwards}.btn .bsw .n{animation:icIn .4s .08s cubic-bezier(.3,1.5,.5,1) both}
+.btn .bsw svg{width:20px;height:20px}.btn .bsw path{stroke-dasharray:24;stroke-dashoffset:24;animation:drw .35s .2s ease-out forwards}
+@keyframes drw{to{stroke-dashoffset:0}}
+/* 3. íconos con fundido borroso */
+@keyframes icIn{from{opacity:0;transform:scale(.4) rotate(-20deg);filter:blur(6px)}}
+@keyframes icOut{to{opacity:0;transform:scale(.6);filter:blur(6px)}}
+.chk.anim.on{animation:chkIn .35s cubic-bezier(.3,1.5,.5,1)}
+.chk.anim.on svg{animation:icIn .45s cubic-bezier(.3,1.5,.5,1)}
+.chk.anim:not(.on) svg{animation:chkOff .4s ease-in forwards}
+@keyframes chkIn{from{transform:scale(.85)}}
+@keyframes chkOff{from{color:var(--tint);opacity:1}to{color:var(--tint);opacity:0;transform:scale(.4);filter:blur(6px)}}
+/* 6. enfocar lo importante: el fondo se aleja y se desenfoca */
+main,nav.tabs{transition:transform .38s cubic-bezier(.2,.9,.3,1),filter .38s ease,opacity .38s ease}
+body.stage-on main{transform:scale(.93) translateY(6px);filter:blur(3px);opacity:.85;border-radius:26px}
+body.stage-on nav.tabs{filter:blur(3px);opacity:.6}
+body.stage-off main,body.stage-off nav.tabs{transition-duration:.28s}
+/* 5. hito: revelado con máscara */
+.achc{overflow:hidden}
+@media (prefers-reduced-motion:no-preference){
+.achc.in{animation:achMask .7s cubic-bezier(.6,0,.2,1)}
+@keyframes achMask{from{clip-path:circle(0% at 50% 30%)}to{clip-path:circle(120% at 50% 30%)}}
+.achc.in svg.tr{animation:trIn .6s .2s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes trIn{from{transform:scale(.3) rotate(-12deg);opacity:0}}
+.achc.in .k{animation:kIn .6s .35s ease-out both}
+@keyframes kIn{from{letter-spacing:.6em;opacity:0}}
+.achc.in h3,.achc.in .note,.achc.in .pill{-webkit-mask-image:linear-gradient(90deg,#000 40%,transparent 60%);mask-image:linear-gradient(90deg,#000 40%,transparent 60%);-webkit-mask-size:260% 100%;mask-size:260% 100%;animation:wipe .75s .5s cubic-bezier(.4,0,.2,1) both}
+.achc.in .pill{animation-delay:.75s}
+@keyframes wipe{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+.achc.in::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);background-size:300% 100%;animation:shine 1.1s .9s ease-in-out both}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+}
+@media (prefers-reduced-motion:reduce){.btn.pls,.btn.pls::after,.chk.anim,.chk.anim svg{animation:none}main,nav.tabs{transition:none}body.stage-on main{transform:none}}
+html.lowend body.stage-on main,html.lowend body.stage-on nav.tabs{filter:none}
+/* animaciones: números que ruedan en Horas */
+.tot .rl{display:inline-flex;align-items:baseline;white-space:pre;font-size:inherit;opacity:1}.tot .rl span{font-size:inherit;opacity:1}
+.rl .c{display:inline-block;height:1em;line-height:1em;overflow:hidden;vertical-align:baseline;position:relative;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+.rl .c>span{display:flex;flex-direction:column;transition:transform var(--d,1.1s) cubic-bezier(.2,.75,.15,1) var(--w,0s)}
+.rl .c>span>i{font-style:normal;height:1em;line-height:1em;display:block;text-align:center}
+.tot .bigr{position:relative}
+.tot .rlp{position:absolute;right:0;top:-34px;display:block;opacity:1;font-size:18px;background:var(--yel);color:#3b0764;font:800 18px/1 "Barlow Condensed",sans-serif;padding:5px 10px;border-radius:99px;animation:rlp 1.9s ease-out forwards;pointer-events:none}
+@keyframes rlp{0%{opacity:0;transform:translateY(16px) scale(.7)}15%{opacity:1;transform:translateY(0) scale(1.05)}25%{transform:none}75%{opacity:1;transform:translateY(-10px)}100%{opacity:0;transform:translateY(-26px)}}
+.split .bump{animation:bump .5s 1s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{50%{transform:scale(1.08)}}
+
+#gate{position:fixed;inset:0;z-index:110;background:var(--bg);color:var(--ink);overflow:auto;display:flex;align-items:center;justify-content:center;padding:calc(24px + max(env(safe-area-inset-top),var(--sbh,0px))) 22px calc(24px + env(safe-area-inset-bottom));transition:opacity .45s ease,visibility .45s}
+#gate.out{opacity:0;visibility:hidden}
+#gate .gi{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px;text-align:center;margin:auto 0}
+#gate img.lg{width:132px;height:132px;margin:0 auto 4px}#gate img.lg.sm{width:84px;height:84px}
+#gate h2{font:800 36px "Barlow Condensed",Barlow,sans-serif;margin:0;line-height:1.05;padding:0;border:0;letter-spacing:0}
+#gate p{margin:0;color:var(--mut)}
+#gate .gbtn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;margin-top:10px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 17px Barlow,sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+#gate .gbtn:disabled{opacity:.6}
+#gate .gfine{font-size:13px}#gate .gpriv{color:var(--tint);font-weight:600}
+#gate .gver{font:600 14px "Barlow Condensed",sans-serif;letter-spacing:1px;opacity:.45;margin-top:18px}
+#gate .gerr{color:#d93a3a;font-weight:600}
+#gate .f{text-align:left;margin-top:6px}#gate .f .btn{width:100%;margin-top:6px}
+#gate .gwarn{background:#fdf3c7;color:#7a5200;border-radius:12px;padding:10px 12px;font-size:14px}#gate .gwarn b{display:block;color:#8a4b00}
+#gate .gbig{font:800 76px "Barlow Condensed",sans-serif;color:var(--tint);line-height:1}
+#gate .gacts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+#gate .gspin{width:34px;height:34px;margin:4px auto;border-radius:50%;border:4px solid var(--line);border-top-color:var(--tint);animation:gsp 1s linear infinite}
+@keyframes gsp{to{transform:rotate(360deg)}}
+#gate .gup{width:56px;height:56px;margin:0 auto;border-radius:16px;background:var(--card);color:var(--tint);display:flex;align-items:center;justify-content:center}
+#gate .gl{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px;text-align:left}
+#gate .gl li{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:10px 12px}
+#gate .gl li b{flex:1;font-weight:600}#gate .gl li span{color:var(--mut);font-size:14px}
+#gate .gl li i{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--tint);animation:gsp 1s linear infinite;flex:none}
+#gate .gl li.ok i{animation:none;border:0;background:#22a55a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/14px no-repeat}
+#gate .gbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}#gate .gbar i{display:block;height:100%;width:0;background:var(--tint);transition:width .4s}
+.lockf{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 12px;border-radius:12px;background:var(--line);color:var(--mut);font-weight:600}.lockf span{color:var(--ink)}
+.opt.acc{cursor:auto}.opt.acc .av{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--red);color:#fff;font:700 18px Barlow,sans-serif}
+.lnkdel{display:block;margin:14px auto 0;background:none;border:0;color:#d93a3a;font:600 14px Barlow,sans-serif;text-decoration:underline;cursor:pointer;padding:6px}
+
 #splash img{width:min(42vw,176px);height:min(42vw,176px)}#splash .sn{font:800 40px "Barlow Condensed",Barlow,sans-serif;color:var(--ink);margin-top:-14px;letter-spacing:.3px}
 #splash .x{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));font:600 18px "Barlow Condensed",Barlow,sans-serif;letter-spacing:1px;color:var(--ink);opacity:.45}
 #splash .bar{width:120px;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
@@ -473,16 +556,81 @@ body.t-spi-b{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www
 .asi{background:var(--card);border-radius:12px;padding:8px 12px;font-size:15px}.asi small{display:block;color:var(--mut);font-size:12px}
 .toast:not(.act){white-space:normal;text-align:center;width:max-content}
 .sign .tmb{width:100%;flex-basis:100%;min-height:48px}.sign .tmb[disabled]{opacity:1;background:rgba(255,255,255,.88)}.sign .avl{flex-basis:100%;text-align:center;font-size:14px;opacity:.9;margin-top:-4px}
+/* ===== Admin, turnos compartidos y asignados, ranking (3.0) ===== */
+nav.tabs.six a{font-size:11px;padding:6px 0;min-width:0}
+nav.tabs.six a svg{width:22px;height:22px}
+.sign .share{margin-top:12px;background:rgba(255,255,255,.14);border-radius:14px;padding:10px 12px;display:grid;gap:6px;font-size:15px;line-height:1.3}
+.sign .share>div{display:flex;gap:10px;align-items:flex-start}.sign .share svg{flex:none;width:20px;height:20px;margin-top:1px}
+.tag.asg{background:var(--card);color:var(--tint);box-shadow:inset 0 0 0 1px var(--line)}
+.sign .tag.asg{background:rgba(255,255,255,.2);color:#fff;box-shadow:none}
+.row.asg.today{box-shadow:inset 0 0 0 2px var(--tint)}
+.iconb.lkd{color:var(--mut)}
+.astats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.ast{border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:12px 12px 10px;text-align:left;font:inherit;cursor:pointer}
+.ast b{display:block;font:800 30px/1 "Barlow Condensed",sans-serif}.ast span{font-size:14px;color:var(--mut)}
+.ast.hi{background:var(--red);color:#fff}.ast.hi span{color:rgba(255,255,255,.88)}.ast.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--tint)}
+.xlk{background:none;border:0;padding:0;font:inherit;color:var(--tint);text-decoration:underline;cursor:pointer}
+.ulist{list-style:none;display:grid;gap:10px;padding:0;margin:0 0 20px}
+.urow{width:100%;display:flex;align-items:center;gap:12px;border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:12px;text-align:left;font:inherit;cursor:pointer}
+.urow .ui{flex:1;min-width:0;display:grid;gap:2px}.urow .un b{font-size:17px}.urow .un small{color:var(--mut)}
+.urow .ue{color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.urow .us{display:flex;align-items:center;gap:7px;font-weight:600;font-size:15px}.urow .us .g{color:var(--fr)}.urow .us .m{color:var(--mut)}
+.urow .car{flex:none;width:20px;height:20px;color:var(--mut)}
+.dt{flex:none;width:10px;height:10px;border-radius:50%;background:var(--mut)}.dt.g{background:var(--fr);box-shadow:0 0 0 3px var(--frt)}.dt.o{background:#f59e0b}
+.uav{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 20px "Barlow Condensed",sans-serif}
+.uav.lg{width:58px;height:58px;font-size:26px}
+.adb{display:inline-block;font:700 12px Barlow,sans-serif;font-style:normal;padding:1px 8px;border-radius:99px;background:var(--ink);color:var(--bg);margin-left:6px;vertical-align:3px}
+.adb.vos{background:var(--red);color:#fff}
+.btn.back{min-height:40px;padding:0 14px;margin:2px 0 14px}
+.fhd{display:flex;align-items:center;gap:14px;margin-bottom:14px}.fhd h1{font-size:28px;font-weight:800;line-height:1.1}.fhd small{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.anote{background:var(--card);box-shadow:inset 0 0 0 2px var(--tint);border-radius:16px;padding:12px 14px;margin-bottom:14px;font-size:15px;color:var(--mut)}.anote b{display:block;color:var(--ink);font-size:17px}
+.sign.afc{margin-bottom:16px}.sign.afc .kname{font-size:clamp(40px,11vw,64px)}.sign .hrs.sm{font-size:24px;margin-top:4px}
+.sign .cd.sm{display:inline-flex;align-items:baseline;gap:8px;padding:8px 12px}.sign .cd.sm span{display:inline}.sign .cd.sm b{font-size:26px}
+.aacts{display:flex;gap:10px;margin-bottom:18px}.aacts .btn.r{flex:1}.aacts .btn.r:disabled{opacity:.45}.aacts .btn.o svg{width:20px;height:20px}
+.sh2{font-size:24px;font-weight:800;margin:4px 0 8px}
+.aseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--card);border-radius:14px;padding:4px;margin:4px 0 14px}
+.aseg button{border:0;background:transparent;color:var(--ink);min-height:42px;border-radius:11px;font:600 15px Barlow,sans-serif;cursor:pointer}.aseg button.on{background:var(--red);color:#fff}
+.f select,#asK{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px Barlow,sans-serif;padding:0 12px}
+.awarn{display:flex;gap:10px;align-items:flex-start;background:#fdf3c7;color:#7a4a00;border-radius:14px;padding:12px 14px;font-size:15px;margin:6px 0}.awarn svg{flex:none;width:22px;height:22px}
+.dark .awarn{background:#3b2f10;color:#fcd98a}
+.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:4px 0 10px}.mcal .dh{text-align:center;font-size:13px;color:var(--mut);font-weight:600;padding:4px 0}
+.mday{min-height:40px;border:0;border-radius:11px;background:var(--card);color:var(--ink);font:700 16px Barlow,sans-serif;cursor:pointer}.mday:disabled{opacity:.35;cursor:default}
+.mday.today{box-shadow:inset 0 0 0 2px var(--line)}.mday.on{background:var(--red);color:#fff}
+.msum{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:2px 0 10px}.msum span{color:var(--mut);font-size:14px;text-align:right}
+.chips.pre{margin:0}.chips.pre button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.xbox{width:100%;display:flex;gap:14px;align-items:center;border:2px dashed var(--line);border-radius:16px;padding:14px;background:transparent;color:var(--ink);font:inherit;text-align:left;margin-bottom:10px}
+.xbox.pick{cursor:pointer}.xbox .xi{flex:none;width:44px;height:44px;border-radius:12px;background:#16a34a;color:#fff;display:grid;place-items:center}.xbox .xi svg{width:24px;height:24px}
+.xbox b{display:block;font-size:17px;overflow-wrap:anywhere}.xbox small{color:var(--mut);font-size:14px}
+.rtag{display:inline-block;font:700 12px Barlow,sans-serif;font-style:normal;padding:1px 8px;border-radius:99px;background:#f59e0b;color:#1d1730;margin-left:4px}
+#rankO{position:fixed;inset:0;z-index:5;background:rgba(20,16,32,.55);display:flex;align-items:center;justify-content:center;padding:calc(20px + var(--sbh,0px)) 18px 20px}
+#rankO[hidden]{display:none}
+#rankO .rkc{width:100%;max-width:380px;max-height:100%;overflow:auto;background:#fff;color:#1d1730;border-radius:26px;padding:20px 20px 18px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.dark #rankO .rkc{background:#26262d;color:#f1eff6}
+#rankO .rkh{display:flex;align-items:center;gap:10px}#rankO .rkh .tr{font-size:34px;line-height:1}#rankO h3{font:800 34px "Barlow Condensed",sans-serif}
+#rankO .sub{color:#6b6480;font-size:14px;margin:2px 0 12px}.dark #rankO .sub,.dark #rankO .rkn{color:#a7a3b3}
+#rankO .rkt{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#ede6fb;border-radius:14px;padding:4px;margin-bottom:8px}.dark #rankO .rkt{background:#33333b}
+#rankO .rkt button{border:0;background:transparent;color:inherit;opacity:.7;min-height:38px;border-radius:11px;font:600 15px Barlow,sans-serif;cursor:pointer}#rankO .rkt button.on{background:#6d28d9;color:#fff;opacity:1}
+#rankO .rkl{list-style:none;padding:0;margin:0}
+#rankO .rkl li{display:flex;align-items:center;gap:12px;padding:8px 6px;border-bottom:1px solid rgba(127,110,170,.18)}
+#rankO .rkl li.me{background:#f1eafe;border-radius:14px;box-shadow:inset 0 0 0 2px #6d28d9;border-bottom-color:transparent}.dark #rankO .rkl li.me{background:#352a4f}
+#rankO .rkl li.ld{justify-content:center;color:#6b6480;padding:22px 6px;border:0;text-align:center}
+#rankO .md{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 17px "Barlow Condensed",sans-serif;background:#ede6fb;color:#6b6480}
+.dark #rankO .md{background:#33333b;color:#a7a3b3}
+#rankO .md.m1{background:#fcd34d;color:#5b3a00;box-shadow:inset 0 0 0 2px #d4a017}#rankO .md.m2{background:#e5e7eb;color:#374151;box-shadow:inset 0 0 0 2px #9ca3af}#rankO .md.m3{background:#f0a868;color:#5a2a05;box-shadow:inset 0 0 0 2px #b9692a}
+#rankO .nm{flex:1;min-width:0;display:grid}#rankO .nm b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rankO .nm small{font-size:13px;color:#6b6480}.dark #rankO .nm small{color:#a7a3b3}
+#rankO .nm em{font:700 11px Barlow,sans-serif;font-style:normal;background:#6d28d9;color:#fff;border-radius:99px;padding:1px 7px;vertical-align:2px}
+#rankO .pt{font:800 24px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}#rankO li.me .pt{color:#6d28d9}.dark #rankO li.me .pt{color:#c4a5ff}
+#rankO .rkn{text-align:center;font-size:13px;color:#6b6480;margin:10px 0}#rankO .btn{width:100%}
 </style>
 <script>
-(function(){var r=document.documentElement;function g(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
+(function(){var r=document.documentElement;try{var sb=window.Android&&Android.statusBarHeight?Android.statusBarHeight():0;if(sb>0)r.style.setProperty("--sbh",sb+"px")}catch(e){}function g(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
 var TC={navidad:"xmas",batman:"t-bat",boca:"t-boca",spider:"t-spi",argentina:"t-arg",mdq:"t-mdq",leyenda:"t-leg"},FD={batman:1,boca:1,spider:1,leyenda:1},FL={argentina:1,mdq:1};
 window.__season=function(){var d=new Date(Date.now()-108e5),m=d.getUTCMonth(),x=d.getUTCDate();return m===11||(m===0&&x<=6)};
 window.__theme=function(){var t=g("adt.theme","");return t||(__season()?"navidad":"violeta")};
 /* logos de Turnito: navideño solo del 1 al 31 de diciembre; azul y amarillo con la temática de Boca */
 window.__LOGOS={normal:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width='512' height='512'%3E%3Cdefs%3E%3ClinearGradient id='bga' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%235b21b6'/%3E%3C/linearGradient%3E%3ClinearGradient id='sha' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.18'/%3E%3Cstop offset='.5' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='8' y='22' width='496' height='482' rx='112' fill='%233b0f7a'/%3E%3Crect x='8' y='8' width='496' height='482' rx='112' fill='url(%23bga)'/%3E%3Crect x='8' y='8' width='496' height='482' rx='112' fill='url(%23sha)'/%3E%3Cellipse cx='256' cy='452' rx='62' ry='12' fill='%231e0a45' opacity='.35'/%3E%3Cpath d='M256 440 C 214 384, 138 318, 138 240 A118 118 0 1 1 374 240 C 374 318, 298 384, 256 440 Z' fill='%23fff'/%3E%3Ccircle cx='256' cy='240' r='76' fill='%236d28d9'/%3E%3Cline x1='256' y1='178' x2='256' y2='168' stroke='%23c4b5fd' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='318' y1='240' x2='328' y2='240' stroke='%23c4b5fd' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='256' y1='302' x2='256' y2='312' stroke='%23c4b5fd' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='194' y1='240' x2='184' y2='240' stroke='%23c4b5fd' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='256' y1='240' x2='224.08' y2='218.72' stroke='%23fff' stroke-width='15.200000000000001' stroke-linecap='round'/%3E%3Cline x1='256' y1='240' x2='295.52' y2='209.6' stroke='%23fff' stroke-width='12.16' stroke-linecap='round'/%3E%3Ccircle cx='256' cy='240' r='9.88' fill='%23fff'/%3E%3C/svg%3E",navidad:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width='512' height='512'%3E%3Cdefs%3E%3ClinearGradient id='bgax' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234c1d95'/%3E%3Cstop offset='1' stop-color='%231e0a45'/%3E%3C/linearGradient%3E%3ClinearGradient id='shax' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.18'/%3E%3Cstop offset='.5' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='8' y='22' width='496' height='482' rx='112' fill='%2312062b'/%3E%3Crect x='8' y='8' width='496' height='482' rx='112' fill='url(%23bgax)'/%3E%3Crect x='8' y='8' width='496' height='482' rx='112' fill='url(%23shax)'/%3E%3Ccircle cx='70' cy='90' r='6' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='120' cy='60' r='4' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='420' cy='70' r='5' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='450' cy='160' r='7' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='60' cy='210' r='5' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='455' cy='300' r='4' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='80' cy='360' r='7' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='430' cy='410' r='6' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='140' cy='440' r='4' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='380' cy='455' r='5' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='200' cy='60' r='3' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='330' cy='52' r='4' fill='%23fff' opacity='0.8'/%3E%3Cellipse cx='256' cy='452' rx='62' ry='12' fill='%23000' opacity='.35'/%3E%3Cpath d='M256 440 C 214 384, 138 318, 138 240 A118 118 0 1 1 374 240 C 374 318, 298 384, 256 440 Z' fill='%23fff'/%3E%3Ccircle cx='256' cy='250' r='70' fill='%23c1121f'/%3E%3Cline x1='256' y1='194' x2='256' y2='184' stroke='%23ffb3b8' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='312' y1='250' x2='322' y2='250' stroke='%23ffb3b8' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='256' y1='306' x2='256' y2='316' stroke='%23ffb3b8' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='200' y1='250' x2='190' y2='250' stroke='%23ffb3b8' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='256' y1='250' x2='226.6' y2='230.4' stroke='%23fff' stroke-width='14' stroke-linecap='round'/%3E%3Cline x1='256' y1='250' x2='292.4' y2='222' stroke='%23fff' stroke-width='11.200000000000001' stroke-linecap='round'/%3E%3Ccircle cx='256' cy='250' r='9.1' fill='%23fff'/%3E%3Cg transform='rotate(-12 256 150)'%3E%3Cpath d='M162 150 C 168 80, 228 40, 300 44 C 350 46, 392 70, 404 112 L 380 122 C 366 98, 344 92, 330 100 C 340 120, 346 136, 350 150 Z' fill='%23d61f2c'/%3E%3Cpath d='M300 44 C 350 46, 392 70, 404 112 L 380 122 C 366 98, 344 92, 330 100 C 320 76, 310 58, 300 44 Z' fill='%23a50f1b' opacity='.55'/%3E%3Crect x='140' y='138' width='232' height='44' rx='22' fill='%23fff'/%3E%3Ccircle cx='398' cy='120' r='24' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E",boca:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width='512' height='512'%3E%3Cdefs%3E%3ClinearGradient id='bgab' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231a4fb4'/%3E%3Cstop offset='1' stop-color='%230a2458'/%3E%3C/linearGradient%3E%3ClinearGradient id='shab' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.18'/%3E%3Cstop offset='.5' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='8' y='22' width='496' height='482' rx='112' fill='%2306163a'/%3E%3Crect x='8' y='8' width='496' height='482' rx='112' fill='url(%23bgab)'/%3E%3Crect x='8' y='8' width='496' height='482' rx='112' fill='url(%23shab)'/%3E%3Crect x='8' y='196' width='496' height='92' fill='%23ffd200'/%3E%3Cellipse cx='256' cy='452' rx='62' ry='12' fill='%23000' opacity='.35'/%3E%3Cpath d='M256 440 C 214 384, 138 318, 138 240 A118 118 0 1 1 374 240 C 374 318, 298 384, 256 440 Z' fill='%23fff'/%3E%3Ccircle cx='256' cy='240' r='76' fill='%230a2458'/%3E%3Cline x1='256' y1='178' x2='256' y2='168' stroke='%237f9bd6' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='318' y1='240' x2='328' y2='240' stroke='%237f9bd6' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='256' y1='302' x2='256' y2='312' stroke='%237f9bd6' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='194' y1='240' x2='184' y2='240' stroke='%237f9bd6' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='256' y1='240' x2='224.08' y2='218.72' stroke='%23ffd200' stroke-width='15.200000000000001' stroke-linecap='round'/%3E%3Cline x1='256' y1='240' x2='295.52' y2='209.6' stroke='%23ffd200' stroke-width='12.16' stroke-linecap='round'/%3E%3Ccircle cx='256' cy='240' r='9.88' fill='%23ffd200'/%3E%3C/svg%3E"};
 window.__logoKind=function(){return __theme()==="boca"?"boca":new Date(Date.now()-108e5).getUTCMonth()===11?"navidad":"normal"};
-window.__applyMode=function(){var md=g("adt.mode","auto"),t=r.getAttribute("data-theme"),th=__theme();var d=md==="dark"||(md==="auto"&&(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)));if(FD[th])d=true;if(FL[th])d=false;r.classList.toggle("dark",d);
+window.__applyMode=function(){var md=g("adt.mode","auto"),t=r.getAttribute("data-theme"),th=__theme();var d=md==="dark"||(md==="auto"&&(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)));if(FD[th])d=true;if(FL[th])d=false;r.classList.toggle("dark",d);try{if(window.Android&&Android.statusIcons)Android.statusIcons(!d)}catch(e){}
   for(var k in TC)r.classList.toggle(TC[k],k===th);if(document.body){document.body.classList.toggle("t-leg-b",th==="leyenda");document.body.classList.toggle("t-spi-b",th==="spider");var sn=document.getElementById("snow");if(sn)sn.hidden=th!=="navidad"}};
 __applyMode();new MutationObserver(function(){__applyMode()}).observe(r,{attributes:true,attributeFilter:["data-theme"]});matchMedia("(prefers-color-scheme: dark)").addEventListener("change",__applyMode)})();
 </script>
@@ -540,6 +688,8 @@ __applyMode();new MutationObserver(function(){__applyMode()}).observe(r,{attribu
     <button class="btn o" id="bUpd" type="button" style="display:block;margin:0 auto 12px" hidden>Buscar actualizaciones</button>
     <div class="foot" id="foot"><img class="lg" alt=""><b>Turnito</b><span class="ver" id="ver"></span><small>Hecho por Nico Fuentes y Claude “Claudito” · 2026</small></div>
   </section>
+
+  <section class="view" id="v-admin"></section>
 </main>
 
 <nav class="tabs">
@@ -548,6 +698,7 @@ __applyMode();new MutationObserver(function(){__applyMode()}).observe(r,{attribu
   <a href="#horas" data-v="horas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Horas</a>
   <a href="#kioscos" data-v="kioscos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Kioscos</a>
   <a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configuración</a>
+  <a href="#admin" data-v="admin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Admin</a>
 </nav>
 
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
@@ -560,7 +711,7 @@ __applyMode();new MutationObserver(function(){__applyMode()}).observe(r,{attribu
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
-const APPV="2.6.1";
+const APPV="3.0 prueba";
 /* Turnito: logo del pin con reloj. Navidad sola del 1 al 31 de diciembre; con la temática de Boca, azul y amarillo */
 const LOGOS=window.__LOGOS,logoKind=window.__logoKind;
 const LOGO=()=>LOGOS[logoKind()];
@@ -631,13 +782,13 @@ const absOf=d=>ABS[d]?{t:ABS[d],fixed:false}:((S.offDays||[]).includes(pd(d).get
 let db=null,col=null,meta=null;
 const cache=()=>LS_(LS,JSON.stringify(shifts.map(s=>({id:s.id,...F(s)}))));
 const sorted=()=>shifts.map(s=>({...s,...absT(s)})).sort((a,b)=>a.st-b.st);
-const F=s=>({date:s.date,kiosk:s.kiosk,start:s.start,end:s.end,done:!!s.done,extra:!!s.extra,fx:!!s.fx,auto:!!s.auto,chg:s.chg||"",cl:s.cl==="y"||s.cl==="n"?s.cl:""});
+const F=s=>({date:s.date,kiosk:s.kiosk,start:s.start,end:s.end,done:!!s.done,extra:!!s.extra,fx:!!s.fx,auto:!!s.auto,chg:s.chg||"",cl:s.cl==="y"||s.cl==="n"?s.cl:"",asg:!!s.asg});
 const clean=s=>({id:s.id,...F(s)});
 const newId=()=>"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let q=Promise.resolve();
-const queue=fn=>{q=q.then(fn).catch(e=>{console.warn(e);toast("No se pudo guardar en la nube, quedó en este dispositivo")});return q};
+const queue=fn=>{try{const p=fn();if(p&&p.catch)p.catch(e=>{console.warn(e);toast("No se pudo guardar en la nube, quedó en este dispositivo")});return p}catch(e){console.warn(e)}};
 function applyBatch(puts,dels){if(!puts.length&&!dels.length)return;const ds=new Set(dels);shifts=shifts.filter(s=>!ds.has(s.id));
-  for(const p0 of puts){const p=clean(p0);const i=shifts.findIndex(x=>x.id===p.id);if(i>=0)shifts[i]=p;else shifts.push(p)}cache();render();
+  for(const p0 of puts){const p=clean(p0);const i=shifts.findIndex(x=>x.id===p.id);if(i>=0)shifts[i]=p;else shifts.push(p)}cache();render();agQueue();
   if(col){dels.forEach(id=>queue(()=>db.doc(col+"/"+id).delete()));puts.forEach(s=>queue(()=>db.doc(col+"/"+s.id).set(F(s))))}}
 const putShift=s=>applyBatch([s],[]);
 const delShift=id=>applyBatch([],[id]);
@@ -726,7 +877,7 @@ function signHTML(){
   const kcard=(s,l,c,tg,extra)=>{const k=kio(s.kiosk),nm=k?k.n:s.kiosk,nt=NOTES[nm],cl=closes(s),ct=closeT(s),qs=QN[s.id]||[];
     const cbox=cl?`<div class="closebox"><b>Cerrás vos.</b> ${S.closeOn&&S.close15?`A las ${hhmm(ct.a)} te avisamos para empezar el cierre y a las ${hhmm(ct.b)} para fichar la salida y llevar las carpetas.`:S.closeOn?`A las ${hhmm(ct.a)} te avisamos para empezar el cierre.`:S.close15?`A las ${hhmm(ct.b)} te avisamos para fichar la salida y llevar las carpetas.`:"Los avisos del cierre están apagados en Configuración."} <button type="button" class="lk" data-cln="${esc(s.id)}">¿Al final cierra otro? Desmarcar</button></div>`:"";
     const qh=qs.length?`<div class="qns">${qs.map(n=>`<div class="qn"><span data-qne="${esc(s.id)}|${esc(n.id)}">📝 ${esc(n.t)}${n.at?` <small>· aviso ${esc(n.at)}</small>`:""}</span><button type="button" data-qnd="${esc(s.id)}|${esc(n.id)}" aria-label="Borrar nota">×</button></div>`).join("")}</div>`:"";
-    return`<div class="sign"><div class="lbl">${esc(l)}${s.chg?` <button class="q w" data-q="${esc(s.id)}" aria-label="Este turno cambió">!</button>`:""}</div><div class="kname" style="${fitName(nm)}">${esc(nm)}</div><div class="addr">${k?esc(k.a):"Dirección no encontrada en el listado"}</div>${nt?`<div class="knote"><b>Nota:</b> ${esc(nt)}</div>`:""}${qh}<div class="hrs">${esc(hrs(s))} <small>(${esc(fmtH(dur(s)))})</small></div><div class="cd"><span>${esc(c)}</span><b data-t="${tg}">${fmtCd(tg-now)}</b></div>${cbox}${extra||""}<div class="acts">${tmHTML(s)}${k?`<a class="btn w" href="${esc(mapsUrl(k.a))}" target="_blank" rel="noopener">${PIN} Cómo llegar</a>`:""}${cl?`<button class="btn w" data-cl="${esc(s.id)}">${CHK} Sí, cierro yo</button>`:`<button class="btn wo" data-cl="${esc(s.id)}">${LOCK} ¿Cerrás hoy?</button>`}${s.st-S.lead*36e5>now?`<button class="btn wo" data-al="${esc(s.id)}">${BELL} Alarma ${S.lead} h antes</button>`:""}<button class="btn wo" data-qn="${esc(s.id)}">${NOTE} Nota</button><a class="btn wo" href="${esc(waUrl(s,s.st<=now))}" target="_blank" rel="noopener">${WA} Compartir</a></div></div>`};
+    return`<div class="sign"><div class="lbl">${esc(l)}${s.chg?` <button class="q w" data-q="${esc(s.id)}" aria-label="Este turno cambió">!</button>`:""}</div><div class="kname" style="${fitName(nm)}">${esc(nm)}</div><div class="addr">${k?esc(k.a):"Dirección no encontrada en el listado"}</div>${nt?`<div class="knote"><b>Nota:</b> ${esc(nt)}</div>`:""}${qh}<div class="hrs">${esc(hrs(s))} <small>(${esc(fmtH(dur(s)))})</small></div><div class="cd"><span>${esc(c)}</span><b data-t="${tg}">${fmtCd(tg-now)}</b></div>${shareHTML(s)}${cbox}${extra||""}<div class="acts">${tmHTML(s)}${k?`<a class="btn w" href="${esc(mapsUrl(k.a))}" target="_blank" rel="noopener">${PIN} Cómo llegar</a>`:""}${cl?`<button class="btn w" data-cl="${esc(s.id)}">${CHK} Sí, cierro yo</button>`:`<button class="btn wo" data-cl="${esc(s.id)}">${LOCK} ¿Cerrás hoy?</button>`}${s.st-S.lead*36e5>now?`<button class="btn wo" data-al="${esc(s.id)}">${BELL} Alarma ${S.lead} h antes</button>`:""}<button class="btn wo" data-qn="${esc(s.id)}">${NOTE} Nota</button><a class="btn wo" href="${esc(waUrl(s,s.st<=now))}" target="_blank" rel="noopener">${WA} Compartir</a></div></div>`};
   if(main){
     const after=all.find(s=>s.st>main.st&&s.st<now+864e5&&s.id!==main.id&&(s.date===t||s.date===main.date));
     const extra=after?`<div class="extra">Después: <b>${esc(after.kiosk)}</b> · ${esc(hrs(after))}</div>`:"";
@@ -736,7 +887,7 @@ function signHTML(){
   return kcard(nxt,head+" · próximo turno "+rel(nxt.date).toLowerCase(),"Entrás en",nxt.st);
 }
 function rowHTML(s,edit){const k=kio(s.kiosk),t=todayStr(),past=s.en<Date.now();const d=pd(s.date);
-  return`<li class="row${s.date===t?" today":""}${past?" past":""}${s.done?" done":""}"><div class="d"><small>${DIAS[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b><small>${MES[d.getUTCMonth()]}</small></div><div class="m"><b>${esc(k?k.n:s.kiosk)}${s.extra?`<span class="tag">Extra</span>`:""}${s.fx?`<span class="tag fx">Fijo</span>`:""}${qBtn(s)}</b><span>${esc(hrs(s))}</span>${k?`<br><span>${esc(k.a)}</span>`:""}</div>${edit?(past?`<button class="chk${s.done?" on":""}" data-c="${esc(s.id)}" aria-pressed="${s.done?"true":"false"}" aria-label="Marcar como realizado">${CHK}</button>`:"")+`<button class="iconb ed" data-e="${esc(s.id)}" aria-label="Editar turno">${PEN}</button>`:(k?`<a class="go" href="${esc(mapsUrl(k.a))}" target="_blank" rel="noopener" aria-label="Cómo llegar a ${esc(k.n)}">${PIN}</a>`:"")}</li>`}
+  return`<li class="row${s.date===t?" today":""}${past?" past":""}${s.done?" done":""}"><div class="d"><small>${DIAS[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b><small>${MES[d.getUTCMonth()]}</small></div><div class="m"><b>${esc(k?k.n:s.kiosk)}${s.asg?`<span class="tag asg">Asignado</span>`:""}${s.extra?`<span class="tag">Extra</span>`:""}${s.fx?`<span class="tag fx">Fijo</span>`:""}${qBtn(s)}</b><span>${esc(hrs(s))}</span>${k?`<br><span>${esc(k.a)}</span>`:""}</div>${edit?(past?`<button class="chk${s.done?" on":""}" data-c="${esc(s.id)}" aria-pressed="${s.done?"true":"false"}" aria-label="Marcar como realizado">${CHK}</button>`:"")+(s.asg?`<button class="iconb ed lkd" data-lk="1" aria-label="Turno asignado por un admin">${LOCK}</button>`:`<button class="iconb ed" data-e="${esc(s.id)}" aria-label="Editar turno">${PEN}</button>`):(k?`<a class="go" href="${esc(mapsUrl(k.a))}" target="_blank" rel="noopener" aria-label="Cómo llegar a ${esc(k.n)}">${PIN}</a>`:"")}</li>`}
 let remindKey="",bansKey="";
 let DISM=[];try{DISM=JSON.parse(LS_("adt.dism")||"[]")||[]}catch(e){}
 const dism=k=>{DISM=DISM.concat(k).slice(-80);LS_("adt.dism",JSON.stringify(DISM));renderHoy()};
@@ -749,7 +900,7 @@ function bansHTML(){const now=Date.now(),t=todayStr(),out=[];const all=sorted();
   if(S.trash){const tr=trashAt(t);if(tr&&now>=tr.at&&now<Math.max(tr.s.en,tr.at+3*36e5))B("b:"+t,"g",TRASH,"Recordá sacar la basura: bolsa "+tr.bag,`Hoy pasa a las ${BASURA_H} h.${BASURA_EJEMPLO?" <i>(día de ejemplo)</i>":""}`)}
   for(const s of all){for(const n of (QN[s.id]||[])){const at=qnAt(s,n.at);if(at&&now>=at&&now<Math.max(s.en,at+2*36e5))B("n:"+n.id,"n",NOTE,n.t,`Nota de tu turno en ${esc(kn(s))}`)}}
   if(S.finish&&!S.autoDone){const f=all.filter(s=>!s.extra&&!s.done&&s.en<=now&&s.en>now-12*36e5).pop();if(f)B("f:"+f.id,"v",CHK,`¿Terminaste tu turno en ${kn(f)}?`,esc(hrs(f))+". Marcalo y se suman las horas.",`<br><button class="btn r" data-fin="${esc(f.id)}">${CHK} Marcar realizado</button>`)}
-  return out.join("")}
+  return asgBanHTML(true)+out.join("")}
 function francoLine(){const t=todayStr();for(let i=1;i<=60;i++){const d=addDays(t,i),a=absOf(d);if(!a||(a.t!=="franco"&&a.t!=="vacaciones"))continue;
     if(a.t==="vacaciones"){const p=absOf(addDays(d,-1));if(p&&p.t==="vacaciones")continue}
     const v=a.t==="vacaciones";if(i===1)return v?"🌴 Mañana empiezan tus vacaciones":"🙌 Mañana tenés franco";
@@ -817,7 +968,7 @@ function renderHor(){
   for(const s of list){const d=pd(s.date);const mon=new Date(d-((d.getUTCDay()+6)%7)*864e5);const w="Semana del "+mon.getUTCDate()+" "+MES[mon.getUTCMonth()];
     if(w!==wk){if(wk)html+="</ul>";html+=`<div class="wk">${w}</div><ul class="next">`;wk=w}
     html+=s.ab?absRow(s.date,s.ab):rowHTML(s,true)}
-  $("slist").innerHTML=html+"</ul>";
+  $("slist").innerHTML=asgBanHTML(false)+html+"</ul>";
 }
 function renderCal(){const t=todayStr();if(!calM)calM=t.slice(0,7);if(!calSel)calSel=t;
   const by={};sorted().forEach(s=>{(by[s.date]=by[s.date]||[]).push(s)});
@@ -838,13 +989,14 @@ $("hview").addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(
 $("past").addEventListener("change",renderHor);
 $("slist").addEventListener("click",e=>{
   const c=e.target.closest("[data-c]");if(c){const s=shifts.find(x=>x.id===c.dataset.c);if(s){putShift({...s,done:!s.done,auto:true});if(!s.done)buzz();toast(!s.done?"Turno realizado: +"+fmtH(dur(s)):"Turno desmarcado")}return}
+  const lk=e.target.closest("[data-lk]");if(lk){toast("Este turno te lo asignó un admin. Si hay un error, avisale a tu encargado.");return}
   const dy=e.target.closest("[data-day]");if(dy){calSel=dy.dataset.day;renderCal();return}
   const cm=e.target.closest("[data-cm]");if(cm){calM=addM(calM,+cm.dataset.cm);renderCal();return}
   const ad=e.target.closest("[data-add]");if(ad){addMenu(ad.dataset.add);return}
   const abb=e.target.closest("[data-ab]");if(abb){openAbs(abb.dataset.ab);return}
   const b=e.target.closest("[data-e]");if(b)openForm(shifts.find(s=>s.id===b.dataset.e))});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;e.preventDefault();e.stopPropagation();const s=shifts.find(x=>x.id===b.dataset.q);if(!s)return;
-  sheet.innerHTML=`<h3>Este turno cambió</h3><p>Cuando cargaste el último Excel, este día cambió respecto de lo que tenías.</p><div class="cmp"><div><small>Antes</small><b>${esc(s.chg)}</b></div><div><small>Ahora</small><b>${esc(s.kiosk+" "+hrs(s))}</b></div></div><div class="acts"><button class="btn r" id="qok">Entendido</button></div>`;
+  sheet.innerHTML=`<h3>Este turno cambió</h3><p>${s.asg?"Un admin te asignó este turno y reemplazó lo que tenías cargado ese día.":"Cuando cargaste el último Excel, este día cambió respecto de lo que tenías."}</p><div class="cmp"><div><small>Antes</small><b>${esc(s.chg)}</b></div><div><small>Ahora</small><b>${esc(s.kiosk+" "+hrs(s))}</b></div></div><div class="acts"><button class="btn r" id="qok">Entendido</button></div>`;
   modal.classList.add("on");$("qok").onclick=()=>{const L=shifts.filter(x=>x.date===s.date&&x.chg);applyBatch(L.map(x=>({...x,chg:""})),[]);close()}},true);
 $("bX").addEventListener("click",()=>openForm(null,true));
 $("bAdd").addEventListener("click",()=>addMenu());
@@ -862,7 +1014,7 @@ function openAbs(edit,date){const cur=edit?ABS[edit]:"franco";let ty=cur||"franc
   if(edit)$("adel").onclick=()=>{const t0=ABS[edit];delete ABS[edit];saveAbs();close();toast("Ausencia quitada","Deshacer",()=>{ABS[edit]=t0;saveAbs();toast("Ausencia recuperada")})};
   $("af").onsubmit=e=>{e.preventDefault();const a=edit||$("ad1").value;let b=edit||$("ad2").value||a;if(b<a)b=a;
     const days=[];for(let d=a;d<=b&&days.length<92;d=addDays(d,1))days.push(d);
-    days.forEach(d=>ABS[d]=ty);const rm=shifts.filter(s=>days.includes(s.date)&&!s.extra&&!s.done).map(s=>s.id);
+    days.forEach(d=>ABS[d]=ty);const rm=shifts.filter(s=>days.includes(s.date)&&!s.extra&&!s.done&&!s.asg).map(s=>s.id);
     applyBatch([],rm);saveAbs();close();toast(ABT[ty]+(days.length>1?": "+days.length+" días":" guardado")+(rm.length?" · se quitó "+rm.length+" turno"+(rm.length>1?"s":""):""))}}
 $("kdl").innerHTML=KIOS.map(k=>`<option value="${esc(k.n)}">`).join("");
 
@@ -936,8 +1088,8 @@ function importBuf(buf){
   if(!window.XLSX){toast("No se pudo cargar el lector de Excel. Revisá tu conexión.");return}
   try{const wb=XLSX.read(buf,{type:"array"});let rows=[];
     for(const n of wb.SheetNames)rows=rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}));
-    const{out,dates}=parseRows(rows);
-    if(!out.length){toast("No encontré turnos en ese archivo");return}
+    const P0=parseRows(rows),asgD=new Set(shifts.filter(s=>s.asg).map(s=>s.date)),out=P0.out.filter(s=>!asgD.has(s.date)),dates=P0.dates.filter(d=>!asgD.has(d)),skipA=P0.dates.length-dates.length;
+    if(!out.length){toast(P0.out.length?"Esos días ya tenés turnos asignados por un admin":"No encontré turnos en ese archivo");return}
     out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.start<b.start?-1:1);
     const unk=[...new Set(out.filter(s=>!kio(s.kiosk)).map(s=>s.kiosk))];
     const inR=s=>!s.extra&&dates.includes(s.date);
@@ -948,7 +1100,7 @@ function importBuf(buf){
     const sum=!hadOld?`<p>${out.length} turnos del ${esc(dlabel(dates[0]))} al ${esc(dlabel(dates[dates.length-1]))}.</p>`:
       (chg.length||rem.length||add.length)?`<div class="csum">${chg.length?`<span class="c1">${chg.length} cambiado${chg.length>1?"s":""}</span>`:""}${add.length?`<span class="c2">${add.length} nuevo${add.length>1?"s":""}</span>`:""}${rem.length?`<span class="c3">${rem.length} eliminado${rem.length>1?"s":""}</span>`:""}</div>`:`<p>No hay cambios respecto de lo que ya tenías cargado.</p>`;
     const det=hadOld?[...chg.map(c=>`<li><span><b>${esc(dlabel(c.d))}</b> cambió</span><span class="ch"><s>${esc(c.o)}</s> → ${esc(c.n)}</span></li>`),...rem.map(r=>`<li><span><b>${esc(dlabel(r.d))}</b> ya no tenés turno</span><span class="ch"><s>${esc(r.o)}</s></span></li>`),...add.map(d=>`<li><span><b>${esc(dlabel(d))}</b> nuevo</span><span class="ch">${esc(descL(newBy[d]))}</span></li>`)].join(""):"";
-    sheet.innerHTML=`<h3>Importar Excel</h3>${sum}<div class="acts top"><button class="btn o" id="ic">Cancelar</button><button class="btn r" id="iy">Guardar turnos</button></div>${unk.length?`<p class="note">Kioscos que no están en el listado: ${esc(unk.join(", "))}</p>`:""}${det?`<ul class="prev chg">${det}</ul>`:""}<details class="more"><summary>Ver todos los turnos del archivo (${out.length})</summary><ul class="prev">${out.map(s=>`<li><span>${esc(dlabel(s.date))} · <b>${esc(s.kiosk)}</b></span><span>${esc(hrs(s))}</span></li>`).join("")}</ul></details>${hadOld?`<p class="note">Las horas extra y los turnos que ya marcaste como realizados se conservan. Los turnos que cambiaron quedan marcados con un “!”.</p>`:""}`;
+    sheet.innerHTML=`<h3>Importar Excel</h3>${sum}<div class="acts top"><button class="btn o" id="ic">Cancelar</button><button class="btn r" id="iy">Guardar turnos</button></div>${skipA?`<p class="note">${skipA===1?"Un día ya tiene":skipA+" días ya tienen"} turnos asignados por un admin y no se cambian.</p>`:""}${unk.length?`<p class="note">Kioscos que no están en el listado: ${esc(unk.join(", "))}</p>`:""}${det?`<ul class="prev chg">${det}</ul>`:""}<details class="more"><summary>Ver todos los turnos del archivo (${out.length})</summary><ul class="prev">${out.map(s=>`<li><span>${esc(dlabel(s.date))} · <b>${esc(s.kiosk)}</b></span><span>${esc(hrs(s))}</span></li>`).join("")}</ul></details>${hadOld?`<p class="note">Las horas extra y los turnos que ya marcaste como realizados se conservan. Los turnos que cambiaron quedan marcados con un “!”.</p>`:""}`;
     modal.classList.add("on");$("ic").onclick=close;
     $("iy").onclick=()=>{const puts=[],dels=[];let absCh=false;const cm=new Map(chg.map(c=>[c.d,c.o]));
       for(const d of dates){const o=oldBy[d]||[],n=newBy[d]||[];if(o.length&&n.length&&sigL(o)===sigL(n))continue;
@@ -1230,7 +1382,7 @@ function renderAj(){
 }
 function openSheet(html){sheet.innerHTML=html;modal.classList.add("on");slideUp()}
 $("cfgl").addEventListener("click",e=>{const b=e.target.closest("[data-cfg]");if(!b)return;({perfil:cfgPerfil,notif:cfgNotif,apar:()=>cfgApar(true),turnos:cfgTurnos,aviso:()=>{avAsk=false;cfgAviso()},kios:cfgKios,rep:()=>{openRep();slideUp()},sug:cfgSug,datos:cfgDatos,about:cfgAbout})[b.dataset.cfg]()});
-function cfgPerfil(){
+function cfgPerfilLocal(){
   openSheet(`<h3>Perfil</h3><p class="sub">Para saludarte y para tus reportes.</p><div class="grp"><label class="opt col"><span class="t">Tu nombre<small>Aparece en la pantalla principal</small></span><input id="sName" maxlength="40" placeholder="Ej: Martin" autocomplete="name" value="${esc(S.name)}"></label><label class="opt col"><span class="t">Número de legajo<small>Aparece en el PDF de tus horas</small></span><input id="sLeg" maxlength="12" inputmode="numeric" placeholder="Ej: 2611" value="${esc(S.legajo||"")}"></label></div><div class="acts"><button class="btn o" id="pfC">Cerrar</button><button class="btn r" id="pfSave" disabled>Guardar cambios</button></div>`);
   const dirty=()=>{$("pfSave").disabled=!($("sName").value.trim()!==(S.name||"")||$("sLeg").value.trim()!==(S.legajo||""))};
   $("sName").oninput=dirty;$("sLeg").oninput=dirty;$("pfC").onclick=close;
@@ -1287,7 +1439,424 @@ function cfgTurnos(){
   $("tuC").onclick=close;$("toH").onclick=()=>{close();location.hash="#horarios"};
   $("sAuto").onchange=()=>{S.autoDone=$("sAuto").checked;if(S.autoDone)S.autoSince=Date.now();saveS();toast(S.autoDone?"Los próximos turnos se van a marcar solos al terminar":"Marcado automático apagado")};
   $("sOff").onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;const w=+b.dataset.w;const o=new Set(S.offDays||[]);o.has(w)?o.delete(w):o.add(w);S.offDays=[...o];saveS();genFixed();paint();renderAj();toast(o.has(w)?DIASL[w]+": franco fijo":DIASL[w]+" ya no es franco fijo")}}
-function cfgAbout(){openSheet(`<div class="about"><img class="lg" src="${LOGO()}" alt=""><h3>Turnito</h3><p class="sub">¿A qué kiosco te toca hoy y en qué horario?</p><div class="abt"><div><span>Versión</span><b>${APPV} · ${AND?"Android":"web"}</b></div><div><span>Creada y diseñada por</span><b>Nico Fuentes</b></div><div><span>Programada con</span><b>Claude “Claudito”</b></div></div><p class="note">Es un proyecto independiente, sin relación oficial con ninguna empresa ni kiosco.</p><div class="acts"><button class="btn r" id="abC" type="button">Cerrar</button></div></div>`);$("abC").onclick=close}
+function cfgAbout(){openSheet(`<div class="about"><img class="lg" src="${LOGO()}" alt=""><h3>Turnito</h3><p class="sub">¿A qué kiosco te toca hoy y en qué horario?</p><div class="abt"><div><span>Versión</span><b>${APPV} · ${AND?"Android":"web"}</b></div><div><span>Creada y diseñada por</span><b>Nico Fuentes</b></div><div><span>Programada con</span><b>Claude “Claudito”</b></div></div><p class="note">Es un proyecto independiente, sin relación oficial con ninguna empresa ni kiosco.</p><p class="note"><a href="${PRIV_URL}" id="abPriv" target="_blank" rel="noopener">Política de privacidad</a></p><div class="acts"><button class="btn r" id="abC" type="button">Cerrar</button></div></div>`);$("abC").onclick=close;if(AND&&AND.openUrl)$("abPriv").onclick=e=>{e.preventDefault();AND.openUrl(PRIV_URL)}}
+/* ===== Cuentas de Google (versión 3.0) ===== */
+const FB_CFG={apiKey:"AIzaSyDmdWRF3KLNqK4juxRRmNaga_NF_ywc1Ss",authDomain:"turnito-e881b.firebaseapp.com",projectId:"turnito-e881b",storageBucket:"turnito-e881b.firebasestorage.app",messagingSenderId:"45098128020",appId:"1:45098128020:web:d15005cc4afd22bcc21a81"};
+const PRIV_URL="https://adondetrabajo.pages.dev/privacidad.html";
+const ME_K="adt.me",OWN_K="adt.owner",PEND_K="adt.pend";
+let ME=null;try{ME=JSON.parse(LS_(ME_K)||"null")}catch(e){}
+let fbP=null;
+function fbLoad(){return fbP||(fbP=new Promise((ok,ko)=>{
+  const go=()=>{try{const F=window.TurnitoFB,app=F.initializeApp(FB_CFG),o={persistence:[F.indexedDBLocalPersistence,F.browserLocalPersistence]};
+    if(!AND)o.popupRedirectResolver=F.browserPopupRedirectResolver;
+    const auth=F.initializeAuth(app,o);let fdb;
+    try{fdb=F.initializeFirestore(app,{localCache:F.persistentLocalCache()})}catch(e){fdb=F.initializeFirestore(app,{localCache:F.memoryLocalCache()})}
+    ok({F,app,auth,db:fdb})}catch(e){fbP=null;ko(e)}};
+  if(window.TurnitoFB)return go();
+  const s=document.createElement("script");s.src="firebase.js";s.onload=go;s.onerror=()=>{fbP=null;ko(new Error("No se pudo cargar Firebase"))};document.head.appendChild(s)}))}
+function googleIdToken(){return new Promise((ok,ko)=>{window.__adtGoogle=r=>{window.__adtGoogle=null;r&&r.ok?ok(r):ko(r||{error:"error"})};AND.googleSignIn()})}
+async function fbSignIn(){const fb=await fbLoad();if(AND&&AND.googleSignIn){const r=await googleIdToken();return (await fb.F.signInWithCredential(fb.auth,fb.F.GoogleAuthProvider.credential(r.token))).user}return (await fb.F.signInWithPopup(fb.auth,new fb.F.GoogleAuthProvider())).user}
+async function fbReauth(fb,u){if(AND&&AND.googleSignIn){const r=await googleIdToken();return fb.F.reauthenticateWithCredential(u,fb.F.GoogleAuthProvider.credential(r.token))}return fb.F.reauthenticateWithPopup(u,new fb.F.GoogleAuthProvider())}
+function fbErr(e){if(!e)return"Error desconocido.";if(e.error==="cancel"||e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request")return"Cancelaste el inicio de sesión.";
+  if(e.error==="sin-cuenta")return"No encontramos cuentas de Google en este celular. Agregá una en los ajustes del celu y probá de nuevo.";
+  if(e.code==="auth/network-request-failed"||e.code==="unavailable")return"No hay conexión. Revisá tu internet y probá de nuevo.";
+  if(e.code==="auth/popup-blocked")return"El navegador bloqueó la ventana de Google. Permití las ventanas emergentes y probá de nuevo.";
+  return"Algo falló ("+(e.code||e.error||"error")+"). Probá de nuevo."}
+const setMe=m=>{ME=m;LS_(ME_K,m?JSON.stringify(m):"");if(m){S.name=m.nombre;S.legajo=m.legajo;LS_("adt.welcomed","1");saveSq()}};
+const pendGet=()=>{try{return JSON.parse(LS_(PEND_K)||"{}")||{}}catch(e){return{}}};
+const pendSet=(p,on)=>{const P=pendGet();if(on)P[p]=1;else delete P[p];LS_(PEND_K,JSON.stringify(P))};
+/* "db" con la forma que usa el resto de la app; anota lo que falta subir por si se cierra la app sin internet */
+function fsDb(fb){const F=fb.F,d=fb.db,ref=p=>F.doc(d,p);
+  const w=(p,fn)=>{pendSet(p,1);return fn().then(()=>pendSet(p,0))};
+  return{doc:p=>({set:o=>w(p,()=>F.setDoc(ref(p),o)),delete:()=>w(p,()=>F.deleteDoc(ref(p)))}),
+    collection:p=>({onSnapshot:(cb,er)=>F.onSnapshot(F.collection(d,p),{includeMetadataChanges:true},s=>cb({metadata:s.metadata,docs:s.docs.map(x=>({id:x.id,data:()=>x.data()}))}),er)})}}
+const GLOGO='<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const LOCKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+function gate(html){const sp=$("splash");if(sp)sp.classList.add("out");let g=$("gate");if(!g){g=document.createElement("div");g.id="gate";g.setAttribute("role","dialog");document.body.appendChild(g)}g.classList.remove("out");g.innerHTML=`<div class="gi">${html}</div>`;g.scrollTop=0;return g}
+function gateHide(){const g=$("gate");if(!g)return;g.classList.add("out");setTimeout(()=>{if(g.classList.contains("out"))g.remove()},500)}
+const privLink=()=>`<a href="${PRIV_URL}" class="gpriv" id="gPriv">Política de privacidad</a>`;
+function wirePriv(){const a=$("gPriv");if(a&&AND&&AND.openUrl)a.onclick=e=>{e.preventDefault();AND.openUrl(PRIV_URL)};else if(a){a.target="_blank";a.rel="noopener"}}
+let acctDone=null;
+/* Arranque: devuelve una promesa que se cumple cuando hay una cuenta lista (o la app puede seguir con la cuenta guardada) */
+function acctStart(){return new Promise(async res=>{acctDone=res;
+  let fb;try{fb=await fbLoad();await fb.auth.authStateReady()}catch(e){if(ME)return res();return gateLogin("")}
+  const u=fb.auth.currentUser;
+  if(u&&ME&&ME.uid===u.uid&&ME.legajo&&LS_(OWN_K)===u.uid){startSync(fb,u.uid);refreshMe(fb,u);return res()}
+  if(u)return afterLogin(fb,u);
+  gateLogin("")})}
+function acctFinish(fb,uid){gateHide();startSync(fb,uid);renderAj();render();const r=acctDone;acctDone=null;if(r)r()}
+function gateLogin(msg){
+  gate(`<img class="lg" src="${LOGO()}" alt=""><h2>Turnito</h2><p>Entrá con tu cuenta de Google y tus horarios quedan guardados. Los ves igual en el celu y en la web.</p>
+    <button class="gbtn" id="gIn" type="button">${GLOGO}<span>Continuar con Google</span></button>
+    <p class="gerr" id="gErr" ${msg?"":"hidden"}>${esc(msg)}</p>
+    <p class="gfine">Usamos tu cuenta solo para guardar tus turnos. No publicamos nada.<br>${privLink()}</p><div class="gver">${esc(APPV)}</div>`);
+  wirePriv();
+  $("gIn").onclick=async()=>{const b=$("gIn"),er=$("gErr");er.hidden=true;
+    if(navigator.onLine===false){er.textContent="Necesitás internet una sola vez para entrar. Tus datos siguen guardados en este celu y no se pierden.";er.hidden=false;return}
+    b.disabled=true;b.querySelector("span").textContent="Entrando…";
+    try{const u=await fbSignIn();await afterLogin(await fbLoad(),u)}
+    catch(e){console.warn(e);if($("gIn")){b.disabled=false;b.querySelector("span").textContent="Continuar con Google";er.textContent=fbErr(e);er.hidden=false}}}}
+function gateBusy(t){gate(`<img class="lg" src="${LOGO()}" alt=""><div class="gspin"></div><p>${esc(t)}</p>`)}
+async function afterLogin(fb,u){
+  gateBusy("Entrando a tu cuenta…");
+  const F=fb.F;let prof=null;
+  try{const d=await F.getDoc(F.doc(fb.db,"usuarios",u.uid));prof=d.exists()?d.data():null}
+  catch(e){console.warn(e);return gateLogin("No se pudo conectar con tu cuenta. Revisá tu internet y probá de nuevo.")}
+  if(!prof)return gateLegajo(fb,u,"");
+  setMe({uid:u.uid,email:u.email||"",nombre:prof.nombre,legajo:prof.legajo});
+  return gateUpload(fb,u)}
+function gateLegajo(fb,u,err,pre){
+  pre=pre||{n:S.name||(u.displayName||"").split(" ")[0]||"",l:/^\d{1,8}$/.test(S.legajo||"")?S.legajo:""};
+  gate(`<img class="lg sm" src="${LOGO()}" alt=""><h2>¡Bienvenido!</h2><p>Antes de empezar, contanos quién sos.</p>
+    <form class="f" id="gLf"><label>Tu nombre<input id="gN" required maxlength="40" placeholder="Ej: Martin" autocomplete="name" value="${esc(pre.n)}"></label>
+    <label>Número de legajo<input id="gL" required maxlength="8" inputmode="numeric" pattern="[0-9]*" placeholder="Ej: 2611" value="${esc(pre.l)}"></label>
+    <div class="gwarn"><b>Revisá bien tu legajo</b>Queda ligado a tu cuenta para siempre y después no se puede cambiar.</div>
+    <p class="gerr" id="gErr" ${err?"":"hidden"}>${esc(err)}</p>
+    <button class="btn r" id="gGo">Continuar</button></form>`);
+  $("gL").oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,8)};
+  $("gLf").onsubmit=e=>{e.preventDefault();const n=$("gN").value.trim(),l=$("gL").value.trim(),er=$("gErr");
+    if(!n){er.textContent="Escribí tu nombre.";er.hidden=false;return}
+    if(!/^\d{1,8}$/.test(l)){er.textContent="El legajo tiene que ser solo números.";er.hidden=false;return}
+    gateConfirm(fb,u,n,l)}}
+function gateConfirm(fb,u,n,l){
+  gate(`<img class="lg" src="${LOGO()}" alt=""><h2>¿Tu legajo es este?</h2><div class="gbig">${esc(l)}</div><p>Fijate bien: una vez que lo confirmás, no lo vas a poder cambiar.</p>
+    <p class="gerr" id="gErr" hidden></p><div class="gacts"><button class="btn o" id="gBack" type="button">Corregir</button><button class="btn r" id="gYes" type="button">Sí, es correcto</button></div>`);
+  $("gBack").onclick=()=>gateLegajo(fb,u,"",{n,l});
+  $("gYes").onclick=async()=>{const b=$("gYes");b.disabled=true;$("gBack").disabled=true;b.textContent="Guardando…";
+    const F=fb.F,d=fb.db;
+    try{const lg=await F.getDoc(F.doc(d,"legajos",l));
+      if(lg.exists()&&lg.data().uid!==u.uid)return gateLegajo(fb,u,"El legajo "+l+" ya lo usa otra cuenta. Si es el tuyo, avisale a un administrador.",{n,l});
+      const bt=F.writeBatch(d),now=F.serverTimestamp();
+      bt.set(F.doc(d,"legajos",l),{uid:u.uid});
+      bt.set(F.doc(d,"usuarios",u.uid),{nombre:n,legajo:l,email:u.email||"",creado:now,actualizado:now});
+      await bt.commit();
+      setMe({uid:u.uid,email:u.email||"",nombre:n,legajo:l});
+      const th=SECRET[norm(n)];if(th&&!(S.unlocked||[]).includes(th)){S.unlocked=(S.unlocked||[]).concat(th);saveSq()}
+      gateUpload(fb,u)}
+    catch(e){console.warn(e);gateLegajo(fb,u,e.code==="permission-denied"?"El legajo "+l+" ya lo usa otra cuenta. Si es el tuyo, avisale a un administrador.":"No se pudo guardar. Revisá tu internet y probá de nuevo.",{n,l})}}}
+/* Pasa a la cuenta lo que ya estaba guardado en este celu (solo la primera vez que se entra en este celu) */
+const LOCAL_KEYS=[LS,SK,NK,QK,AK,"adt.flete.v1",ME_K,OWN_K,PEND_K,"adt.adm","adt.asgSeen","adt.rkUp","adt.admK"];
+function wipeLocal(){LOCAL_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});LS_("adt.welcomed","")}
+async function gateUpload(fb,u){
+  const own=LS_(OWN_K);
+  if(own&&own!==u.uid){shifts=[];NOTES={};ABS={};QN={};S=DEF();const keep={...ME};wipeLocal();setMe(keep);cache()}
+  if(own===u.uid)return acctFinish(fb,u.uid);
+  const nN=Object.keys(NOTES).length,nA=Object.keys(ABS).length,nQ=Object.keys(QN).length,nH=Object.keys(S.ach||{}).length,nX=shifts.filter(s=>s.extra).length;
+  if(!shifts.length&&!nN&&!nA&&!nQ&&!LS_(SK)){LS_(OWN_K,u.uid);return acctFinish(fb,u.uid)}
+  const pl=(n,a,b)=>n+" "+(n===1?a:b);const rows=[["t","Turnos",pl(shifts.length,"turno","turnos")],["h","Horas y extras",pl(nX,"extra","extras")],["n","Notas de kioscos",pl(nN,"nota","notas")],["a","Hitos y temas",pl(nH,"hito","hitos")],["c","Configuración","avisos, franco fijo"]];
+  gate(`<div class="gup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="28" height="28" aria-hidden="true"><path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 7.9"/><path d="M12 12v8M9 15l3-3 3 3"/></svg></div><h2>Subiendo tus datos</h2><p>Encontramos cosas guardadas en este celu. Las pasamos a tu cuenta para que no pierdas nada.</p>
+    <ul class="gl">${rows.map(([k,t,d])=>`<li id="gU${k}"><i></i><b>${t}</b><span>${esc(d)}</span></li>`).join("")}</ul>
+    <div class="gbar"><i id="gBar"></i></div><p class="gfine" id="gUp">No cierres la app, tarda unos segundos.</p>`);
+  const Z=fb.F,d=fb.db,uid=u.uid,base="usuarios/"+uid;let step=0;
+  const tick=k=>{const li=$("gU"+k);if(li)li.classList.add("ok");step++;const b=$("gBar");if(b)b.style.width=(step/rows.length*100)+"%"};
+  try{
+    const rem=await Z.getDocs(Z.collection(d,base+"/turnos")),ids=new Set(rem.docs.map(x=>x.id));
+    const todo=shifts.filter(s=>!ids.has(s.id));
+    for(let i=0;i<todo.length;i+=400){const bt=Z.writeBatch(d);todo.slice(i,i+400).forEach(s=>bt.set(Z.doc(d,base+"/turnos/"+s.id),F(s)));await bt.commit()}
+    tick("t");tick("h");
+    const rd=await Z.getDocs(Z.collection(d,base+"/datos")),have=new Set(rd.docs.map(x=>x.id));
+    const put=(n,o,k)=>!have.has(n)&&o?Z.setDoc(Z.doc(d,base+"/datos/"+n),{json:JSON.stringify(o)}):null;
+    await put("notes",nN?NOTES:null);tick("n");
+    await Promise.all([put("abs",nA?ABS:null),put("qn",nQ?QN:null)]);tick("a");
+    await put("settings",S);tick("c");
+    LS_(OWN_K,uid);setTimeout(()=>acctFinish(fb,uid),500)}
+  catch(e){console.warn(e);const p=$("gUp");if(p){p.innerHTML=`No se pudo terminar de subir. Revisá tu internet. <button class="btn r" id="gRetry" type="button" style="margin-top:10px;width:100%">Reintentar</button>`;$("gRetry").onclick=()=>gateUpload(fb,u)}}}
+async function refreshMe(fb,u){try{const F=fb.F,x=await F.getDoc(F.doc(fb.db,"usuarios",u.uid));
+  if(!x.exists()&&!x.metadata.fromCache){/* la cuenta se borró desde otro lado */await F.signOut(fb.auth);wipeLocal();location.reload();return}
+  if(!x.exists())return;const p=x.data();if(ME&&(p.nombre!==ME.nombre||p.legajo!==ME.legajo)){setMe({...ME,nombre:p.nombre,legajo:p.legajo});render();if(document.querySelector("#v-ajustes.on"))renderAj()}}catch(e){}}
+/* Sincronización: la app sigue leyendo del celu; la nube se actualiza sola y trae lo que cambió en otro lado */
+function startSync(fb,uid){
+  db=fsDb(fb);try{acctExtras(fb,uid)}catch(e){console.warn(e)}const c="usuarios/"+uid+"/turnos",mc="usuarios/"+uid+"/datos";col=c;meta=mc;
+  const se=$("sync");if(se)se.textContent="Sincronizando con tu cuenta…";
+  let first=true,firstM=true;
+  db.collection(c).onSnapshot(snap=>{
+    if(snap.metadata&&snap.metadata.fromCache)return;
+    let remote=snap.docs.map(x=>({id:x.id,...x.data()}));const P=pendGet();
+    for(const p of Object.keys(P)){if(!p.startsWith(c+"/"))continue;const id=p.slice(c.length+1),loc=shifts.find(s=>s.id===id),rm=remote.find(r=>r.id===id);
+      if((rm&&rm.asg)||(loc&&loc.asg)){/* asignado por un admin: manda lo del admin; de acá solo realizado y cierre */
+        remote=remote.filter(r=>r.id!==id);if(!rm||!rm.asg){pendSet(p,0);continue}
+        const m={...rm,done:loc?!!loc.done:!!rm.done,auto:loc?!!loc.auto:!!rm.auto,cl:loc?loc.cl||"":rm.cl||""};remote.push(m);
+        if(first){if(m.done!==!!rm.done||m.auto!==!!rm.auto||m.cl!==(rm.cl||""))db.doc(p).set(F(m));else pendSet(p,0)}continue}
+      remote=remote.filter(r=>r.id!==id);if(loc)remote.push({id,...F(loc)});
+      if(first){if(loc)db.doc(p).set(F(loc));else db.doc(p).delete()}}
+    const was=first;if(first){first=false;const e=$("sync");if(e)e.textContent="Sincronizado con tu cuenta"}
+    const nx=remote.filter(s=>s.date&&s.start&&s.end).map(clean),key=a=>JSON.stringify(a.map(clean).sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0));
+    if(key(nx)===key(shifts)){if(was){syncReady=true;asgInit();agQueue();renderHoy()}return}
+    shifts=nx;cache();if(was){syncReady=true;asgInit()}genFixed();autoMark();render();agQueue();
+  },err=>console.warn(err));
+  db.collection(mc).onSnapshot(snap=>{
+    if(snap.metadata&&snap.metadata.fromCache)return;
+    const P=pendGet(),loc={settings:S,notes:NOTES,abs:ABS,qn:QN},R={};
+    for(const x of snap.docs){try{R[x.id]=JSON.parse(x.data().json)}catch(e){}}
+    for(const n of Object.keys(loc)){const p=mc+"/"+n;
+      if(P[p]||(firstM&&!R[n]&&(n==="settings"?LS_(SK):Object.keys(loc[n]).length))){delete R[n];if(firstM)db.doc(p).set({json:JSON.stringify(loc[n])})}}
+    firstM=false;
+    const rs=R.settings,rn=R.notes,ra=R.abs,rq=R.qn;
+    if(rs){S=mergeS(rs);if(ME){S.name=ME.nombre;S.legajo=ME.legajo}LS_(SK,JSON.stringify(S));LS_("adt.theme",S.theme||"");window.__applyMode();zone=S.zone;renderChips()}
+    if(rq){QN=rq;LS_(QK,JSON.stringify(QN))}
+    if(rn){NOTES=rn;LS_(NK,JSON.stringify(NOTES))}
+    if(ra){ABS=ra;LS_(AK,JSON.stringify(ABS))}
+    if(rs||rn||ra||rq){genFixed();render();renderK();if(document.querySelector("#v-ajustes.on"))renderAj()}
+  },err=>console.warn(err))}
+/* ===== Agenda compartida, turnos asignados, Admin y ranking (versión 3.0) ===== */
+var FBX=null,AG=[],agDay="",agUnsub=null,agMine=null,agT=0,syncReady=false,ADM=LS_("adt.adm")==="1",ASEEN=null;
+try{ASEEN=JSON.parse(LS_("adt.asgSeen")||"null")}catch(e){}
+const PPL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/></svg>';
+const SHIELD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>';
+const XLS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9.5 12l5 5M14.5 12l-5 5"/></svg>';
+const hShort=t=>{const[h,m]=String(t).split(":");return m==="00"?String(+h):(+h)+":"+m};
+const rng=(a,b)=>hShort(a)+" a "+hShort(b);
+const fname=n=>String(n||"").trim().split(/\s+/)[0]||"";
+const AVC=["#0e7490","#be185d","#b45309","#15803d","#4338ca","#9333ea","#c2410c","#0f766e","#475569"];
+const avCol=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return AVC[h%AVC.length]};
+const avHTML=(u,cls)=>`<span class="uav${cls?" "+cls:""}" style="background:${avCol(u.uid)}">${esc((u.nombre||u.email||"?").trim().charAt(0).toUpperCase())}</span>`;
+const plural=(n,a,b)=>n+" "+(n===1?a:b);
+
+/* --- agenda: lo que ven todos (nombre, legajo, kiosco y horario de cada turno) --- */
+function agSub(fb){const t=todayStr();if(agDay===t&&agUnsub)return;agDay=t;if(agUnsub)agUnsub();const Z=fb.F;
+  agUnsub=Z.onSnapshot(Z.query(Z.collection(fb.db,"agenda"),Z.where("date","in",[addDays(t,-1),t,addDays(t,1)])),s=>{
+    AG=s.docs.map(x=>x.data()).filter(a=>a&&a.date&&a.start&&a.end&&a.uid).map(a=>({...a,...absT(a)})).sort((a,b)=>a.st-b.st);agChanged()},e=>console.warn(e))}
+let shareKey="";
+function agChanged(){try{const k=shareKeyNow();if(k!==shareKey){shareKey=k;renderHoy()}if(document.querySelector("#v-admin.on"))renderAdmin(true)}catch(e){console.warn(e)}}
+function shareL(s){try{if(!ME||!AG||!AG.length)return[];const t=absT(s),k=norm(kn(s)),seen=new Set();
+  return AG.filter(a=>a.uid!==ME.uid&&norm(a.kiosk)===k&&a.st<t.en&&t.st<a.en&&!seen.has(a.uid)&&seen.add(a.uid))}catch(e){return[]}}
+function shareKeyNow(){const now=Date.now();return sorted().filter(s=>s.en>now-36e5&&s.st<now+2*864e5).map(s=>s.id+":"+shareL(s).map(a=>a.uid+a.start+a.end).join(",")).join("|")}
+function shareHTML(s){const L=shareL(s);if(!L.length)return"";
+  return`<div class="share">${L.map(a=>`<div>${PPL}<span>Compartís turno <b>(${esc(rng(a.start,a.end))})</b> con <b>${esc(fname(a.nombre))} ${esc(a.legajo)}</b></span></div>`).join("")}</div>`}
+/* mis turnos en la agenda: se mantienen solos a partir de lo que hay en el celu */
+function agWatchMine(fb){const Z=fb.F;
+  Z.onSnapshot(Z.query(Z.collection(fb.db,"agenda"),Z.where("uid","==",ME.uid)),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;agMine=new Map(s.docs.map(x=>[x.id,x.data()]));agQueue()},e=>console.warn(e))}
+function agQueue(){try{if(!FBX||!ME)return;clearTimeout(agT);agT=setTimeout(agReconcile,1500)}catch(e){}}
+function agReconcile(){if(!FBX||!ME||!agMine||!syncReady)return;const Z=FBX.F,d=FBX.db,y=addDays(todayStr(),-1),W=new Map();
+  for(const s of shifts){if(!s.date||s.date<y||!s.start||!s.end)continue;W.set(ME.uid+"_"+s.id,{uid:ME.uid,sid:s.id,nombre:ME.nombre,legajo:ME.legajo,date:s.date,kiosk:kn(s),start:s.start,end:s.end,asg:!!s.asg})}
+  const same=(a,b)=>a&&b&&["nombre","legajo","date","kiosk","start","end"].every(k=>a[k]===b[k])&&!!a.asg===!!b.asg;
+  let bt=Z.writeBatch(d),n=0;const flush=()=>{if(n){bt.commit().catch(e=>console.warn(e));bt=Z.writeBatch(d);n=0}};
+  for(const[id,v] of W)if(!same(agMine.get(id),v)){bt.set(Z.doc(d,"agenda",id),v);if(++n>=400)flush()}
+  /* los que puso un admin y todavía no llegaron a este celu se dejan */
+  for(const[id,v] of agMine)if(!W.has(id)&&(!v.asg||!v.date||v.date<y)){bt.delete(Z.doc(d,"agenda",id));if(++n>=400)flush()}
+  flush()}
+
+/* --- turnos asignados: cartel de nuevos o cambiados --- */
+const asgSig=s=>s.date+"|"+norm(kn(s))+"|"+s.start+"|"+s.end;
+function asgSave(){LS_("adt.asgSeen",JSON.stringify(ASEEN||{}))}
+function asgInit(){if(ASEEN)return;ASEEN={};shifts.filter(s=>s.asg).forEach(s=>ASEEN[s.id]=asgSig(s));asgSave()}
+function asgNew(){try{if(!ASEEN)return[];const t=todayStr();return sorted().filter(s=>s.asg&&s.date>=t&&ASEEN[s.id]!==asgSig(s))}catch(e){return[]}}
+function asgAck(){ASEEN={};shifts.filter(s=>s.asg).forEach(s=>ASEEN[s.id]=asgSig(s));asgSave();renderHoy();renderHor()}
+function daysTxt(L){const ds=[...new Set(L.map(s=>s.date))].sort(),a=pd(ds[0]),b=pd(ds[ds.length-1]);
+  if(ds.length===1)return"El "+DIASL[a.getUTCDay()].toLowerCase()+" "+a.getUTCDate()+" de "+MESL[a.getUTCMonth()]+".";
+  return a.getUTCMonth()===b.getUTCMonth()?"Del "+a.getUTCDate()+" al "+b.getUTCDate()+" de "+MESL[b.getUTCMonth()]+".":"Del "+a.getUTCDate()+" de "+MESL[a.getUTCMonth()]+" al "+b.getUTCDate()+" de "+MESL[b.getUTCMonth()]+"."}
+function asgBanHTML(btn){const L=asgNew();if(!L.length)return"";const nw=L.filter(s=>!(s.id in ASEEN)).length,ch=L.length-nw;
+  const ti=!ch?"Te asignaron "+plural(nw,"turno nuevo","turnos nuevos"):!nw?"Te cambiaron "+plural(ch,"turno","turnos"):"Te asignaron o cambiaron "+L.length+" turnos";
+  const sub=daysTxt(L)+(L.some(s=>s.chg)?" Reemplazan lo que tenías cargado esos días.":"");
+  return`<div class="ban v asgb"><div class="bi">${CAL}</div><div><b>${esc(ti)}</b><span>${esc(sub)}</span>${btn?`<br><button class="btn r" type="button" data-asgv>Ver mis horarios</button>`:""}</div><button class="bx" type="button" data-asgok aria-label="Cerrar">×</button></div>`}
+document.addEventListener("click",e=>{if(e.target.closest("[data-asgok]")){asgAck();return}
+  if(e.target.closest("[data-asgv]")){asgAck();location.hash="#horarios"}});
+
+/* --- Admin --- */
+var USERS=null,ADMS=new Set(),admQ="",admF="all",admSel=null,TG=null,tgUnsub=null,usersAt=0;
+function admTab(){const a=document.querySelector('nav.tabs a[data-v="admin"]');const on=!!(ADM&&ME);if(a)a.hidden=!on;document.querySelector("nav.tabs").classList.toggle("six",on);
+  const i=ORD.indexOf("admin");if(on&&i<0)ORD.push("admin");if(!on&&i>=0){ORD.splice(i,1);if(location.hash==="#admin")location.hash="#hoy"}}
+const isAdmU=u=>ADMS.has(String(u.email||"").trim().toLowerCase());
+async function admCheck(fb){try{const Z=fb.F,u=fb.auth.currentUser,m=String(u&&u.email||"").trim().toLowerCase();if(!m)return;const x=await Z.getDoc(Z.doc(fb.db,"admins",m));if(x.metadata.fromCache&&!x.exists())return;ADM=x.exists();LS_("adt.adm",ADM?"1":"");admTab()}catch(e){}}
+async function loadUsers(force){if(!FBX)return;if(USERS&&!force&&Date.now()-usersAt<60000)return;const Z=FBX.F,d=FBX.db;
+  try{const[u,a]=await Promise.all([Z.getDocs(Z.collection(d,"usuarios")),Z.getDocs(Z.collection(d,"admins"))]);
+    USERS=u.docs.map(x=>({uid:x.id,...x.data()})).filter(x=>x.legajo);ADMS=new Set(a.docs.map(x=>x.id));usersAt=Date.now()}
+  catch(e){console.warn(e);if(!USERS)USERS=[];toast("No se pudo cargar la lista de usuarios. Revisá tu internet.")}}
+function admEnter(){if(!ADM||!ME){location.hash="#hoy";return}renderAdmin();loadUsers().then(()=>renderAdmin(true))}
+function admLeave(){}
+function stat(u,now){const t=todayStr();let w=null,n=null;for(const a of AG){if(a.uid!==u.uid)continue;if(a.st<=now&&now<a.en&&!w)w=a;else if(a.date===t&&a.st>now&&!n)n=a}return{w,n}}
+function admNowTxt(){const d=artNow();return dlabel(todayStr())+" · "+String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")}
+function renderAdmin(soft){const v=$("v-admin");if(!v)return;if(admSel)return renderFicha(soft);
+  if(!soft||!$("admL")){v.innerHTML=`<div class="top"><h1>Admin</h1><small id="admNow"></small></div><div class="astats" id="admS"></div>
+    <input class="search" id="admQ" type="search" placeholder="Buscar por nombre, mail o legajo…" autocomplete="off" value="${esc(admQ)}">
+    <div class="chips" id="admC" data-noswipe></div><p class="note" id="admR" hidden></p><ul class="ulist" id="admL"></ul>`;
+    $("admQ").oninput=e=>{admQ=e.target.value;renderAdmList()};
+    $("admC").onclick=e=>{const b=e.target.closest("[data-af]");if(b){admF=b.dataset.af;renderAdmList()}};
+    $("admS").onclick=e=>{const b=e.target.closest("[data-af]");if(b){admF=admF===b.dataset.af?"all":b.dataset.af;renderAdmList()}};
+    $("admL").onclick=e=>{const r=e.target.closest("[data-u]");if(r)openFicha(r.dataset.u)}}
+  renderAdmList()}
+function renderAdmList(){const now=Date.now(),U=USERS||[];$("admNow").textContent=admNowTxt();
+  const st=new Map(U.map(u=>[u.uid,stat(u,now)]));const nW=U.filter(u=>st.get(u.uid).w).length,nN=U.filter(u=>!st.get(u.uid).w&&st.get(u.uid).n).length;
+  $("admS").innerHTML=[["work",nW,"Trabajando"],["today",nN,"Entran hoy"],["all",U.length,"Usuarios"]].map(([k,n,l])=>`<button type="button" class="ast${k==="work"?" hi":""}${admF===k&&k!=="all"?" on":""}" data-af="${k}"><b>${USERS?n:"–"}</b><span>${l}</span></button>`).join("");
+  $("admC").innerHTML=[["all","Todos"],["work","Trabajando ahora"],["today","Entran hoy"],["adm","Admins"]].map(([k,l])=>`<button type="button" class="chip${admF===k?" on":""}" data-af="${k}">${l}</button>`).join("");
+  const q=norm(admQ.trim());
+  let L=U.filter(u=>{const s=st.get(u.uid);if(admF==="work"&&!s.w)return false;if(admF==="today"&&(s.w||!s.n))return false;if(admF==="adm"&&!isAdmU(u))return false;
+    return!q||norm(u.nombre).includes(q)||String(u.email||"").toLowerCase().includes(admQ.trim().toLowerCase())||String(u.legajo).includes(q)});
+  const rk=u=>{const s=st.get(u.uid);return s.w?0:s.n?1:isAdmU(u)?3:2};
+  L.sort((a,b)=>rk(a)-rk(b)||String(a.nombre).localeCompare(String(b.nombre),"es"));
+  $("admR").hidden=!q;$("admR").textContent=plural(L.length,"resultado","resultados")+" para “"+admQ.trim()+"”";
+  if(!USERS){$("admL").innerHTML=`<li class="empty">Cargando usuarios…</li>`;return}
+  $("admL").innerHTML=L.length?L.map(u=>{const s=st.get(u.uid),ad=isAdmU(u);
+    const line=s.w?`<i class="dt g"></i><span class="g">Trabajando en ${esc(s.w.kiosk)} · ${esc(rng(s.w.start,s.w.end))}</span>`:s.n?`<i class="dt o"></i><span>Entra ${esc(s.n.start)} en ${esc(s.n.kiosk)}</span>`:ad?`<i class="dt"></i><span class="m">Admin · no se le asignan horarios</span>`:`<i class="dt"></i><span class="m">Hoy sin turno</span>`;
+    return`<li><button type="button" class="urow" data-u="${esc(u.uid)}">${avHTML(u)}<span class="ui"><span class="un"><b>${esc(u.nombre)}</b> <small>· ${esc(u.legajo)}</small>${ad?`<em class="adb">Admin</em>`:""}${u.uid===ME.uid?`<em class="adb vos">Vos</em>`:""}</span><span class="ue">${esc(u.email||"")}</span><span class="us">${line}</span></span><svg class="car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button></li>`}).join(""):`<li class="empty">${q?"No hay usuarios que coincidan.":"No hay usuarios en esta lista."}</li>`}
+/* ficha de un usuario */
+function openFicha(uid){admSel=uid;TG=null;if(tgUnsub)tgUnsub();tgUnsub=null;const Z=FBX.F;
+  tgUnsub=Z.onSnapshot(Z.collection(FBX.db,"usuarios",uid,"turnos"),s=>{TG=s.docs.map(x=>({id:x.id,...x.data()})).filter(s=>s.date&&s.start&&s.end).map(s=>({...s,...absT(s)})).sort((a,b)=>a.st-b.st);if(admSel===uid)renderFicha(true)},e=>{console.warn(e);TG=[];if(admSel===uid)renderFicha(true)});
+  renderAdmin();window.scrollTo(0,0)}
+function closeFicha(){admSel=null;if(tgUnsub)tgUnsub();tgUnsub=null;TG=null;renderAdmin();window.scrollTo(0,0)}
+const selU=()=>(USERS||[]).find(u=>u.uid===admSel);
+const canAsg=u=>u&&!isAdmU(u)&&u.uid!==ME.uid;
+function renderFicha(){const v=$("v-admin"),u=selU();if(!u){closeFicha();return}const ad=isAdmU(u),me=u.uid===ME.uid,ok=canAsg(u),now=Date.now(),t=todayStr();
+  const L=TG||[],cur=L.find(s=>s.st<=now&&now<s.en),nt=L.find(s=>s.date===t&&s.st>now),nx=L.find(s=>s.st>now&&s.date>t);
+  const kc=(lbl,s,cl,tg)=>{const k=kio(s.kiosk);return`<div class="sign afc"><div class="lbl">${lbl}</div><div class="kname" style="${fitName(k?k.n:s.kiosk)}">${esc(k?k.n:s.kiosk)}</div>${k?`<div class="addr">${esc(k.a)}</div>`:""}<div class="hrs">${esc(hrs(s))}</div><div class="cd sm"><span>${cl}</span><b data-t="${tg}">${fmtCd(tg-now)}</b></div></div>`};
+  const hero=TG===null?`<div class="sign afc"><div class="lbl">Cargando sus turnos…</div></div>`:cur?kc("Ahora está trabajando en",cur,"Sale en",cur.en):nt?kc("Hoy entra en",nt,"Entra en",nt.st):
+    `<div class="sign afc"><div class="lbl">Hoy</div><div class="kname" style="font-size:clamp(40px,12vw,64px)">Sin turno</div>${nx?`<div class="hrs sm">${esc(rel(nx.date))}: ${esc(kn(nx))} ${esc(nx.start)} a ${esc(nx.end)}</div>`:""}</div>`;
+  const up=L.filter(s=>s.en>now).slice(0,40);
+  v.innerHTML=`<button type="button" class="btn o back" id="afB">‹ Volver</button>
+    <div class="fhd">${avHTML(u,"lg")}<div><h1>${esc(u.nombre)}${ad?` <em class="adb">Admin</em>`:""}</h1><small>Legajo ${esc(u.legajo)}${u.email?" · "+esc(u.email):""}</small></div></div>
+    ${ad&&!me?`<div class="anote"><b>Es admin</b>Podés ver sus horarios, pero no asignarle turnos. Los admins solo pueden asignar a usuarios comunes.</div>`:""}
+    ${me?`<div class="anote"><b>Sos vos</b>Tus turnos los cargás desde Horarios, como siempre.</div>`:""}
+    ${hero}
+    <div class="aacts"><button type="button" class="btn r" id="afA" ${ok?"":"disabled"}>+ Asignar horarios</button>${ok?`<button type="button" class="btn o" id="afX">${XLS} Excel</button>`:""}</div>
+    ${up.length?`<h2 class="sh2">Sus próximos turnos</h2><ul class="next">${up.map(s=>admRow(s,ok)).join("")}</ul>`:TG?`<p class="empty">No tiene turnos próximos cargados.</p>`:""}`;
+  $("afB").onclick=closeFicha;if(ok){$("afA").onclick=()=>openAsg(u,"one");$("afX").onclick=()=>openAsg(u,"xls")}
+  v.querySelectorAll("[data-adel]").forEach(b=>b.onclick=()=>asgDelAsk(u,b.dataset.adel))}
+function admRow(s,ok){const k=kio(s.kiosk),d=pd(s.date),t=todayStr();
+  return`<li class="row${s.date===t?" today":""}${s.asg?" asg":""}"><div class="d"><small>${DIAS[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b><small>${MES[d.getUTCMonth()]}</small></div><div class="m"><b>${esc(k?k.n:s.kiosk)}${s.asg?`<span class="tag asg">Asignado</span>`:""}${s.extra?`<span class="tag">Extra</span>`:""}</b><span>${esc(hrs(s))}</span></div>${ok&&s.asg?`<button class="iconb" type="button" data-adel="${esc(s.id)}" aria-label="Quitar este turno">${TRASH}</button>`:""}</li>`}
+function asgDelAsk(u,id){const s=(TG||[]).find(x=>x.id===id);if(!s)return;
+  openSheet(`<h3>¿Quitar este turno?</h3><p>${esc(rel(s.date))}, ${esc(kn(s))} ${esc(hrs(s))}. Se le borra a ${esc(fname(u.nombre))} de su app.</p><div class="acts"><button class="btn o" id="nc" type="button">Cancelar</button><button class="btn danger" id="ny" type="button">Quitar turno</button></div>`);
+  $("nc").onclick=close;$("ny").onclick=async()=>{const b=$("ny");b.disabled=true;const Z=FBX.F,d=FBX.db;
+    try{const bt=Z.writeBatch(d);bt.delete(Z.doc(d,"usuarios",u.uid,"turnos",id));bt.delete(Z.doc(d,"agenda",u.uid+"_"+id));await withTO(bt.commit());close();toast("Turno quitado")}
+    catch(e){console.warn(e);b.disabled=false;toast(asgErr(e))}}}
+const withTO=(p,ms)=>Promise.race([p,new Promise((_,ko)=>setTimeout(()=>ko({code:"timeout"}),ms||12000))]);
+const asgErr=e=>e&&e.code==="permission-denied"?"No tenés permiso para cambiar los turnos de esta persona.":e&&(e.code==="timeout"||e.code==="unavailable")?"No hay conexión. Revisá tu internet y probá de nuevo.":"No se pudo guardar. Probá de nuevo.";
+/* asignar: un turno, varios días o Excel */
+function kioSel(id,val){return`<select id="${id}">${KIOS.map(k=>`<option value="${esc(k.n)}"${k.n===val?" selected":""}>${esc(k.n)}</option>`).join("")}</select>`}
+const PRESETS=[["09:00","15:00"],["14:00","22:00"],["15:00","23:00"],["17:00","23:00"]];
+function openAsg(u,mode){const t=todayStr(),lt=(TG||[]).filter(s=>kio(s.kiosk)).pop(),lk=lt?lt.kiosk:LS_("adt.admK"),K0=kio(lk)?kio(lk).n:KIOS[0].n;
+  const st={mode,one:{date:t,kiosk:K0,start:"09:00",end:"15:00",extra:false},many:{sel:new Set(),m:t.slice(0,7),kiosk:K0,start:"09:00",end:"15:00"},xls:null};
+  const cur=()=>(TG||[]).filter(s=>!s.extra&&!s.done);
+  const repOn=d=>cur().filter(s=>s.date===d);
+  const warn=`<div class="awarn">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></svg>'}<span>Si ya tenía algo cargado esos días, lo que asignás vos lo reemplaza.</span></div>`;
+  const paint=()=>{const m=st.mode;let body="";
+    if(m==="one"){const o=st.one;body=`<form class="f" id="asF"><label>Día<input type="date" id="asD" required min="${addDays(t,-1)}" value="${esc(o.date)}"></label><label>Kiosco${kioSel("asK",o.kiosk)}</label>
+      <div class="two"><label>Desde<input type="time" id="asS" required value="${o.start}"></label><label>Hasta<input type="time" id="asE" required value="${o.end}"></label></div>
+      <label class="opt" style="min-height:0;padding:4px 0;border:0"><span class="t">Turno extra<small>Se cuenta como horas extra</small></span><input type="checkbox" class="sw" id="asX" ${o.extra?"checked":""}></label>
+      ${o.extra?"":warn}<div class="acts"><button type="button" class="btn o" id="asC">Cancelar</button><button class="btn r" id="asGo">Asignar turno</button></div></form>`}
+    else if(m==="many"){const o=st.many,first0=pd(o.m+"-01"),off=(first0.getUTCDay()+6)%7,[y,mm]=o.m.split("-").map(Number),nd=new Date(Date.UTC(y,mm,0)).getUTCDate();
+      let g=["L","M","M","J","V","S","D"].map(x=>`<div class="dh">${x}</div>`).join("")+"<div></div>".repeat(off);
+      for(let i=1;i<=nd;i++){const d=o.m+"-"+String(i).padStart(2,"0");g+=`<button type="button" class="mday${o.sel.has(d)?" on":""}${d===t?" today":""}" data-md="${d}" ${d<t?"disabled":""}>${i}</button>`}
+      const ds=[...o.sel].sort(),lbl=ds.length?ds.map(d=>pd(d).getUTCDate()).join(", ").replace(/, (\d+)$/," y $1")+" "+MES[pd(ds[ds.length-1]).getUTCMonth()]:"";
+      body=`<div class="mnav"><button type="button" class="iconb" data-mm="-1" aria-label="Mes anterior" ${o.m<=t.slice(0,7)?"disabled":""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button><b>${esc(monLbl(o.m))}</b><button type="button" class="iconb" data-mm="1" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      <div class="mcal">${g}</div><div class="msum"><b>${ds.length?plural(ds.length,"día elegido","días elegidos"):"Tocá los días"}</b><span>${esc(lbl)}</span></div>
+      <div class="f"><label>Kiosco${kioSel("asK",o.kiosk)}</label><div class="two"><label>Desde<input type="time" id="asS" value="${o.start}"></label><label>Hasta<input type="time" id="asE" value="${o.end}"></label></div>
+      <div class="chips pre">${PRESETS.map(([a,b])=>`<button type="button" data-pr="${a}-${b}" class="chip${o.start===a&&o.end===b?" on":""}">${esc(a.slice(0,2)+" a "+b.slice(0,2))}</button>`).join("")}</div>${warn}
+      <button type="button" class="btn r" id="asGo" ${ds.length?"":"disabled"} style="width:100%">${ds.length?"Asignar a "+plural(ds.length,"día","días"):"Elegí al menos un día"}</button></div>`}
+    else{const x=st.xls;
+      body=x?`<div class="xbox"><span class="xi">${XLS}</span><div><b>${esc(x.name)}</b><small>${plural(x.out.length,"turno encontrado","turnos encontrados")} · <button type="button" class="xlk" id="asPick">Cambiar</button></small></div></div>
+        <ul class="prev">${x.out.map(s=>{const r=repOn(s.date).length&&sigL(repOn(s.date))!==sigL(x.out.filter(z=>z.date===s.date));return`<li><span>${esc(dlabel(s.date))} · <b>${esc(s.kiosk)}</b>${r?` <em class="rtag">Reemplaza</em>`:""}</span><span>${esc(s.start)} a ${esc(s.end)}</span></li>`}).join("")}</ul>
+        ${(()=>{const R=[...new Set(x.out.map(s=>s.date))].filter(d=>repOn(d).length&&sigL(repOn(d))!==sigL(x.out.filter(z=>z.date===d)));return R.length?`<p class="note">${R.length===1?"El "+pd(R[0]).getUTCDate()+" ya tenía un turno cargado. Se reemplaza por este.":"El "+R.map(d=>pd(d).getUTCDate()).join(", ").replace(/, (\d+)$/," y $1")+" ya tenía turnos cargados. Se reemplazan por estos."}</p>`:""})()}
+        <div class="acts"><button type="button" class="btn o" id="asC">Cancelar</button><button type="button" class="btn r" id="asGo" ${x.out.length?"":"disabled"}>Asignar ${plural(x.out.length,"turno","turnos")}</button></div>`
+       :`<button type="button" class="xbox pick" id="asPick"><span class="xi">${XLS}</span><div><b>Elegir un Excel</b><small>Con los horarios de ${esc(fname(u.nombre))}. Lo leemos igual que en Horarios.</small></div></button>${warn}<div class="acts"><button type="button" class="btn o" id="asC">Cancelar</button></div>`}
+    sheet.innerHTML=`<h3>Asignar horarios</h3><p class="sub">A <b>${esc(u.nombre)} · ${esc(u.legajo)}</b></p><div class="aseg">${[["one","Un turno"],["many","Varios días"],["xls","Excel"]].map(([k,l])=>`<button type="button" data-asm="${k}" class="${m===k?"on":""}">${l}</button>`).join("")}</div>${body}<input type="file" id="asFile" accept=".xlsx,.xls,.csv" hidden>`;
+    wire()};
+  const rd=()=>{const o=st[st.mode];if(!o||st.mode==="xls")return;const k=$("asK");if(k)o.kiosk=k.value;if($("asS"))o.start=$("asS").value;if($("asE"))o.end=$("asE").value;if($("asD"))o.date=$("asD").value;if($("asX"))o.extra=$("asX").checked};
+  const go=async list=>{const b=$("asGo");if(b){b.disabled=true;b.textContent="Asignando…"}
+    try{const n=await asgWrite(u,list);LS_("adt.admK",list[0].kiosk);close();buzz();toast(n?"Listo: "+plural(n,"turno asignado","turnos asignados")+" a "+fname(u.nombre):"No había nada para cambiar")}
+    catch(e){console.warn(e);if(b){b.disabled=false;b.textContent="Probar de nuevo"}toast(asgErr(e))}};
+  function wire(){sheet.querySelector(".aseg").onclick=e=>{const b=e.target.closest("[data-asm]");if(!b)return;rd();st.mode=b.dataset.asm;paint()};
+    const c=$("asC");if(c)c.onclick=close;
+    const fi=$("asFile");fi.onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+      if(!window.XLSX){toast("No se pudo cargar el lector de Excel.");return}
+      try{const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});let rows=[];for(const n of wb.SheetNames)rows=rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}));
+        const{out}=parseRows(rows);if(!out.length){toast("No encontré turnos en ese archivo");return}
+        out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.start<b.start?-1:1);st.xls={name:f.name,out};paint()}catch(err){console.warn(err);toast("No pude leer ese archivo")}};
+    const pk=$("asPick");if(pk)pk.onclick=()=>fi.click();
+    if(st.mode==="one"){$("asX").onchange=()=>{rd();paint()};
+      $("asF").onsubmit=e=>{e.preventDefault();rd();const o=st.one;if(!o.date||!o.start||!o.end){toast("Completá el día y el horario");return}if(o.date<addDays(t,-1)){toast("Elegí un día de hoy en adelante");return}go([{date:o.date,kiosk:o.kiosk,start:o.start,end:o.end,extra:o.extra}])}}
+    else if(st.mode==="many"){const o=st.many;
+      sheet.querySelector(".mcal").onclick=e=>{const b=e.target.closest("[data-md]");if(!b||b.disabled)return;rd();o.sel.has(b.dataset.md)?o.sel.delete(b.dataset.md):o.sel.add(b.dataset.md);paint()};
+      sheet.querySelectorAll("[data-mm]").forEach(b=>b.onclick=()=>{rd();o.m=addM(o.m,+b.dataset.mm);paint()});
+      sheet.querySelector(".pre").onclick=e=>{const b=e.target.closest("[data-pr]");if(!b)return;rd();[o.start,o.end]=b.dataset.pr.split("-");paint()};
+      $("asK").onchange=rd;$("asS").onchange=()=>{rd();paint()};$("asE").onchange=()=>{rd();paint()};
+      $("asGo").onclick=()=>{rd();if(!o.start||!o.end){toast("Completá el horario");return}go([...o.sel].sort().map(d=>({date:d,kiosk:o.kiosk,start:o.start,end:o.end,extra:false})))}}
+    else if(st.xls){$("asGo").onclick=()=>go(st.xls.out.map(s=>({date:s.date,kiosk:s.kiosk,start:s.start,end:s.end,extra:false})))}}
+  openSheet("");paint();if(mode==="xls"&&!st.xls)setTimeout(()=>{const p=$("asPick");if(p)p.click()},350)}
+/* escribe los turnos asignados y su lugar en la agenda; lo que ya tenía esos días (sin hacer) se reemplaza */
+async function asgWrite(u,list){const Z=FBX.F,d=FBX.db,cur=(TG||[]).filter(s=>!s.extra&&!s.done),by={};cur.forEach(s=>(by[s.date]=by[s.date]||[]).push(s));
+  const nb={};list.filter(x=>!x.extra).forEach(x=>(nb[x.date]=nb[x.date]||[]).push(x));
+  const dels=[],puts=[];
+  for(const dt of Object.keys(nb)){const o=by[dt]||[];if(o.length&&sigL(o)===sigL(nb[dt])&&o.every(s=>s.asg))continue;
+    o.forEach(s=>dels.push(s.id));const note=o.length?descL(o):"";nb[dt].forEach(x=>puts.push({...x,chg:note}))}
+  list.filter(x=>x.extra).forEach(x=>puts.push({...x,chg:""}));
+  if(!puts.length&&!dels.length)return 0;
+  const ops=[];dels.forEach(id=>{ops.push(b=>b.delete(Z.doc(d,"usuarios",u.uid,"turnos",id)));ops.push(b=>b.delete(Z.doc(d,"agenda",u.uid+"_"+id)))});
+  puts.forEach(x=>{const id=newId()+Math.random().toString(36).slice(2,4),k=kio(x.kiosk),s={id,date:x.date,kiosk:k?k.n:x.kiosk,start:x.start,end:x.end,extra:!!x.extra,done:false,auto:false,fx:false,cl:"",chg:x.chg||"",asg:true};
+    ops.push(b=>b.set(Z.doc(d,"usuarios",u.uid,"turnos",id),F(s)));
+    ops.push(b=>b.set(Z.doc(d,"agenda",u.uid+"_"+id),{uid:u.uid,sid:id,nombre:u.nombre,legajo:u.legajo,date:s.date,kiosk:s.kiosk,start:s.start,end:s.end,asg:true}))});
+  for(let i=0;i<ops.length;i+=400){const bt=Z.writeBatch(d);ops.slice(i,i+400).forEach(f=>f(bt));await withTO(bt.commit(),20000)}
+  return puts.length}
+
+/* --- ranking de Kiosco Match --- */
+const RK_MAX=20000,mesK=()=>todayStr().slice(0,7);
+async function rankSubmit(sc,onlyAll){if(!ME||!FBX||!(sc>0))return{a:false,m:false};sc=Math.min(RK_MAX,Math.round(sc));const Z=FBX.F,d=FBX.db,v={nombre:ME.nombre,legajo:ME.legajo,puntos:sc,actualizado:Z.serverTimestamp()};
+  const one=async p=>{const r=Z.doc(d,p);let old=0;try{const x=await Z.getDoc(r);if(x.exists())old=+x.data().puntos||0}catch(e){}if(old>=sc)return false;Z.setDoc(r,v).catch(e=>console.warn(e));return true};
+  const[a,m]=await Promise.all([one("ranking/"+ME.uid),onlyAll?false:one("rankingMes/"+mesK()+"/puntajes/"+ME.uid)]);return{a,m}}
+async function rankTop(w){const Z=FBX.F,d=FBX.db,c=w==="mes"?Z.collection(d,"rankingMes",mesK(),"puntajes"):Z.collection(d,"ranking");
+  const s=await withTO(Z.getDocs(Z.query(c,Z.orderBy("puntos","desc"),Z.limit(10))),10000);return s.docs.map(x=>({uid:x.id,...x.data()}))}
+async function rankAfter(sc){try{const r=await rankSubmit(sc);if(!r.a&&!r.m)return"";await new Promise(ok=>setTimeout(ok,400));
+    if(r.a){const L=await rankTop("all"),i=L.findIndex(x=>x.uid===ME.uid&&x.puntos>=sc);if(i>=0)return"🏆 ¡Entraste al ranking! Puesto "+(i+1)}
+    if(r.m){const L=await rankTop("mes"),i=L.findIndex(x=>x.uid===ME.uid&&x.puntos>=sc);if(i>=0)return"🏆 ¡Entraste al ranking del mes! Puesto "+(i+1)}}catch(e){console.warn(e)}return""}
+const fmtP=n=>(+n||0).toLocaleString("es-AR");
+function openRank(w){if(!ME){toast("Entrá con tu cuenta para ver el ranking");return}let o=$("rankO");
+  if(!o){o=document.createElement("div");o.id="rankO";o.setAttribute("role","dialog");o.setAttribute("aria-label","Ranking");$("game").appendChild(o)}
+  o.hidden=false;let tab=w||"all";
+  const paint=async()=>{o.innerHTML=`<div class="rkc"><div class="rkh"><span class="tr">🏆</span><h3>Ranking</h3></div><p class="sub">Los 10 mejores puntajes de Kiosco Match</p>
+    <div class="rkt">${[["all","De siempre"],["mes","Este mes"]].map(([k,l])=>`<button type="button" data-rk="${k}" class="${tab===k?"on":""}">${l}</button>`).join("")}</div>
+    <ol class="rkl" id="rkL"><li class="ld">Cargando…</li></ol><p class="rkn">Se actualiza cuando terminás una partida</p><button type="button" class="btn r" id="rkB">Volver al juego</button></div>`;
+    o.querySelector(".rkt").onclick=e=>{const b=e.target.closest("[data-rk]");if(b&&b.dataset.rk!==tab){tab=b.dataset.rk;paint()}};$("rkB").onclick=rankClose;
+    const want=tab;let L;try{L=await rankTop(tab)}catch(e){console.warn(e);if(tab===want&&$("rkL"))$("rkL").innerHTML=`<li class="ld">No se pudo cargar el ranking. Revisá tu internet.</li>`;return}
+    if(tab!==want||!$("rkL"))return;
+    $("rkL").innerHTML=L.length?L.map((x,i)=>`<li class="${x.uid===ME.uid?"me":""}"><span class="md m${i<3?i+1:0}">${i+1}</span><span class="nm"><b>${esc(x.nombre)}${x.uid===ME.uid?` <em>VOS</em>`:""}</b><small>Legajo ${esc(x.legajo)}</small></span><span class="pt">${fmtP(x.puntos)}</span></li>`).join(""):`<li class="ld">${tab==="mes"?"Todavía nadie jugó este mes. ¡Sé el primero!":"Todavía no hay puntajes. ¡Sé el primero!"}</li>`};
+  paint()}
+function rankClose(){const o=$("rankO");if(o){o.hidden=true;o.innerHTML=""}}
+const rankOpen=()=>{const o=$("rankO");return!!(o&&!o.hidden)};
+
+/* arranque: se llama cuando ya hay cuenta y sincronización */
+function acctExtras(fb,uid){FBX=fb;agSub(fb);agWatchMine(fb);admCheck(fb);admTab();
+  if(+S.gameBest>0&&LS_("adt.rkUp")!==uid)rankSubmit(+S.gameBest,true).then(()=>LS_("adt.rkUp",uid)).catch(()=>{})}
+setInterval(()=>{if(FBX&&agDay&&agDay!==todayStr())agSub(FBX);if(document.querySelector("#v-admin.on")&&!admSel&&$("admNow"))$("admNow").textContent=admNowTxt()},30000);
+
+/* Perfil con la cuenta */
+function cfgPerfil(){
+  if(!ME)return cfgPerfilLocal();
+  const ini=(ME.nombre||ME.email||"?").trim().charAt(0).toUpperCase();
+  openSheet(`<h3>Perfil</h3><p class="sub">Tu nombre y tu cuenta.</p><div class="grp"><label class="opt col"><span class="t">Tu nombre<small>Aparece en la pantalla principal y lo ven tus compañeros</small></span><input id="sName" maxlength="40" placeholder="Ej: Martin" autocomplete="name" value="${esc(ME.nombre)}"></label>
+    <div class="opt col"><span class="t">Número de legajo<small>Ligado a tu cuenta. No se puede cambiar.</small></span><div class="lockf">${LOCKI}<span>${esc(ME.legajo)}</span></div></div></div>
+    <div class="grp"><div class="opt acc"><span class="av">${esc(ini)}</span><span class="t">Cuenta de Google<small>${esc(ME.email)}</small></span></div></div>
+    <div class="acts"><button class="btn o" id="pfC" type="button">Cerrar</button><button class="btn r" id="pfSave" type="button" disabled>Guardar cambios</button></div>
+    <button class="btn danger" id="pfOut" type="button" style="width:100%;margin-top:12px">Cerrar sesión</button>
+    <button class="lnkdel" id="pfDel" type="button">Borrar mi cuenta</button>`);
+  $("sName").oninput=()=>{$("pfSave").disabled=$("sName").value.trim()===(ME.nombre||"")};$("pfC").onclick=close;
+  $("pfSave").onclick=async()=>{const n=$("sName").value.trim();if(!n){toast("Escribí tu nombre");$("sName").focus();return}
+    setMe({...ME,nombre:n});renderAj();render();close();
+    try{const fb=await fbLoad(),F=fb.F;F.updateDoc(F.doc(fb.db,"usuarios",ME.uid),{nombre:n,actualizado:F.serverTimestamp()}).catch(e=>console.warn(e));agQueue();
+      for(const pth of ["ranking/"+ME.uid,"rankingMes/"+mesK()+"/puntajes/"+ME.uid])F.getDoc(F.doc(fb.db,pth)).then(x=>{if(x.exists()&&x.data().nombre!==n)return F.updateDoc(x.ref,{nombre:n})}).catch(e=>console.warn(e))}catch(e){}
+    const th=SECRET[norm(n)];if(th)setTimeout(()=>unlockTheme(th),380);else toast("Perfil guardado")};
+  $("pfOut").onclick=acctSignOut;$("pfDel").onclick=acctDeleteAsk}
+async function acctSignOut(){
+  sheet.innerHTML=`<h3>¿Cerrar sesión?</h3><p>Tus datos quedan guardados en tu cuenta. En este celu se borran, y para volver a verlos tenés que entrar de nuevo con Google.</p><div class="acts"><button class="btn o" id="nc" type="button">Cancelar</button><button class="btn r" id="ny" type="button">Cerrar sesión</button></div>`;
+  $("nc").onclick=close;
+  $("ny").onclick=async()=>{const b=$("ny");b.disabled=true;b.textContent="Subiendo cambios…";
+    try{const fb=await fbLoad();
+      await Promise.race([fb.F.waitForPendingWrites(fb.db),new Promise((_,ko)=>setTimeout(()=>ko(new Error("t")),10000))]);
+      await fb.F.signOut(fb.auth);wipeLocal();location.reload()}
+    catch(e){b.disabled=false;b.textContent="Cerrar sesión";toast("No se pudieron subir tus últimos cambios. Conectate a internet y probá de nuevo.")}}}
+function acctDeleteAsk(){
+  sheet.innerHTML=`<h3>¿Borrar tu cuenta?</h3><p>Se borran de la nube tus ${shifts.length} turnos, tus notas, tus ajustes, tus puntajes del ranking y tu perfil, y el legajo ${esc(ME.legajo)} queda libre. En este celu también se borra todo. No se puede deshacer.</p><p class="sub">Google te va a pedir que elijas tu cuenta de nuevo para confirmar.</p><div class="acts"><button class="btn o" id="nc" type="button">Cancelar</button><button class="btn danger" id="ny" type="button">Sí, borrar mi cuenta</button></div>`;
+  $("nc").onclick=close;
+  $("ny").onclick=async()=>{const b=$("ny");b.disabled=true;b.textContent="Borrando…";
+    try{const fb=await fbLoad(),F=fb.F,d=fb.db,u=fb.auth.currentUser;if(!u)throw{code:"sin-sesion"};
+      await fbReauth(fb,u);
+      const base="usuarios/"+u.uid;
+      for(const sub of ["turnos","datos"]){const s=await F.getDocs(F.collection(d,base+"/"+sub));
+        for(let i=0;i<s.docs.length;i+=400){const bt=F.writeBatch(d);s.docs.slice(i,i+400).forEach(x=>bt.delete(x.ref));await bt.commit()}}
+      const ag=await F.getDocs(F.query(F.collection(d,"agenda"),F.where("uid","==",u.uid)));
+      for(let i=0;i<ag.docs.length;i+=400){const bt=F.writeBatch(d);ag.docs.slice(i,i+400).forEach(x=>bt.delete(x.ref));await bt.commit()}
+      {const bt=F.writeBatch(d);bt.delete(F.doc(d,"ranking",u.uid));for(let m="2026-12";m<=mesK();m=addM(m,1))bt.delete(F.doc(d,"rankingMes",m,"puntajes",u.uid));await bt.commit()}
+      const bt=F.writeBatch(d);bt.delete(F.doc(d,base));if(ME&&ME.legajo)bt.delete(F.doc(d,"legajos",ME.legajo));await bt.commit();
+      await F.deleteUser(u);wipeLocal();LS_("adt.theme","");location.reload()}
+    catch(e){console.warn(e);b.disabled=false;b.textContent="Sí, borrar mi cuenta";toast(e&&(e.error==="cancel")?"No se borró nada":"No se pudo borrar la cuenta. "+fbErr(e))}}}
 function cfgSug(){openSheet(`<h3>Sugerencias</h3><p class="sub">¿Se te ocurre algo para mejorar la app o encontraste un error? Contanos.</p><a class="btn r" id="bSug" href="https://forms.gle/taCHCXCzgKuiqXM38" target="_blank" rel="noopener" style="width:100%">Mandar una sugerencia</a><div class="acts"><button class="btn o" id="sgC">Cerrar</button></div>`);$("sgC").onclick=close}
 function cfgDatos(){openSheet(`<h3>Tus datos</h3><p class="sub">El respaldo guarda tus turnos, notas y ajustes, para pasarlos a otro celular.</p><div class="two"><button class="btn o" id="bExp">Exportar respaldo</button><button class="btn o" id="bImp">Restaurar respaldo</button></div><button class="btn danger" id="bWipe" style="width:100%;margin-top:12px">Borrar todos mis datos</button><div class="acts"><button class="btn r" id="dtC">Cerrar</button></div>`);
   $("dtC").onclick=close;$("bExp").onclick=doExp;$("bImp").onclick=doImp;$("bWipe").onclick=doWipe}
@@ -1390,7 +1959,7 @@ function doImp(){
 function doWipe(){
   sheet.innerHTML=`<h3>¿Borrar todos tus datos?</h3><p>Se borran tus ${shifts.length} turnos, tus francos y ausencias, tus notas de kioscos y tu configuración. No se puede deshacer.</p><div class="acts"><button class="btn o" id="nc">Cancelar</button><button class="btn r" id="ny">Sí, borrar todo</button></div>`;
   modal.classList.add("on");$("nc").onclick=close;
-  $("ny").onclick=()=>{applyBatch([],shifts.map(s=>s.id));NOTES={};saveNotes();ABS={};saveAbs();QN={};saveQN();S=DEF();S.ach={};saveS();window.__applyMode();LS_("adt.welcomed","");zone=-1;renderChips();renderK();renderAj();close();toast("Datos borrados")}}
+  $("ny").onclick=()=>{applyBatch([],shifts.filter(s=>!s.asg).map(s=>s.id));NOTES={};saveNotes();ABS={};saveAbs();QN={};saveQN();S=DEF();S.ach={};if(ME){S.name=ME.nombre;S.legajo=ME.legajo}saveS();window.__applyMode();LS_("adt.welcomed","");zone=-1;renderChips();renderK();renderAj();close();toast("Datos borrados")}}
 
 /* --- reporte de horas (PDF o imagen) --- */
 const JSPDF_URL="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
@@ -1582,11 +2151,12 @@ function sprite(k,box,m,sh){const n=Math.ceil(box+2*m),c=document.createElement(
 function drawTile(k,x,y,s,a,top){const im=TS[k],K=DPR*SC,w=im.width/(K*SS)*(s/.86),pa=g.globalAlpha;let x0=x-w/2,y0=y-w/2;if(s===.86){x0=Math.round(x0*K)/K;y0=Math.round(y0*K)/K}
   g.globalAlpha=a;if(top!=null&&y0<top){const cut=top-y0;if(cut<w){const f=cut/w;g.drawImage(im,0,im.height*f,im.width,im.height*(1-f),x0,top,w,w-cut)}}else g.drawImage(im,x0,y0,w,w);g.globalAlpha=pa}
 function drawTileRaw(k,x,y,s){const im=BG[k],w=im.width/(DPR*SC*SS)*(s/.45);g.drawImage(im,x-w/2,y-w/2,w,w)}
+let rankMsg="",gameN=0;
 let grid=[],score=0,best=0,moves=24,combo=0,sel=null,t=0,parts=[],pops=[],floatT=[],busy=false,phase="idle",pending=null,dispScore=0,over=false,hint=null,hintT=0,newBest=false;
 function newTile(k,c,r,fromY){return{k,c,r,x:BX+c*CS+CS/2,y:fromY!=null?fromY:BY+r*CS+CS/2,s:1,a:1}}
 const at=(c,r)=>grid[r]&&grid[r][c];
 function init(){grid=[...Array(R)].map(()=>Array(C).fill(null));for(let r=0;r<R;r++)for(let c=0;c<C;c++){let k;do{k=Math.floor(rnd()*6)}while((c>1&&grid[r][c-1].k===k&&grid[r][c-2].k===k)||(r>1&&grid[r-1][c].k===k&&grid[r-2][c].k===k));grid[r][c]=newTile(k,c,r)}
-  if(!findHint())init();score=0;dispScore=0;moves=24;combo=0;sel=null;parts=[];pops=[];floatT=[];busy=false;phase="idle";over=false;hint=null;newBest=false}
+  if(!findHint())init();rankMsg="";gameN++;score=0;dispScore=0;moves=24;combo=0;sel=null;parts=[];pops=[];floatT=[];busy=false;phase="idle";over=false;hint=null;newBest=false}
 function findMatches(){const m=new Set();for(let r=0;r<R;r++){let run=1;for(let c=1;c<=C;c++){if(c<C&&at(c,r)&&at(c-1,r)&&at(c,r).k===at(c-1,r).k)run++;else{if(run>=3)for(let i=1;i<=run;i++)m.add(grid[r][c-i]);run=1}}}
   for(let c=0;c<C;c++){let run=1;for(let r=1;r<=R;r++){if(r<R&&at(c,r)&&at(c,r-1)&&at(c,r).k===at(c,r-1).k)run++;else{if(run>=3)for(let i=1;i<=run;i++)m.add(grid[r-i][c]);run=1}}}return[...m]}
 function swapCells(a,b){const ta=grid[a.r][a.c],tb=grid[b.r][b.c];grid[a.r][a.c]=tb;grid[b.r][b.c]=ta;tb.c=a.c;tb.r=a.r;ta.c=b.c;ta.r=b.r}
@@ -1598,13 +2168,17 @@ function resolve(){const m=findMatches();if(!m.length){combo=0;return false}comb
   for(let c=0;c<C;c++){let w=R-1;for(let r=R-1;r>=0;r--){if(grid[r][c]){const tl=grid[r][c];grid[r][c]=null;grid[w][c]=tl;tl.r=w;w--}}let n=0;for(let r=w;r>=0;r--){n++;grid[r][c]=newTile(Math.floor(rnd()*6),c,r,BY-n*CS+CS/2)}}return true}
 function findHint(){for(let r=0;r<R;r++)for(let c=0;c<C;c++)for(const[dc,dr] of [[1,0],[0,1]]){const b={c:c+dc,r:r+dr};if(b.c>=C||b.r>=R)continue;swapCells({c,r},b);const ok=findMatches().length>0;swapCells({c,r},b);if(ok)return[{c,r},b]}return null}
 function shuffle(){const ks=[];grid.forEach(row=>row.forEach(tl=>ks.push(tl.k)));do{for(let i=ks.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]]}let n=0;grid.forEach(row=>row.forEach(tl=>{tl.k=ks[n++]}))}while(findMatches().length||!findHint())}
-function endGame(){over=true;if(score>best){best=score;newBest=score>0}S.gameBest=Math.max(+S.gameBest||0,score);S.flags={...(S.flags||{}),played:1};saveSq();achSoon()}
+function endGame(){over=true;if(score>best){best=score;newBest=score>0}S.gameBest=Math.max(+S.gameBest||0,score);S.flags={...(S.flags||{}),played:1};saveSq();achSoon();
+  rankMsg="";if(ME&&score>0){const g0n=++gameN;rankAfter(score).then(m=>{if(g0n===gameN&&over)rankMsg=m})}}
 /* entrada */
-let down=null;const btnY=()=>BY+CS*R+30,bw=()=>(CS*C-12)/2;
+let down=null;const btnY=()=>BY+CS*R+30,nB=()=>ME?3:2,bw=()=>(CS*C-12*(nB()-1))/nB();
+/* tarjeta de fin de partida: con cuenta suma "¡Entraste al ranking!" y "Ver ranking" */
+const ovG=()=>{const ph=ME?372:250,py=ME?H/2-186:H/2-130;return{pw:Math.min(320,W-40),py,ph,b1:ME?py+228:H/2+40,b2:py+296}};
 function cellAt(px,py){const x=px/SC,y=py/SC;const c=Math.floor((x-BX)/CS),r=Math.floor((y-BY)/CS);return c>=0&&c<C&&r>=0&&r<R?{c,r}:null}
 function tapUI(px,py){const x=px/SC,y=py/SC;
-  if(over){if(y>H/2+40&&y<H/2+96&&Math.abs(x-W/2)<110){init();return true}return true}
-  const by=btnY();if(y>=by&&y<=by+46){if(x>=BX&&x<=BX+bw()){if(!busy){hint=findHint();hintT=2.5}return true}if(x>=BX+bw()+12&&x<=BX+CS*C){init();return true}}return false}
+  if(over){const o=ovG();if(Math.abs(x-W/2)<110){if(y>o.b1&&y<o.b1+56){init();return true}if(ME&&y>o.b2&&y<o.b2+52){openRank();return true}}return true}
+  const by=btnY();if(y>=by&&y<=by+46&&x>=BX&&x<=BX+CS*C){const b=bw(),i=Math.min(nB()-1,Math.floor((x-BX)/(b+12)));
+    if(i===0){if(!busy){hint=findHint();hintT=2.5}}else if(i===nB()-1)init();else openRank();return true}return false}
 cv.addEventListener("pointerdown",e=>{down={c:cellAt(e.clientX,e.clientY),x:e.clientX,y:e.clientY}});
 cv.addEventListener("pointerup",e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y,far=Math.hypot(dx,dy)>18;
   if(!far&&tapUI(e.clientX,e.clientY)){down=null;return}if(!down.c||over){down=null;return}
@@ -1651,16 +2225,19 @@ function board(force){const sk=(sel?sel.c+","+sel.r:"")+(hint&&hintT>0?"h":"");i
   if(sel)ring(sel,1);if(hint&&hintT>0){const a=.4+.6*Math.abs(Math.sin(t*5));ring(hint[0],a);ring(hint[1],a)}
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){const tl=grid[r][c];if(tl)drawTile(tl.k,tl.x,tl.y,tl.s*.86,tl.a,BY-10)}
   if(pops.length){g.save();rr(BX-10,BY-10,CS*C+20,CS*R+20,20);g.clip();pops.forEach(p=>drawTile(p.k,p.x,p.y,(1+(.25-p.l)*3)*.86,Math.max(0,p.l*4)));g.restore()}if(T.webs)web(BX-10,BY-10,70,"#fff",.35)}
-function footer(){const y=btnY(),b=bw();[["💡 Pista",BX],["↻ Reiniciar",BX+b+12]].forEach(([l,x],i)=>{g.fillStyle=T.panel;g.strokeStyle=(i&&T.hInk)?T.hInk:T.main;g.lineWidth=2;rr(x,y,b,46,14);if(!i)g.fill();g.stroke();g.fillStyle=(i&&T.hInk)?T.hInk:T.main;if(!i&&T.main==="#ffd200")g.fillStyle=T.main;g.font="700 17px Barlow,sans-serif";g.textAlign="center";g.fillText(l,x+b/2,y+29)});
+function footer(){const y=btnY(),b=bw(),L=ME?["💡 Pista","🏆 Ranking","↻ Reiniciar"]:["💡 Pista","↻ Reiniciar"];L.map((l,i)=>[l,BX+i*(b+12)]).forEach(([l,x],i)=>{g.fillStyle=T.panel;g.strokeStyle=(i&&T.hInk)?T.hInk:T.main;g.lineWidth=2;rr(x,y,b,46,14);if(!i)g.fill();g.stroke();g.fillStyle=(i&&T.hInk)?T.hInk:T.main;if(!i&&T.main==="#ffd200")g.fillStyle=T.main;g.font=ME?"700 15px Barlow,sans-serif":"700 17px Barlow,sans-serif";g.textAlign="center";g.fillText(l,x+b/2,y+29,b-8)});
   g.fillStyle=T.hMut||T.mut;g.font="600 13px Barlow,sans-serif";g.textAlign="center";g.fillText("Combos en cadena multiplican los puntos",W/2,y+72)}
 function fx(){parts.forEach(p=>{g.globalAlpha=Math.max(0,p.l/.6);g.fillStyle=p.c;star5(p.x,p.y,4,1.8);g.fill();P(prev,p.x-5,p.y-5,10,10)});g.globalAlpha=1;
   floatT.forEach(f=>{g.globalAlpha=Math.min(1,f.l*2);g.fillStyle=T.ink;g.strokeStyle=T.panel;g.lineWidth=4;g.font="800 24px 'Barlow Condensed',sans-serif";g.textAlign="center";const y=f.y-(1-f.l)*40;g.strokeText(f.txt,f.x,y);g.fillText(f.txt,f.x,y);const w=(f.w=f.w||g.measureText(f.txt).width)+8;P(prev,f.x-w/2,y-26,w,34)});g.globalAlpha=1;
 }
 let snPrev=[];function snowDraw(){g=gN;for(const r of snPrev)g.clearRect(r[0],r[1],r[2],r[3]);snPrev=[];g.fillStyle="#fff";g.globalAlpha=.8;g.beginPath();snow.forEach(s=>{const x=s.x*W,y=s.y*H;g.moveTo(x+s.r,y);g.arc(x,y,s.r,0,7);P(snPrev,x-s.r,y-s.r,2*s.r,2*s.r)});g.fill();g.globalAlpha=1;g=g0}
-function overlay(){if(!over)return;g.fillStyle="rgba(0,0,0,.55)";g.fillRect(0,0,W,H);const pw=Math.min(320,W-40),px=(W-pw)/2,py=H/2-130;g.fillStyle=T.panel;rr(px,py,pw,250,24);g.fill();
+function overlay(){if(!over)return;g.fillStyle="rgba(0,0,0,.55)";g.fillRect(0,0,W,H);const o=ovG(),pw=o.pw,px=(W-pw)/2,py=o.py;g.fillStyle=T.panel;rr(px,py,pw,o.ph,24);g.fill();
   g.textAlign="center";g.fillStyle=T.ink;g.font="800 34px 'Barlow Condensed',sans-serif";g.fillText(newBest?"¡Nuevo récord!":"¡Se terminaron los movimientos!",W/2,py+50,pw-20);
   g.fillStyle=T.mut;g.font="600 15px Barlow,sans-serif";g.fillText("Puntaje",W/2,py+84);g.fillStyle=T.main==="#ffd200"?T.ink:T.main;g.font="800 56px 'Barlow Condensed',sans-serif";g.fillText(score,W/2,py+136);
-  g.fillStyle=T.mut;g.font="600 14px Barlow,sans-serif";g.fillText("Récord: "+best,W/2,py+160);g.fillStyle=T.main;rr(W/2-110,H/2+40,220,56,16);g.fill();g.fillStyle=onMain();g.font="700 18px Barlow,sans-serif";g.fillText("Jugar de nuevo",W/2,H/2+74)}
+  g.fillStyle=T.mut;g.font="600 14px Barlow,sans-serif";g.fillText("Récord: "+best,W/2,py+160);
+  if(ME&&rankMsg){g.font="700 15px Barlow,sans-serif";const tw=Math.min(pw-24,g.measureText(rankMsg).width+32);g.fillStyle=T.cell;rr(W/2-tw/2,py+176,tw,38,14);g.fill();g.fillStyle=T.main==="#ffd200"?T.ink:T.main;g.fillText(rankMsg,W/2,py+201,tw-16)}
+  g.fillStyle=T.main;rr(W/2-110,o.b1,220,56,16);g.fill();g.fillStyle=onMain();g.font="700 18px Barlow,sans-serif";g.fillText("Jugar de nuevo",W/2,o.b1+34);
+  if(ME){g.strokeStyle=T.main==="#ffd200"?T.ink:T.main;g.lineWidth=2.5;rr(W/2-110,o.b2,220,52,16);g.stroke();g.fillStyle=g.strokeStyle;g.fillText("Ver ranking",W/2,o.b2+32)}}
 function step(dt){t+=dt;if(hintT>0)hintT-=dt;
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){const tl=grid[r][c];if(!tl)continue;const tx=BX+c*CS+CS/2,ty=BY+r*CS+CS/2;if(tl.x===tx&&tl.y===ty)continue;moved=true;
     tl.x+=(tx-tl.x)*Math.min(1,dt*14);const vy=Math.max(260,Math.abs(ty-tl.y)*10);tl.y=ty>tl.y?Math.min(ty,tl.y+vy*dt):tl.y+(ty-tl.y)*Math.min(1,dt*14);if(Math.abs(tl.x-tx)<.05)tl.x=tx;if(Math.abs(tl.y-ty)<.05)tl.y=ty}
@@ -1678,9 +2255,9 @@ let last=0;function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;st
   g=g0;let hit=wasOver,bh=wasOver;if(wasOver)rest([0,0,W,H]);else{const hv=hvRect(),bd=bdRect();for(const r of prev){rest(r);if(!hit&&isect(r,hv))hit=true;if(!bh&&isect(r,bd))bh=true}}
   prev=[];header(hit);board(bh);fx();overlay();if(over!==wasOver)cn.style.opacity=over?".45":"";wasOver=over;if(on)raf=requestAnimationFrame(loop)}
 const themeKey=()=>{const th=curTheme();return th==="violeta"?(document.documentElement.classList.contains("dark")?"violetaOsc":"violeta"):th==="spider"?"spider":TH[th]?th:"violeta"};
-function close(){on=false;cancelAnimationFrame(raf);$("game").hidden=true;document.body.classList.remove("gm");TS=BG=null;for(const c of [cv,cb,cs,cn])c.width=c.height=0;cn.style.opacity="";dirty=true;removeEventListener("resize",size);if(score>0&&!over&&score>(+S.gameBest||0)){S.gameBest=score;S.flags={...(S.flags||{}),played:1};saveSq();achSoon()}}
+function close(){on=false;rankClose();cancelAnimationFrame(raf);$("game").hidden=true;document.body.classList.remove("gm");TS=BG=null;for(const c of [cv,cb,cs,cn])c.width=c.height=0;cn.style.opacity="";dirty=true;removeEventListener("resize",size);if(score>0&&!over&&score>(+S.gameBest||0)){S.gameBest=score;S.flags={...(S.flags||{}),played:1};saveSq();achSoon()}}
 $("gx").onclick=close;
-return function(){T=TH[themeKey()];best=+S.gameBest||0;$("game").hidden=false;document.body.classList.add("gm");size();addEventListener("resize",size);init();on=true;last=performance.now();
+return function(){if(window.__adtT)window.__adtT.gameEnd=s=>{score=s;moves=0;endGame()};T=TH[themeKey()];best=+S.gameBest||0;$("game").hidden=false;document.body.classList.add("gm");size();addEventListener("resize",size);init();on=true;last=performance.now();
   if(!(S.flags||{}).played){S.flags={...(S.flags||{}),played:1};saveSq();achSoon()}
   document.fonts.ready.then(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)})}})();
 
@@ -1692,6 +2269,7 @@ function route(force){const v=typeof force==="string"?force:(location.hash||"#ho
   const nv=$("v-"+ok);const sw=window.__swIn;window.__swIn=0;if(pv&&pv!==ok&&nv.animate){const dir=ORD.indexOf(ok)>ORD.indexOf(pv)?1:-1;const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
     nv.animate(rm?[{opacity:0},{opacity:1}]:sw?[{opacity:.3,transform:`translate3d(${dir*innerWidth*.6}px,0,0)`},{opacity:1,transform:"translate3d(0,0,0)"}]:[{opacity:0,transform:`translate3d(${dir*28}px,0,0)`},{opacity:1,transform:"translate3d(0,0,0)"}],{duration:rm?220:sw?260:320,easing:"cubic-bezier(.2,.8,.2,1)"})}
   if(ok==="ajustes")renderAj();
+  if(ok==="admin")admEnter();
   if(ok==="kioscos")kiosEnter();else kiosLeave();
   document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===ok));window.scrollTo(0,0)}
 window.addEventListener("hashchange",route);
@@ -1710,7 +2288,7 @@ const endSw=()=>{if(lk!==1||!sv){lk=0;return}lk=0;const v=sv;sv=null;const i=ORD
   else{v.style.transition="transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s";v.style.transform="";v.style.opacity="";setTimeout(()=>{v.style.transition=""},260)}};
 addEventListener("touchend",endSw,{passive:true});addEventListener("touchcancel",endSw,{passive:true});}
 window.__back=function(){try{const f=$("force");if(f&&f.offsetParent!==null)return true;
-  if(!$("game").hidden){$("gx").click();return true}
+  if(!$("game").hidden){if(rankOpen()){rankClose();return true}$("gx").click();return true}
   const o=$("achO");if(!o.hidden){if(o.onclick)o.onclick();return true}
   if(modal.classList.contains("on")){if(!modal.dataset.lock)close();return true}}catch(e){}return false};
 function render(){renderHoy();renderHor();renderHoras();syncAlarms();achSoon()}
@@ -1791,7 +2369,7 @@ function tour(i){const L=AND?TOUR:TOUR.concat([TOUR_WEB]);i=i||0;const s=L[i],n=
   sheet.innerHTML=`<div class="tour"><div class="tsk"><b>${i+1} de ${n}</b><button type="button" id="tSkip">Saltar</button></div><div class="ill">${s.ill}</div><h3>${s.h}</h3><p>${s.p}</p><div class="dots">${L.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div><div class="acts">${i>0?`<button class="btn o" id="tBack">Atrás</button>`:""}<button class="btn r" id="tNext">${i===n-1?"¡Empezar!":"Siguiente"}</button></div></div>`;
   modal.classList.add("on");const end=()=>{LS_("adt.tour","1");delete modal.dataset.lock;close()};
   $("tSkip").onclick=end;$("tNext").onclick=()=>i===n-1?end():tour(i+1);if(i>0)$("tBack").onclick=()=>tour(i-1)}
-setTimeout(()=>{$("splash").classList.add("out");startFlow()},1600);
+setTimeout(()=>{acctStart().then(()=>{$("splash").classList.add("out");startFlow()})},1600);
 function welcome(){modal.dataset.lock="1";
   sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>¡Bienvenido!</h3><p>Antes de empezar, contanos quién sos. Lo podés cambiar después en Configuración.</p></div><form class="f" id="wf"><label>Tu nombre<input id="wn" required maxlength="40" placeholder="Ej: Martin" autocomplete="name"></label><label>Número de legajo<input id="wl" required maxlength="12" inputmode="numeric" placeholder="Ej: 2611"></label><div class="acts"><button class="btn r">Continuar</button></div></form>`;
   modal.classList.add("on");setTimeout(()=>$("wn").focus(),100);
@@ -1803,35 +2381,62 @@ genFixed();autoMark();
 route(startV);render();renderChips();renderK();
 $("sync").textContent=AND?"Guardado en este celular":"Guardado en este dispositivo";
 window.__adtResume=()=>{takeDone();genFixed();autoMark();render()};
+window.__adtT={putShift,delShift,cfgPerfil,rankAfter,openRank,openGame:()=>openGame(),get shifts(){return shifts},get S(){return S},get NOTES(){return NOTES}};
+/* ===== animaciones (3.0) ===== */
+{const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+/* 1. pulso al confirmar: el botón late, se dibuja el tilde y recién ahí se cierra */
+sheet.addEventListener("submit",e=>{const f=e.target;if(f.dataset.ok){delete f.dataset.ok;return}if(RM())return;
+  const b=f.querySelector("button.btn.r:not([type=button])");if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  const w=b.offsetWidth;b.style.minWidth=w+"px";b.innerHTML=`<span class="bsw"><span class="o">${b.innerHTML}</span><span class="n">${TICK}Guardado</span></span>`;
+  b.classList.remove("pls");void b.offsetWidth;b.classList.add("pls");b.disabled=true;
+  setTimeout(()=>{f.dataset.ok="1";b.disabled=false;f.requestSubmit()},620)},true);
+/* 3. tilde de “realizado” con fundido borroso */
+/* se anota qué tilde se tocó, así la animación sigue aunque la lista se vuelva a dibujar */
+const chkA={},chkSel=id=>`#slist [data-c="${CSS.escape(id)}"]`;
+const chkMark=()=>{const now=Date.now();for(const id in chkA){if(chkA[id]<now){delete chkA[id];continue}const n=document.querySelector(chkSel(id));if(n&&!n.classList.contains("anim"))n.classList.add("anim")}};
+document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("[data-c]");if(!c||RM())return;const id=c.dataset.c;
+  chkA[id]=Date.now()+520;chkMark();setTimeout(()=>{delete chkA[id];const n=document.querySelector(chkSel(id));if(n)n.classList.remove("anim")},540)});
+new MutationObserver(chkMark).observe($("slist"),{childList:true,subtree:true});
+/* "Marcar realizado" y "Terminé mi turno" en Hoy: el botón late y se dibuja el tilde antes de marcar */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fin],[data-tm]");if(!b)return;if(b.dataset.ok){delete b.dataset.ok;return}if(RM())return;
+  e.preventDefault();e.stopImmediatePropagation();if(b.dataset.busy)return;b.dataset.busy="1";
+  const sel=b.dataset.fin?`[data-fin="${CSS.escape(b.dataset.fin)}"]`:`[data-tm="${CSS.escape(b.dataset.tm)}"]`;
+  b.style.minWidth=b.offsetWidth+"px";b.innerHTML=`<span class="bsw"><span class="o">${b.innerHTML}</span><span class="n">${TICK}¡Realizado!</span></span>`;
+  b.classList.remove("pls");void b.offsetWidth;b.classList.add("pls");
+  setTimeout(()=>{let x=b.isConnected?b:document.querySelector(sel),tmp=false;if(!x){x=b;tmp=true;b.hidden=true;document.body.append(b)}
+    delete x.dataset.busy;x.dataset.ok="1";x.click();if(tmp)b.remove()},620)},true);
+/* 6. enfocar lo importante: el fondo se aleja cuando se abre una hoja */
+const stg=on=>{document.body.classList.toggle("stage-on",on);document.body.classList.toggle("stage-off",!on)};
+new MutationObserver(()=>{const on=modal.classList.contains("on");stg(on);if(on&&!sheet.getAnimations().length)slideUp()}).observe(modal,{attributes:true,attributeFilter:["class"]});
+const _an=sheet.animate.bind(sheet);sheet.animate=function(k,o){try{const l=k[k.length-1];if(l&&(l.transform==="translateY(100%)"||(l.opacity===0&&k.length===2&&k[0].opacity===1)))stg(false)}catch(x){}return _an(k,o)};
+if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3)document.documentElement.classList.add("lowend");}
+/* ===== números que ruedan en Horas ===== */
+{const RK="adt.rollseen";let SEEN={};try{SEEN=JSON.parse(LS_(RK)||"{}")||{}}catch(e){}
+const mins=t=>{const h=/(\d+)\s*h/.exec(t),m=/(\d+)\s*min/.exec(t);return(h?+h[1]*60:0)+(m?+m[1]:0)};
+const roll=(el,from,to,i)=>{if(from===to)return false;const pad=Math.max(0,to.length-from.length),f=" ".repeat(pad)+from;
+  let html="",cols=[],n=0;
+  for(let k=0;k<to.length;k++){const c=to[k];if(!/\d/.test(c)){html+=c;continue}
+    const o=/\d/.test(f[k]||"")?+f[k]:0,t=+c;let seq=[];let d=o;seq.push(d);let steps=(t-o+10)%10;if(f[k]!==c&&steps===0)steps=10;
+    if(k<to.search(/\d/)+1&&steps)steps+=10;for(let s=0;s<steps;s++){d=(d+1)%10;seq.push(d)}
+    html+=`<span class="c"><span style="--w:${(i*.12+n*.06).toFixed(2)}s">${seq.map(x=>`<i>${x}</i>`).join("")}</span></span>`;cols.push(seq.length-1);n++}
+  el.innerHTML=`<span class="rl">${html}</span>`;el.dataset.v=to;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.querySelectorAll(".c>span").forEach((s,j)=>{s.style.transform=`translateY(-${cols[j]}em)`})}));
+  setTimeout(()=>{if(el.dataset.v===to)el.textContent=to},2200);return true};
+const run=()=>{if(!document.querySelector("#v-horas.on"))return;const tot=$("hsum").querySelector(".tot");if(!tot)return;
+  const key=$("mLbl").textContent,els=[tot.querySelector(".big"),...tot.querySelectorAll(".split b")];
+  const now=els.map(e=>e.dataset.v||e.textContent),old=SEEN[key];SEEN[key]=now;LS_(RK,JSON.stringify(SEEN));
+  if(!old||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  let any=false;els.forEach((e,i)=>{if(e.dataset.v)return;if(roll(e,old[i]||"",now[i],i)){any=true;if(i)e.parentElement.classList.add("bump")}});
+  const dm=mins(now[0])-mins(old[0]||"");if(any&&dm>0){const p=document.createElement("span");p.className="rlp";p.textContent="+"+fmtH(dm/60);
+    tot.querySelector(".bigr").append(p);setTimeout(()=>p.remove(),2000)}};
+new MutationObserver(()=>{if(!$("hsum").querySelector(".rl"))setTimeout(run,0)}).observe($("hsum"),{childList:true});
+addEventListener("hashchange",()=>setTimeout(run,60));}
 takeDone();pruneQN();window.__applyMode();
 if(AND&&!LS_("adt.perm2")){LS_("adt.perm2","1");if(NKEYS.some(k=>S[k]))setTimeout(()=>{if(!modal.classList.contains("on"))askPerm()},4000)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)window.__adtResume()});
 
-/* --- sincronizar con tu cuenta (versión web) --- */
-(async()=>{try{
-  if(AND||!window.claude||!claude.use)return;
-  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
-  if(!d||!u)return;const uid=await u.id();if(!uid)return;db=d;const c="data/users/"+uid;const mc=c+"/lists/meta";
-  let first=true,firstM=true;
-  db.collection(c).onSnapshot(snap=>{
-    if(snap.metadata&&snap.metadata.fromCache&&first)return;
-    const remote=snap.docs.map(x=>({id:x.id||(x.ref&&x.ref.id)||String(x.path||"").split("/").pop(),...x.data()}));
-    if(first){first=false;col=c;$("sync").textContent="Sincronizado con tu cuenta";
-      if(!remote.filter(s=>s.date).length&&shifts.length){shifts.forEach(s=>queue(()=>db.doc(c+"/"+s.id).set(F(s))));return}}
-    shifts=remote.filter(s=>s.date&&s.start&&s.end).map(clean);cache();genFixed();autoMark();render();
-  },err=>console.warn(err));
-  db.collection(mc).onSnapshot(snap=>{
-    if(snap.metadata&&snap.metadata.fromCache&&firstM)return;
-    const get=n=>{const x=snap.docs.find(z=>(z.id||(z.ref&&z.ref.id)||String(z.path||"").split("/").pop())===n);if(!x)return null;try{return JSON.parse(x.data().json)}catch(e){return null}};
-    const rs=get("settings"),rn=get("notes"),ra=get("abs"),rq=get("qn");
-    if(firstM){firstM=false;meta=mc;if(!rs&&LS_(SK))queue(()=>db.doc(mc+"/settings").set({json:JSON.stringify(S)}));if(!rn&&Object.keys(NOTES).length)queue(()=>db.doc(mc+"/notes").set({json:JSON.stringify(NOTES)}));if(!ra&&Object.keys(ABS).length)queue(()=>db.doc(mc+"/abs").set({json:JSON.stringify(ABS)}));if(!rq&&Object.keys(QN).length)queue(()=>db.doc(mc+"/qn").set({json:JSON.stringify(QN)}))}
-    if(rs){S=mergeS(rs);LS_(SK,JSON.stringify(S));LS_("adt.theme",S.theme||"");window.__applyMode();zone=S.zone;renderChips()}
-    if(rq){QN=rq;LS_(QK,JSON.stringify(QN))}
-    if(rn){NOTES=rn;LS_(NK,JSON.stringify(NOTES))}
-    if(ra){ABS=ra;LS_(AK,JSON.stringify(ABS))}
-    if(rs||rn||ra||rq){genFixed();render();renderK();if(document.querySelector("#v-ajustes.on"))renderAj()}
-  },err=>console.warn(err));
-}catch(e){console.warn(e)}})();
+
 }
 </script>
 </body>
