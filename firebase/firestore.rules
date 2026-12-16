@@ -1,6 +1,7 @@
 rules_version = '2';
 // Reglas de la base de Turnito (versión 3.0: cuentas, legajo, perfil, sincronización,
 // turnos compartidos, turnos asignados por admins y ranking del juego).
+// Pensadas para unos 2000 usuarios en el plan gratis: pocos documentos grandes en vez de muchos chicos.
 // Se copian a mano en Firebase → Firestore Database → Reglas → Publicar.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -20,7 +21,8 @@ service cloud.firestore {
       return d.keys().hasOnly(['nombre', 'legajo', 'email', 'creado', 'actualizado'])
         && validNombre(d.nombre) && validLegajo(d.legajo) && d.email == request.auth.token.email;
     }
-    function asg(d) { return d.get('asg', false) == true; }
+    // Campos que cambia esta escritura (sirve también para documentos nuevos).
+    function changed() { return request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys(); }
 
     // Perfil: el legajo se elige una sola vez y queda reservado en /legajos.
     match /usuarios/{uid} {
@@ -31,21 +33,16 @@ service cloud.firestore {
         && request.resource.data.legajo == resource.data.legajo;
       allow delete: if isMe(uid);
 
-      // Turnos. Los que asigna un admin llevan asg: true; el dueño solo puede marcarlos
-      // como realizados o decir si cierra, no cambiarlos ni borrarlos.
-      match /turnos/{id} {
-        allow read: if isMe(uid) || isAdmin();
-        allow create: if (isMe(uid) && !asg(request.resource.data)) || adminOver(uid);
-        allow update: if (isMe(uid) && !asg(resource.data) && !asg(request.resource.data))
-          || (isMe(uid) && asg(resource.data)
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done', 'auto', 'cl']))
-          || adminOver(uid);
-        allow delete: if (isMe(uid) && !asg(resource.data)) || adminOver(uid);
-      }
-      // Datos de cada uno (ajustes, notas, francos, notas rápidas).
+      // Datos de cada uno, en dos documentos (pocas lecturas aunque sean miles de usuarios):
+      //  - datos/turnos: t = turnos propios, a = turnos asignados por un admin, ao = lo que el dueño
+      //    marca en un asignado (realizado, cierro yo). El dueño no toca "a"; el admin solo toca "a".
+      //  - datos/app: ajustes, notas, francos y notas rápidas. Solo el dueño.
       match /datos/{nombre} {
-        allow read: if isMe(uid);
-        allow write: if isMe(uid) && nombre in ['settings', 'notes', 'abs', 'qn'];
+        allow read: if isMe(uid) || (nombre == 'turnos' && isAdmin());
+        allow create, update: if (isMe(uid) && nombre in ['turnos', 'app']
+            && !changed().hasAny(['a']))
+          || (nombre == 'turnos' && adminOver(uid) && changed().hasOnly(['a']));
+        allow delete: if isMe(uid);
       }
     }
 
@@ -61,19 +58,32 @@ service cloud.firestore {
         && !existsAfter(userPath(request.auth.uid));
     }
 
-    // Agenda compartida: solo nombre, legajo, kiosco y horario de cada turno,
-    // para "Compartís turno con…" y para ver quién está trabajando.
-    function agendaOk(id, d) {
-      return d.keys().hasOnly(['uid', 'sid', 'nombre', 'legajo', 'date', 'kiosk', 'start', 'end', 'asg'])
-        && d.uid is string && d.sid is string && id == d.uid + '_' + d.sid
-        && validNombre(d.nombre) && validLegajo(d.legajo)
-        && d.date is string && d.kiosk is string && d.start is string && d.end is string;
+    // Agenda compartida: un documento por día y kiosco (agenda/{fecha}_{kiosco}) con nombre, legajo
+    // y horario de cada uno, para "Compartís turno con…" y para ver quién está trabajando.
+    // Cada uno escribe solo su propia entrada; los admins pueden escribir cualquiera.
+    function entradaOk(e) {
+      return e.keys().hasOnly(['n', 'l', 'h']) && validNombre(e.n)
+        && e.l == get(userPath(request.auth.uid)).data.legajo && e.h is list && e.h.size() <= 8;
     }
     match /agenda/{id} {
       allow read: if signedIn();
-      allow create, update: if signedIn() && agendaOk(id, request.resource.data)
-        && (request.resource.data.uid == request.auth.uid || adminOver(request.resource.data.uid));
-      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || adminOver(resource.data.uid));
+      allow create, update: if signedIn()
+        && request.resource.data.d is string && request.resource.data.k is string
+        && id.split('_')[0] == request.resource.data.d
+        && (resource == null || (request.resource.data.d == resource.data.d && request.resource.data.k == resource.data.k))
+        && (isAdmin() || (changed().hasOnly([request.auth.uid, 'd', 'k'])
+            && (!(request.auth.uid in request.resource.data) || entradaOk(request.resource.data[request.auth.uid]))));
+    }
+
+    // Directorio para la pestaña Admin: un solo documento con nombre, legajo y mail de cada uno.
+    match /directorio/{d} {
+      allow read: if isAdmin();
+      allow create, update: if signedIn() && d == 'usuarios' && changed().hasOnly([request.auth.uid])
+        && (!(request.auth.uid in request.resource.data)
+            || (request.resource.data[request.auth.uid].keys().hasOnly(['n', 'l', 'e'])
+                && validNombre(request.resource.data[request.auth.uid].n)
+                && request.resource.data[request.auth.uid].l == get(userPath(request.auth.uid)).data.legajo
+                && request.resource.data[request.auth.uid].e == request.auth.token.email));
     }
 
     // Admins: solo se marcan a mano desde la consola, con el mail como ID del documento.

@@ -3,6 +3,7 @@ const BUNDLE=fs.readFileSync('/tmp/rt/fbtest.js','utf8');
 const URL=process.env.URL||'file:///home/user/a-donde-trabajo-hoy/android/assets/index.html';
 const FS='http://127.0.0.1:8085/v1/projects/turnito-e881b/databases/(default)/documents/';
 const get=async p=>{const r=await fetch(FS+p,{headers:{Authorization:'Bearer owner'}});return r.json()};
+const tk=async uid=>{const d=await get('usuarios/'+uid+'/datos/turnos');return Object.keys(((d.fields||{}).t||{}).mapValue?.fields||{})};
 let fails=0;const check=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fails++};
 const init=(user)=>BUNDLE+`;window.__TU=${JSON.stringify(user)};const R=TurnitoFB;window.TurnitoFB={...R,
  initializeAuth:(a,o)=>{const x=R.initializeAuth(a,o);R.connectAuthEmulator(x,"http://127.0.0.1:9099",{disableWarnings:true});return x},
@@ -33,14 +34,14 @@ const vis=async(p,id)=>p.evaluate(i=>{const e=document.getElementById(i);return 
  let u=await get('usuarios/'+uid);check(u.fields&&u.fields.legajo.stringValue==='2611','perfil en la nube');
  let l=await get('legajos/2611');check(l.fields&&l.fields.uid.stringValue===uid,'legajo reservado');
  await p.waitForTimeout(1500);
- let t=await get('usuarios/'+uid+'/turnos');check((t.documents||[]).length===3,'3 turnos subidos ('+(t.documents||[]).length+')');
- let d=await get('usuarios/'+uid+'/datos');const dn=(d.documents||[]).map(x=>x.name.split('/').pop()).sort();check(dn.includes('settings')&&dn.includes('notes'),'ajustes y notas subidos: '+dn);
+ let t=await tk(uid);check(t.length===3,'3 turnos subidos ('+t.length+')');
+ let d=await get('usuarios/'+uid+'/datos/app');const dn=Object.keys(d.fields||{});check(dn.includes('settings')&&dn.includes('notes'),'ajustes y notas subidos: '+dn);
  check((await p.textContent('#sync')).includes('Sincronizado'),'dice Sincronizado');
  // 2) cambio en el celu llega a la nube
  await p.evaluate(()=>__adtT.putShift({id:"s4",date:"2026-12-20",kiosk:"Loteria",start:"10:00",end:"18:00"}));await p.waitForTimeout(1500);
- t=await get('usuarios/'+uid+'/turnos');check((t.documents||[]).length===4,'turno nuevo subido');
+ t=await tk(uid);check(t.length===4,'turno nuevo subido');
  await p.evaluate(()=>__adtT.delShift("s2"));await p.waitForTimeout(1500);
- t=await get('usuarios/'+uid+'/turnos');check((t.documents||[]).length===3,'turno borrado en la nube');
+ t=await tk(uid);check(t.length===3,'turno borrado en la nube');
  check(await p.evaluate(()=>localStorage.getItem('adt.pend'))==='{}','no queda nada pendiente');
  // perfil
  await p.evaluate(()=>{location.hash="#ajustes"});await p.waitForTimeout(500);await p.evaluate(()=>__adtT.cfgPerfil());await p.waitForTimeout(600);
@@ -68,14 +69,14 @@ const vis=async(p,id)=>p.evaluate(i=>{const e=document.getElementById(i);return 
  await q.p.screenshot({path:'/tmp/rt/legajo-repetido.png'});
  // 5b) sin internet: el cambio queda anotado y se sube al volver, aunque se haya cerrado la app
  await ctx.setOffline(true);await p.evaluate(()=>__adtT.putShift({id:"s7",date:"2026-12-23",kiosk:"Loteria",start:"14:00",end:"22:00"}));await p.waitForTimeout(800);
- check((await p.evaluate(()=>localStorage.getItem('adt.pend'))).includes('/turnos/s7'),'sin internet queda pendiente');
+ check((await p.evaluate(()=>localStorage.getItem('adt.pend'))).includes('T:s7'),'sin internet queda pendiente');
  await p.close();await ctx.setOffline(false);p=await ctx.newPage();p.on('pageerror',e=>{console.log('PAGEERROR',e.message);fails++});
  await p.goto(URL);await p.waitForTimeout(5000);
- t=await get('usuarios/'+uid+'/turnos');check((t.documents||[]).some(x=>x.name.endsWith('/s7')),'al volver internet se sube el turno pendiente');
+ t=await tk(uid);check(t.includes('s7'),'al volver internet se sube el turno pendiente');
  check(await p.evaluate(()=>__adtT.shifts.some(s=>s.id==="s7")),'el turno pendiente sigue en el celu');
  check(await p.evaluate(()=>localStorage.getItem('adt.pend'))==='{}','ya no queda nada pendiente');
  // 6) cerrar sesión borra el celu y vuelve a pedir entrar
  await p.evaluate(()=>{__adtT.cfgPerfil()});await p.waitForTimeout(500);await p.click('#pfOut');await p.click('#ny');
  await p.waitForSelector('#gIn',{timeout:10000});check(await p.evaluate(()=>__adtT.shifts.length===0&&!localStorage.getItem('adt.me')),'cerrar sesión limpia el celu');
- t=await get('usuarios/'+uid+'/turnos');check((t.documents||[]).length===5,'en la nube siguen los turnos ('+(t.documents||[]).length+')');
+ t=await tk(uid);check(t.length===5,'en la nube siguen los turnos ('+t.length+')');
  console.log(fails?fails+' FALLAS':'TODO OK');await b.close();process.exit(fails?1:0)})().catch(e=>{console.log('ERROR',e);process.exit(1)});

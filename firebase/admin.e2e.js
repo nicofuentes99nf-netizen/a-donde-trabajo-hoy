@@ -21,6 +21,9 @@ async function login(p,n,l){await p.goto(URL);await p.waitForSelector('#gIn',{ti
  await p.fill('#gN',n);await p.fill('#gL',l);await p.click('#gGo');await p.click('#gYes');
  await p.waitForFunction(()=>!document.getElementById('gate'),null,{timeout:15000});await p.waitForTimeout(1500);return JSON.parse(await p.evaluate(()=>localStorage.getItem('adt.me'))).uid}
 const docs=async p=>(await get(p)).documents||[];
+const F=x=>(x&&x.mapValue&&x.mapValue.fields)||{};
+const agE=async()=>{const out=[];for(const d of await docs('agenda')){const f=d.fields||{};for(const k in f){if(k==='d'||k==='k')continue;const e=F(f[k]);out.push({uid:k,d:f.d.stringValue,k:f.k.stringValue,h:((e.h||{}).arrayValue||{}).values?.map(v=>v.stringValue)||[]})}}return out};
+const TD=async uid=>{const d=await get('usuarios/'+uid+'/datos/turnos');const f=d.fields||{};return {t:F(f.t),a:F(f.a),ao:F(f.ao)}};
 (async()=>{const b=await chromium.launch();
  // empleado
  const E=await page(b,{sub:"g-nahuel",email:"nahuel@test.com",name:"Nahuel Gómez"});
@@ -31,10 +34,11 @@ const docs=async p=>(await get(p)).documents||[];
  const A=await page(b,{sub:"g-nico",email:"nico@test.com",name:"Nico"},`localStorage.setItem("adt.shifts.v1",JSON.stringify([{id:"a1",date:"${today}",kiosk:"Loteria",start:"${hh(-2)}",end:"${hh(2)}"}]));`);
  const au=await login(A.p,"Nico","2611");
  await A.p.waitForTimeout(2500);
- let ag=await docs('agenda');check(ag.length===3,'agenda con los 3 turnos ('+ag.length+')');
+ let ag=await agE();check(ag.length===2&&ag.every(x=>x.d===today),'agenda: solo los 2 turnos de los próximos días ('+JSON.stringify(ag)+')');check((await docs('agenda')).length===1,'un solo documento para ese kiosco y día');
  // turno compartido en Hoy, para los dos
  await A.p.waitForTimeout(1000);
  const shA=await A.p.evaluate(()=>(document.querySelector('#sign .share')||{}).innerText||'');check(/Compartís turno .* con Nahuel 1751/.test(shA),'el admin ve "Compartís turno con Nahuel 1751": '+shA.replace(/\n/g,' '));
+ await E.p.evaluate(()=>{for(const k in __adtT.AGC||{})__adtT.AGC[k].at-=4*6e4;document.dispatchEvent(new Event('visibilitychange'))});await E.p.waitForTimeout(1500);
  const shE=await E.p.evaluate(()=>(document.querySelector('#sign .share')||{}).innerText||'');check(/con Nico 2611/.test(shE),'el empleado ve "Compartís turno con Nico 2611"');
  await E.p.screenshot({path:'/tmp/rt/a5-hoy-compartis.png'});
  check(await A.p.evaluate(()=>document.querySelector('nav.tabs a[data-v="admin"]').hidden),'sin marca de admin no hay pestaña Admin');
@@ -61,8 +65,8 @@ const docs=async p=>(await get(p)).documents||[];
  for(const d of [plus(1),plus(2)]){if(!(await A.p.$(`[data-md="${d}"]`)))await A.p.click('[data-mm="1"]');await A.p.click(`[data-md="${d}"]`)}
  await A.p.click('[data-pr="17:00-23:00"]');await A.p.screenshot({path:'/tmp/rt/a11-varios.png'});
  await A.p.click('#asGo');await A.p.waitForTimeout(2000);
- let et=await docs('usuarios/'+eu+'/turnos');const asg=et.filter(x=>x.fields.asg&&x.fields.asg.booleanValue);check(asg.length===2,'2 turnos asignados en la nube');
- ag=await docs('agenda');check(ag.filter(x=>x.fields.uid.stringValue===eu&&x.fields.asg&&x.fields.asg.booleanValue).length===2,'y en la agenda');
+ let et=await TD(eu);check(Object.keys(et.a).length===2,'2 turnos asignados en la nube');
+ ag=await agE();check(ag.filter(x=>x.uid===eu&&x.h.some(h=>h.endsWith('a'))).length===2,'y en la agenda');
  // excel que reemplaza el turno que cargó él
  const ws=X.utils.aoa_to_sheet([["Fecha","Kiosco","Horario"],[plus(3).split('-').reverse().join('/'),"Hermitage","18 a 23"],[plus(4).split('-').reverse().join('/'),"Hermitage","18 a 23"]]);
  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"H");fs.writeFileSync('/tmp/rt/horarios-nahuel.xlsx',X.write(wb,{type:'buffer',bookType:'xlsx'}));
@@ -70,12 +74,14 @@ const docs=async p=>(await get(p)).documents||[];
  check(await A.p.evaluate(()=>document.querySelectorAll('.rtag').length)===1,'Excel: marca "Reemplaza" en el día que ya tenía');
  await A.p.screenshot({path:'/tmp/rt/a12-excel.png'});
  await A.p.click('#asGo');await A.p.waitForTimeout(2000);
- et=await docs('usuarios/'+eu+'/turnos');check(!et.some(x=>x.name.endsWith('/e2')),'el turno que cargó él ese día se reemplazó');
- check(et.filter(x=>x.fields.asg&&x.fields.asg.booleanValue).length===4,'4 asignados en total');
+ et=await TD(eu);check(Object.keys(et.a).length===4,'4 asignados en total');
+ {const vt=await A.p.evaluate(()=>document.getElementById('v-admin').innerText);check(!vt.includes('09:00 a 15:00'),'en la ficha ya no se ve el turno que reemplaza: '+vt.replace(/\n/g,' | ').slice(0,700))}
  await A.p.screenshot({path:'/tmp/rt/a9b-ficha-asignados.png'});
  // el empleado los recibe
  await E.p.waitForTimeout(2500);
  check(await E.p.evaluate(()=>__adtT.shifts.filter(s=>s.asg).length)===4,'el empleado recibe los 4 asignados');
+ check(await E.p.evaluate(()=>!__adtT.shifts.some(s=>s.id==='e2')),'el turno que cargó él ese día se reemplazó');
+ et=await TD(eu);check(!('e2' in et.t),'y se borró de la nube');
  const ban=await E.p.evaluate(()=>(document.querySelector('#bans .asgb')||{}).innerText||'');check(/Te asignaron 4 turnos nuevos/.test(ban),'cartel en Hoy: '+ban.replace(/\n/g,' '));
  check(/Reemplazan/.test(ban),'el cartel dice que reemplazan lo que tenía');
  await E.p.screenshot({path:'/tmp/rt/a5b-hoy-cartel.png'});
@@ -87,7 +93,7 @@ const docs=async p=>(await get(p)).documents||[];
  // el empleado marca uno como realizado (permitido) e intenta cambiar el kiosco (no se guarda en la nube)
  const sid=await E.p.evaluate(()=>__adtT.shifts.find(s=>s.asg).id);
  await E.p.evaluate(id=>{const s=__adtT.shifts.find(x=>x.id===id);__adtT.putShift({...s,cl:"y"})},sid);await E.p.waitForTimeout(1500);
- let one=await get('usuarios/'+eu+'/turnos/'+sid);check(one.fields.cl.stringValue==='y','marcar "cierro yo" en un asignado se guarda');
+ et=await TD(eu);check(F(et.ao[sid]).cl?.stringValue==='y','marcar "cierro yo" en un asignado se guarda');
  // ranking
  let r1=await A.p.evaluate(()=>__adtT.rankAfter(1500));check(r1.includes('Puesto 1'),'admin entra al ranking: '+r1);
  let r2=await E.p.evaluate(()=>__adtT.rankAfter(900));check(r2.includes('Puesto 2'),'empleado entra: '+r2);
