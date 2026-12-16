@@ -1505,7 +1505,9 @@ function startSync(fb,uid){
       remote=remote.filter(r=>r.id!==id);if(loc)remote.push({id,...F(loc)});
       if(first){if(loc)db.doc(p).set(F(loc));else db.doc(p).delete()}}
     if(first){first=false;const e=$("sync");if(e)e.textContent="Sincronizado con tu cuenta"}
-    shifts=remote.filter(s=>s.date&&s.start&&s.end).map(clean);cache();genFixed();autoMark();render();
+    const nx=remote.filter(s=>s.date&&s.start&&s.end).map(clean),key=a=>JSON.stringify(a.map(clean).sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0));
+    if(key(nx)===key(shifts))return;
+    shifts=nx;cache();genFixed();autoMark();render();
   },err=>console.warn(err));
   db.collection(mc).onSnapshot(snap=>{
     if(snap.metadata&&snap.metadata.fromCache)return;
@@ -2083,8 +2085,20 @@ sheet.addEventListener("submit",e=>{const f=e.target;if(f.dataset.ok){delete f.d
   b.classList.remove("pls");void b.offsetWidth;b.classList.add("pls");b.disabled=true;
   setTimeout(()=>{f.dataset.ok="1";b.disabled=false;f.requestSubmit()},620)},true);
 /* 3. tilde de “realizado” con fundido borroso */
-document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("[data-c]");if(!c)return;
-  const n=document.querySelector(`#slist [data-c="${CSS.escape(c.dataset.c)}"]`);if(n&&n!==c){n.classList.add("anim");setTimeout(()=>n.classList.remove("anim"),500)}});
+/* se anota qué tilde se tocó, así la animación sigue aunque la lista se vuelva a dibujar */
+const chkA={},chkSel=id=>`#slist [data-c="${CSS.escape(id)}"]`;
+const chkMark=()=>{const now=Date.now();for(const id in chkA){if(chkA[id]<now){delete chkA[id];continue}const n=document.querySelector(chkSel(id));if(n&&!n.classList.contains("anim"))n.classList.add("anim")}};
+document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("[data-c]");if(!c||RM())return;const id=c.dataset.c;
+  chkA[id]=Date.now()+520;chkMark();setTimeout(()=>{delete chkA[id];const n=document.querySelector(chkSel(id));if(n)n.classList.remove("anim")},540)});
+new MutationObserver(chkMark).observe($("slist"),{childList:true,subtree:true});
+/* "Marcar realizado" y "Terminé mi turno" en Hoy: el botón late y se dibuja el tilde antes de marcar */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fin],[data-tm]");if(!b)return;if(b.dataset.ok){delete b.dataset.ok;return}if(RM())return;
+  e.preventDefault();e.stopImmediatePropagation();if(b.dataset.busy)return;b.dataset.busy="1";
+  const sel=b.dataset.fin?`[data-fin="${CSS.escape(b.dataset.fin)}"]`:`[data-tm="${CSS.escape(b.dataset.tm)}"]`;
+  b.style.minWidth=b.offsetWidth+"px";b.innerHTML=`<span class="bsw"><span class="o">${b.innerHTML}</span><span class="n">${TICK}¡Realizado!</span></span>`;
+  b.classList.remove("pls");void b.offsetWidth;b.classList.add("pls");
+  setTimeout(()=>{let x=b.isConnected?b:document.querySelector(sel),tmp=false;if(!x){x=b;tmp=true;b.hidden=true;document.body.append(b)}
+    delete x.dataset.busy;x.dataset.ok="1";x.click();if(tmp)b.remove()},620)},true);
 /* 6. enfocar lo importante: el fondo se aleja cuando se abre una hoja */
 const stg=on=>{document.body.classList.toggle("stage-on",on);document.body.classList.toggle("stage-off",!on)};
 new MutationObserver(()=>{const on=modal.classList.contains("on");stg(on);if(on&&!sheet.getAnimations().length)slideUp()}).observe(modal,{attributes:true,attributeFilter:["class"]});
