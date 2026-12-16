@@ -3,7 +3,6 @@
   "code": 23,
   "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.0.1.apk",
   "notes": [
-    "La app abre más rápido.",
-    "Mejoras internas para que ande bien con muchos usuarios a la vez."
+    "Mejoras de rendimiento."
   ]
 }
