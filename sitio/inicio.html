@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Turnito · tus turnos en los kioscos</title>
+<meta name="description" content="Turnito: en qué kiosco trabajás hoy, tus horarios, tus horas del mes y cómo llegar.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="author" content="Nico Fuentes y Claude “Claudito”">
+<style>
+:root{color-scheme:light dark;--v:#6d28d9;--bg:#fff;--tx:#1f1b2e;--mu:#5f5873;--ln:#ece8f5}
+@media (prefers-color-scheme:dark){:root{--bg:#141019;--tx:#f2eff8;--mu:#b3abc4;--ln:#2a2433;--v:#a78bfa}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+header img{width:44px;height:44px;border-radius:12px}
+h1{font-size:28px;line-height:1.2;margin:0}
+h2{font-size:19px;margin:32px 0 8px;color:var(--v)}
+p,li{color:var(--tx)}
+.mu{color:var(--mu);font-size:14px}
+ul{padding-left:20px}
+li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--ln)}
+th{color:var(--mu);font-weight:600}
+a{color:var(--v)}
+
+.hero{text-align:center;padding:24px 0 8px}
+.hero img{width:96px;height:96px;border-radius:24px}
+.hero h1{font-size:40px;margin:12px 0 4px}
+.hero p{font-size:18px;color:var(--mu);margin:0 auto;max-width:520px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:24px 0 8px}
+.btn{display:inline-block;padding:12px 22px;border-radius:14px;font-weight:700;text-decoration:none}
+.btn.p{background:var(--v);color:#fff}.btn.o{border:2px solid var(--ln);color:var(--tx)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.card{border:1px solid var(--ln);border-radius:16px;padding:14px 16px}
+.card b{display:block;margin-bottom:4px}
+.card span{color:var(--mu);font-size:15px}
+footer{margin-top:40px;color:var(--mu);font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<div class="hero"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width='512' height='512'%3E%3Cdefs%3E%3ClinearGradient id='bga' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%235b21b6'/%3E%3C/linearGradient%3E%3ClinearGradient id='sha' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.18'/%3E%3Cstop offset='.5' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='8' y='22' width='496' height='482' rx='112' fill='%233b0f7a'/%3E%3Crect x='8' y='8' width='496' height='482' rx='112' fill='url(%23bga)'/%3E%3Crect x='8' y='8' width='496' height='482' rx='112' fill='url(%23sha)'/%3E%3Cellipse cx='256' cy='452' rx='62' ry='12' fill='%231e0a45' opacity='.35'/%3E%3Cpath d='M256 440 C 214 384, 138 318, 138 240 A118 118 0 1 1 374 240 C 374 318, 298 384, 256 440 Z' fill='%23fff'/%3E%3Ccircle cx='256' cy='240' r='76' fill='%236d28d9'/%3E%3Cline x1='256' y1='178' x2='256' y2='168' stroke='%23c4b5fd' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='318' y1='240' x2='328' y2='240' stroke='%23c4b5fd' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='256' y1='302' x2='256' y2='312' stroke='%23c4b5fd' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='194' y1='240' x2='184' y2='240' stroke='%23c4b5fd' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='256' y1='240' x2='224.08' y2='218.72' stroke='%23fff' stroke-width='15.200000000000001' stroke-linecap='round'/%3E%3Cline x1='256' y1='240' x2='295.52' y2='209.6' stroke='%23fff' stroke-width='12.16' stroke-linecap='round'/%3E%3Ccircle cx='256' cy='240' r='9.88' fill='%23fff'/%3E%3C/svg%3E" alt="Logo de Turnito"><h1>Turnito</h1>
+<p>La app para los empleados de los kioscos: en qué kiosco trabajás hoy, tus horarios, tus horas del mes y cómo llegar.</p></div>
+<div class="cta"><a class="btn p" href="/">Abrir Turnito</a><a class="btn o" href="/A-donde-trabajo-hoy.apk">Descargar para Android</a></div>
+<h2>Qué podés hacer</h2>
+<div class="grid">
+<div class="card"><b>Hoy</b><span>Ves en qué kiosco trabajás, el horario, la dirección y cuánto falta para entrar o salir.</span></div>
+<div class="card"><b>Horarios</b><span>Cargás tus turnos a mano o desde el Excel, en lista o en calendario.</span></div>
+<div class="card"><b>Horas</b><span>Llevás la cuenta de las horas del mes y las extras, con reporte en imagen o PDF.</span></div>
+<div class="card"><b>Kioscos</b><span>Todos los kioscos con su dirección, el más cercano a vos y cómo llegar.</span></div>
+<div class="card"><b>Tu cuenta</b><span>Entrás con tu cuenta de Google y tus datos quedan guardados aunque cambies de celular.</span></div>
+<div class="card"><b>Turno compartido</b><span>Sabés con quién compartís turno en tu kiosco.</span></div>
+</div>
+<h2>Tu cuenta de Google</h2>
+<p>Turnito usa el inicio de sesión de Google solo para identificarte y guardar tus turnos, notas y ajustes. De tu cuenta de Google usa únicamente tu nombre y tu dirección de correo. No publica nada ni accede a otros datos de tu cuenta. Más detalles en la <a href="/privacidad.html">política de privacidad</a>.</p>
+<footer>Turnito · Hecho por Nico Fuentes y Claude “Claudito” · <a href="/privacidad.html">Política de privacidad</a> · <a href="mailto:nico.fuentes99.nf@gmail.com">Contacto</a></footer>
+</main>
+</body>
+</html>
