@@ -21,6 +21,10 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import android.graphics.Color;
+import android.view.View;
+import android.view.WindowInsets;
+import android.widget.FrameLayout;
 
 public class MainActivity extends Activity {
   private static final int PICK = 41;
@@ -41,6 +45,15 @@ public class MainActivity extends Activity {
   // ID de cliente web del proyecto de Firebase "turnito-e881b" (no es secreto).
   static final String GOOGLE_WEB_CLIENT = "45098128020-u71mtvup09ot88gvn4bs4h32gjkn7cmu.apps.googleusercontent.com";
 
+  private int sbh = 0;
+  private boolean darkIcons = true;
+  @SuppressWarnings("deprecation")
+  private void applyBars() {
+    int f = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
+    if (darkIcons) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+    getWindow().getDecorView().setSystemUiVisibility(f);
+  }
+  private void pushSbh() { js("document.documentElement.style.setProperty('--sbh','" + sbh + "px')"); }
   void js(final String code) {
     runOnUiThread(new Runnable() { @Override public void run() { if (web != null) web.evaluateJavascript(code, null); } });
   }
@@ -97,7 +110,23 @@ public class MainActivity extends Activity {
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     web = new WebView(this);
-    setContentView(web);
+    // Barra de estado invisible: la app se dibuja por debajo y deja el alto de la barra libre (--sbh).
+    FrameLayout root = new FrameLayout(this);
+    root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+    setContentView(root);
+    getWindow().setStatusBarColor(Color.TRANSPARENT);
+    darkIcons = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) != android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    applyBars();
+    root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+      @SuppressWarnings("deprecation")
+      @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets ins) {
+        // Abajo: el teclado (y lo que el sistema ocupe); arriba: lo pinta la página con --sbh.
+        v.setPadding(0, 0, 0, ins.getSystemWindowInsetBottom());
+        int dp = Math.round(ins.getSystemWindowInsetTop() / getResources().getDisplayMetrics().density);
+        if (dp != sbh) { sbh = dp; pushSbh(); }
+        return ins.consumeSystemWindowInsets();
+      }
+    });
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
@@ -112,7 +141,7 @@ public class MainActivity extends Activity {
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
         return openOutside(r.getUrl());
       }
-      @Override public void onPageFinished(WebView v, String url) { ready = true; deliverFile(); }
+      @Override public void onPageFinished(WebView v, String url) { ready = true; pushSbh(); deliverFile(); }
       @SuppressWarnings("deprecation")
       @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
         return openOutside(Uri.parse(url));
@@ -254,6 +283,8 @@ public class MainActivity extends Activity {
 
   final class Bridge {
     @JavascriptInterface public String platform() { return "android"; }
+    @JavascriptInterface public int statusBarHeight() { return sbh; }
+    @JavascriptInterface public void statusIcons(final boolean dark) { runOnUiThread(new Runnable() { @Override public void run() { if (darkIcons != dark) { darkIcons = dark; applyBars(); } } }); }
     @JavascriptInterface public void googleSignIn() { runOnUiThread(new Runnable() { @Override public void run() { GoogleLogin.start(MainActivity.this, GOOGLE_WEB_CLIENT); } }); }
     @JavascriptInterface public String locState() {
       if (hasLoc()) return "granted";

@@ -25,7 +25,62 @@
 :root.dark{color-scheme:dark;--bg:#1f1f24;--ink:#f1eff6;--mut:#a7a3b3;--line:#34343c;--card:#2a2a31;--red:#7c3aed;--redd:#4c1d95;--yel:#e4d4ff;--tint:#b794ff}
 #splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .45s ease,visibility .45s}
 #splash.out{opacity:0;visibility:hidden}
-#gate{position:fixed;inset:0;z-index:110;background:var(--bg);color:var(--ink);overflow:auto;display:flex;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));transition:opacity .45s ease,visibility .45s}
+/* barra de estado invisible (Android): la app deja libre el alto de la barra */
+body{padding-top:var(--sbh,0px)}
+#game{top:var(--sbh,0px)}body.gm{background:#000}
+/* ===== animaciones (3.0) ===== */
+/* 1. pulso al confirmar */
+.btn{position:relative}
+.btn.pls{animation:pls .5s cubic-bezier(.3,1.4,.5,1)}
+.btn.pls::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:plsR .65s ease-out forwards}
+@keyframes pls{0%{transform:scale(1)}25%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes plsR{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 65%,transparent)}to{box-shadow:0 0 0 16px color-mix(in srgb,var(--red) 0%,transparent)}}
+.btn .bsw{display:grid;place-items:center}.btn .bsw>span{grid-area:1/1;display:inline-flex;align-items:center;gap:6px}
+.btn .bsw .o{animation:icOut .25s ease-in forwards}.btn .bsw .n{animation:icIn .4s .08s cubic-bezier(.3,1.5,.5,1) both}
+.btn .bsw svg{width:20px;height:20px}.btn .bsw path{stroke-dasharray:24;stroke-dashoffset:24;animation:drw .35s .2s ease-out forwards}
+@keyframes drw{to{stroke-dashoffset:0}}
+/* 3. íconos con fundido borroso */
+@keyframes icIn{from{opacity:0;transform:scale(.4) rotate(-20deg);filter:blur(6px)}}
+@keyframes icOut{to{opacity:0;transform:scale(.6);filter:blur(6px)}}
+.chk.anim.on{animation:chkIn .35s cubic-bezier(.3,1.5,.5,1)}
+.chk.anim.on svg{animation:icIn .45s cubic-bezier(.3,1.5,.5,1)}
+.chk.anim:not(.on) svg{animation:chkOff .4s ease-in forwards}
+@keyframes chkIn{from{transform:scale(.85)}}
+@keyframes chkOff{from{color:var(--tint);opacity:1}to{color:var(--tint);opacity:0;transform:scale(.4);filter:blur(6px)}}
+/* 6. enfocar lo importante: el fondo se aleja y se desenfoca */
+main,nav.tabs{transition:transform .38s cubic-bezier(.2,.9,.3,1),filter .38s ease,opacity .38s ease}
+body.stage-on main{transform:scale(.93) translateY(6px);filter:blur(3px);opacity:.85;border-radius:26px}
+body.stage-on nav.tabs{filter:blur(3px);opacity:.6}
+body.stage-off main,body.stage-off nav.tabs{transition-duration:.28s}
+/* 5. hito: revelado con máscara */
+.achc{overflow:hidden}
+@media (prefers-reduced-motion:no-preference){
+.achc.in{animation:achMask .7s cubic-bezier(.6,0,.2,1)}
+@keyframes achMask{from{clip-path:circle(0% at 50% 30%)}to{clip-path:circle(120% at 50% 30%)}}
+.achc.in svg.tr{animation:trIn .6s .2s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes trIn{from{transform:scale(.3) rotate(-12deg);opacity:0}}
+.achc.in .k{animation:kIn .6s .35s ease-out both}
+@keyframes kIn{from{letter-spacing:.6em;opacity:0}}
+.achc.in h3,.achc.in .note,.achc.in .pill{-webkit-mask-image:linear-gradient(90deg,#000 40%,transparent 60%);mask-image:linear-gradient(90deg,#000 40%,transparent 60%);-webkit-mask-size:260% 100%;mask-size:260% 100%;animation:wipe .75s .5s cubic-bezier(.4,0,.2,1) both}
+.achc.in .pill{animation-delay:.75s}
+@keyframes wipe{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+.achc.in::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);background-size:300% 100%;animation:shine 1.1s .9s ease-in-out both}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+}
+@media (prefers-reduced-motion:reduce){.btn.pls,.btn.pls::after,.chk.anim,.chk.anim svg{animation:none}main,nav.tabs{transition:none}body.stage-on main{transform:none}}
+html.lowend body.stage-on main,html.lowend body.stage-on nav.tabs{filter:none}
+/* animaciones: números que ruedan en Horas */
+.tot .rl{display:inline-flex;align-items:baseline;white-space:pre;font-size:inherit;opacity:1}.tot .rl span{font-size:inherit;opacity:1}
+.rl .c{display:inline-block;height:1em;line-height:1em;overflow:hidden;vertical-align:baseline;position:relative;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+.rl .c>span{display:flex;flex-direction:column;transition:transform var(--d,1.1s) cubic-bezier(.2,.75,.15,1) var(--w,0s)}
+.rl .c>span>i{font-style:normal;height:1em;line-height:1em;display:block;text-align:center}
+.tot .bigr{position:relative}
+.tot .rlp{position:absolute;right:0;top:-34px;display:block;opacity:1;font-size:18px;background:var(--yel);color:#3b0764;font:800 18px/1 "Barlow Condensed",sans-serif;padding:5px 10px;border-radius:99px;animation:rlp 1.9s ease-out forwards;pointer-events:none}
+@keyframes rlp{0%{opacity:0;transform:translateY(16px) scale(.7)}15%{opacity:1;transform:translateY(0) scale(1.05)}25%{transform:none}75%{opacity:1;transform:translateY(-10px)}100%{opacity:0;transform:translateY(-26px)}}
+.split .bump{animation:bump .5s 1s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{50%{transform:scale(1.08)}}
+
+#gate{position:fixed;inset:0;z-index:110;background:var(--bg);color:var(--ink);overflow:auto;display:flex;align-items:center;justify-content:center;padding:calc(24px + max(env(safe-area-inset-top),var(--sbh,0px))) 22px calc(24px + env(safe-area-inset-bottom));transition:opacity .45s ease,visibility .45s}
 #gate.out{opacity:0;visibility:hidden}
 #gate .gi{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px;text-align:center;margin:auto 0}
 #gate img.lg{width:132px;height:132px;margin:0 auto 4px}#gate img.lg.sm{width:84px;height:84px}
@@ -501,14 +556,14 @@ body.t-spi-b{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www
 .sign .tmb{width:100%;flex-basis:100%;min-height:48px}.sign .tmb[disabled]{opacity:1;background:rgba(255,255,255,.88)}.sign .avl{flex-basis:100%;text-align:center;font-size:14px;opacity:.9;margin-top:-4px}
 </style>
 <script>
-(function(){var r=document.documentElement;function g(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
+(function(){var r=document.documentElement;try{var sb=window.Android&&Android.statusBarHeight?Android.statusBarHeight():0;if(sb>0)r.style.setProperty("--sbh",sb+"px")}catch(e){}function g(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
 var TC={navidad:"xmas",batman:"t-bat",boca:"t-boca",spider:"t-spi",argentina:"t-arg",mdq:"t-mdq",leyenda:"t-leg"},FD={batman:1,boca:1,spider:1,leyenda:1},FL={argentina:1,mdq:1};
 window.__season=function(){var d=new Date(Date.now()-108e5),m=d.getUTCMonth(),x=d.getUTCDate();return m===11||(m===0&&x<=6)};
 window.__theme=function(){var t=g("adt.theme","");return t||(__season()?"navidad":"violeta")};
 /* logos de Turnito: navideño solo del 1 al 31 de diciembre; azul y amarillo con la temática de Boca */
 window.__LOGOS={normal:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width='512' height='512'%3E%3Cdefs%3E%3ClinearGradient id='bga' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%235b21b6'/%3E%3C/linearGradient%3E%3ClinearGradient id='sha' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.18'/%3E%3Cstop offset='.5' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='8' y='22' width='496' height='482' rx='112' fill='%233b0f7a'/%3E%3Crect x='8' y='8' width='496' height='482' rx='112' fill='url(%23bga)'/%3E%3Crect x='8' y='8' width='496' height='482' rx='112' fill='url(%23sha)'/%3E%3Cellipse cx='256' cy='452' rx='62' ry='12' fill='%231e0a45' opacity='.35'/%3E%3Cpath d='M256 440 C 214 384, 138 318, 138 240 A118 118 0 1 1 374 240 C 374 318, 298 384, 256 440 Z' fill='%23fff'/%3E%3Ccircle cx='256' cy='240' r='76' fill='%236d28d9'/%3E%3Cline x1='256' y1='178' x2='256' y2='168' stroke='%23c4b5fd' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='318' y1='240' x2='328' y2='240' stroke='%23c4b5fd' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='256' y1='302' x2='256' y2='312' stroke='%23c4b5fd' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='194' y1='240' x2='184' y2='240' stroke='%23c4b5fd' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='256' y1='240' x2='224.08' y2='218.72' stroke='%23fff' stroke-width='15.200000000000001' stroke-linecap='round'/%3E%3Cline x1='256' y1='240' x2='295.52' y2='209.6' stroke='%23fff' stroke-width='12.16' stroke-linecap='round'/%3E%3Ccircle cx='256' cy='240' r='9.88' fill='%23fff'/%3E%3C/svg%3E",navidad:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width='512' height='512'%3E%3Cdefs%3E%3ClinearGradient id='bgax' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234c1d95'/%3E%3Cstop offset='1' stop-color='%231e0a45'/%3E%3C/linearGradient%3E%3ClinearGradient id='shax' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.18'/%3E%3Cstop offset='.5' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='8' y='22' width='496' height='482' rx='112' fill='%2312062b'/%3E%3Crect x='8' y='8' width='496' height='482' rx='112' fill='url(%23bgax)'/%3E%3Crect x='8' y='8' width='496' height='482' rx='112' fill='url(%23shax)'/%3E%3Ccircle cx='70' cy='90' r='6' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='120' cy='60' r='4' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='420' cy='70' r='5' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='450' cy='160' r='7' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='60' cy='210' r='5' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='455' cy='300' r='4' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='80' cy='360' r='7' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='430' cy='410' r='6' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='140' cy='440' r='4' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='380' cy='455' r='5' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='200' cy='60' r='3' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='330' cy='52' r='4' fill='%23fff' opacity='0.8'/%3E%3Cellipse cx='256' cy='452' rx='62' ry='12' fill='%23000' opacity='.35'/%3E%3Cpath d='M256 440 C 214 384, 138 318, 138 240 A118 118 0 1 1 374 240 C 374 318, 298 384, 256 440 Z' fill='%23fff'/%3E%3Ccircle cx='256' cy='250' r='70' fill='%23c1121f'/%3E%3Cline x1='256' y1='194' x2='256' y2='184' stroke='%23ffb3b8' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='312' y1='250' x2='322' y2='250' stroke='%23ffb3b8' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='256' y1='306' x2='256' y2='316' stroke='%23ffb3b8' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='200' y1='250' x2='190' y2='250' stroke='%23ffb3b8' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='256' y1='250' x2='226.6' y2='230.4' stroke='%23fff' stroke-width='14' stroke-linecap='round'/%3E%3Cline x1='256' y1='250' x2='292.4' y2='222' stroke='%23fff' stroke-width='11.200000000000001' stroke-linecap='round'/%3E%3Ccircle cx='256' cy='250' r='9.1' fill='%23fff'/%3E%3Cg transform='rotate(-12 256 150)'%3E%3Cpath d='M162 150 C 168 80, 228 40, 300 44 C 350 46, 392 70, 404 112 L 380 122 C 366 98, 344 92, 330 100 C 340 120, 346 136, 350 150 Z' fill='%23d61f2c'/%3E%3Cpath d='M300 44 C 350 46, 392 70, 404 112 L 380 122 C 366 98, 344 92, 330 100 C 320 76, 310 58, 300 44 Z' fill='%23a50f1b' opacity='.55'/%3E%3Crect x='140' y='138' width='232' height='44' rx='22' fill='%23fff'/%3E%3Ccircle cx='398' cy='120' r='24' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E",boca:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width='512' height='512'%3E%3Cdefs%3E%3ClinearGradient id='bgab' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231a4fb4'/%3E%3Cstop offset='1' stop-color='%230a2458'/%3E%3C/linearGradient%3E%3ClinearGradient id='shab' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.18'/%3E%3Cstop offset='.5' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='8' y='22' width='496' height='482' rx='112' fill='%2306163a'/%3E%3Crect x='8' y='8' width='496' height='482' rx='112' fill='url(%23bgab)'/%3E%3Crect x='8' y='8' width='496' height='482' rx='112' fill='url(%23shab)'/%3E%3Crect x='8' y='196' width='496' height='92' fill='%23ffd200'/%3E%3Cellipse cx='256' cy='452' rx='62' ry='12' fill='%23000' opacity='.35'/%3E%3Cpath d='M256 440 C 214 384, 138 318, 138 240 A118 118 0 1 1 374 240 C 374 318, 298 384, 256 440 Z' fill='%23fff'/%3E%3Ccircle cx='256' cy='240' r='76' fill='%230a2458'/%3E%3Cline x1='256' y1='178' x2='256' y2='168' stroke='%237f9bd6' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='318' y1='240' x2='328' y2='240' stroke='%237f9bd6' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='256' y1='302' x2='256' y2='312' stroke='%237f9bd6' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='194' y1='240' x2='184' y2='240' stroke='%237f9bd6' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='256' y1='240' x2='224.08' y2='218.72' stroke='%23ffd200' stroke-width='15.200000000000001' stroke-linecap='round'/%3E%3Cline x1='256' y1='240' x2='295.52' y2='209.6' stroke='%23ffd200' stroke-width='12.16' stroke-linecap='round'/%3E%3Ccircle cx='256' cy='240' r='9.88' fill='%23ffd200'/%3E%3C/svg%3E"};
 window.__logoKind=function(){return __theme()==="boca"?"boca":new Date(Date.now()-108e5).getUTCMonth()===11?"navidad":"normal"};
-window.__applyMode=function(){var md=g("adt.mode","auto"),t=r.getAttribute("data-theme"),th=__theme();var d=md==="dark"||(md==="auto"&&(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)));if(FD[th])d=true;if(FL[th])d=false;r.classList.toggle("dark",d);
+window.__applyMode=function(){var md=g("adt.mode","auto"),t=r.getAttribute("data-theme"),th=__theme();var d=md==="dark"||(md==="auto"&&(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)));if(FD[th])d=true;if(FL[th])d=false;r.classList.toggle("dark",d);try{if(window.Android&&Android.statusIcons)Android.statusIcons(!d)}catch(e){}
   for(var k in TC)r.classList.toggle(TC[k],k===th);if(document.body){document.body.classList.toggle("t-leg-b",th==="leyenda");document.body.classList.toggle("t-spi-b",th==="spider");var sn=document.getElementById("snow");if(sn)sn.hidden=th!=="navidad"}};
 __applyMode();new MutationObserver(function(){__applyMode()}).observe(r,{attributes:true,attributeFilter:["data-theme"]});matchMedia("(prefers-color-scheme: dark)").addEventListener("change",__applyMode)})();
 </script>
@@ -2018,6 +2073,44 @@ route(startV);render();renderChips();renderK();
 $("sync").textContent=AND?"Guardado en este celular":"Guardado en este dispositivo";
 window.__adtResume=()=>{takeDone();genFixed();autoMark();render()};
 window.__adtT={putShift,delShift,cfgPerfil,get shifts(){return shifts},get S(){return S},get NOTES(){return NOTES}};
+/* ===== animaciones (3.0) ===== */
+{const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+/* 1. pulso al confirmar: el botón late, se dibuja el tilde y recién ahí se cierra */
+sheet.addEventListener("submit",e=>{const f=e.target;if(f.dataset.ok){delete f.dataset.ok;return}if(RM())return;
+  const b=f.querySelector("button.btn.r:not([type=button])");if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  const w=b.offsetWidth;b.style.minWidth=w+"px";b.innerHTML=`<span class="bsw"><span class="o">${b.innerHTML}</span><span class="n">${TICK}Guardado</span></span>`;
+  b.classList.remove("pls");void b.offsetWidth;b.classList.add("pls");b.disabled=true;
+  setTimeout(()=>{f.dataset.ok="1";b.disabled=false;f.requestSubmit()},620)},true);
+/* 3. tilde de “realizado” con fundido borroso */
+document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("[data-c]");if(!c)return;
+  const n=document.querySelector(`#slist [data-c="${CSS.escape(c.dataset.c)}"]`);if(n&&n!==c){n.classList.add("anim");setTimeout(()=>n.classList.remove("anim"),500)}});
+/* 6. enfocar lo importante: el fondo se aleja cuando se abre una hoja */
+const stg=on=>{document.body.classList.toggle("stage-on",on);document.body.classList.toggle("stage-off",!on)};
+new MutationObserver(()=>{const on=modal.classList.contains("on");stg(on);if(on&&!sheet.getAnimations().length)slideUp()}).observe(modal,{attributes:true,attributeFilter:["class"]});
+const _an=sheet.animate.bind(sheet);sheet.animate=function(k,o){try{const l=k[k.length-1];if(l&&(l.transform==="translateY(100%)"||(l.opacity===0&&k.length===2&&k[0].opacity===1)))stg(false)}catch(x){}return _an(k,o)};
+if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3)document.documentElement.classList.add("lowend");}
+/* ===== números que ruedan en Horas ===== */
+{const RK="adt.rollseen";let SEEN={};try{SEEN=JSON.parse(LS_(RK)||"{}")||{}}catch(e){}
+const mins=t=>{const h=/(\d+)\s*h/.exec(t),m=/(\d+)\s*min/.exec(t);return(h?+h[1]*60:0)+(m?+m[1]:0)};
+const roll=(el,from,to,i)=>{if(from===to)return false;const pad=Math.max(0,to.length-from.length),f=" ".repeat(pad)+from;
+  let html="",cols=[],n=0;
+  for(let k=0;k<to.length;k++){const c=to[k];if(!/\d/.test(c)){html+=c;continue}
+    const o=/\d/.test(f[k]||"")?+f[k]:0,t=+c;let seq=[];let d=o;seq.push(d);let steps=(t-o+10)%10;if(f[k]!==c&&steps===0)steps=10;
+    if(k<to.search(/\d/)+1&&steps)steps+=10;for(let s=0;s<steps;s++){d=(d+1)%10;seq.push(d)}
+    html+=`<span class="c"><span style="--w:${(i*.12+n*.06).toFixed(2)}s">${seq.map(x=>`<i>${x}</i>`).join("")}</span></span>`;cols.push(seq.length-1);n++}
+  el.innerHTML=`<span class="rl">${html}</span>`;el.dataset.v=to;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.querySelectorAll(".c>span").forEach((s,j)=>{s.style.transform=`translateY(-${cols[j]}em)`})}));
+  setTimeout(()=>{if(el.dataset.v===to)el.textContent=to},2200);return true};
+const run=()=>{if(!document.querySelector("#v-horas.on"))return;const tot=$("hsum").querySelector(".tot");if(!tot)return;
+  const key=$("mLbl").textContent,els=[tot.querySelector(".big"),...tot.querySelectorAll(".split b")];
+  const now=els.map(e=>e.dataset.v||e.textContent),old=SEEN[key];SEEN[key]=now;LS_(RK,JSON.stringify(SEEN));
+  if(!old||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  let any=false;els.forEach((e,i)=>{if(e.dataset.v)return;if(roll(e,old[i]||"",now[i],i)){any=true;if(i)e.parentElement.classList.add("bump")}});
+  const dm=mins(now[0])-mins(old[0]||"");if(any&&dm>0){const p=document.createElement("span");p.className="rlp";p.textContent="+"+fmtH(dm/60);
+    tot.querySelector(".bigr").append(p);setTimeout(()=>p.remove(),2000)}};
+new MutationObserver(()=>{if(!$("hsum").querySelector(".rl"))setTimeout(run,0)}).observe($("hsum"),{childList:true});
+addEventListener("hashchange",()=>setTimeout(run,60));}
 takeDone();pruneQN();window.__applyMode();
 if(AND&&!LS_("adt.perm2")){LS_("adt.perm2","1");if(NKEYS.some(k=>S[k]))setTimeout(()=>{if(!modal.classList.contains("on"))askPerm()},4000)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)window.__adtResume()});
