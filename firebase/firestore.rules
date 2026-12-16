@@ -65,10 +65,18 @@ service cloud.firestore {
       return e.keys().hasOnly(['n', 'l', 'h']) && validNombre(e.n)
         && e.l == get(userPath(request.auth.uid)).data.legajo && e.h is list && e.h.size() <= 8;
     }
+    // Un día de la agenda vence a las 0 h (Argentina) de dos días después: ahí cualquiera con cuenta
+    // puede borrar el documento entero, y ya no se puede volver a crear.
+    function vence(d) {
+      return timestamp.date(int(d.split('-')[0]), int(d.split('-')[1]), int(d.split('-')[2])) + duration.value(51, 'h');
+    }
     match /agenda/{id} {
       allow read: if signedIn();
+      allow delete: if signedIn() && request.time > vence(resource.data.d);
       allow create, update: if signedIn()
-        && request.resource.data.d is string && request.resource.data.k is string
+        && request.resource.data.d is string && request.resource.data.d.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.time < vence(request.resource.data.d)
+        && request.resource.data.k is string
         && id.split('_')[0] == request.resource.data.d
         && (resource == null || (request.resource.data.d == resource.data.d && request.resource.data.k == resource.data.k))
         && (isAdmin() || (changed().hasOnly([request.auth.uid, 'd', 'k'])

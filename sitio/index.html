@@ -1544,7 +1544,7 @@ function gateConfirm(fb,u,n,l){
       gateUpload(fb,u)}
     catch(e){console.warn(e);gateLegajo(fb,u,e.code==="permission-denied"?"El legajo "+l+" ya lo usa otra cuenta. Si es el tuyo, avisale a un administrador.":"No se pudo guardar. Revisá tu internet y probá de nuevo.",{n,l})}}}
 /* Pasa a la cuenta lo que ya estaba guardado en este celu (solo la primera vez que se entra en este celu) */
-const LOCAL_KEYS=[LS,SK,NK,QK,AK,"adt.flete.v1",ME_K,OWN_K,PEND_K,"adt.adm","adt.asgSeen","adt.rkUp","adt.admK","adt.agw","adt.dir","adt.meAt"];
+const LOCAL_KEYS=[LS,SK,NK,QK,AK,"adt.flete.v1",ME_K,OWN_K,PEND_K,"adt.adm","adt.asgSeen","adt.rkUp","adt.admK","adt.agw","adt.agw2","adt.dir","adt.meAt"];
 function wipeLocal(){LOCAL_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});try{Object.keys(localStorage).filter(k=>k.startsWith("adt.rk.")).forEach(k=>localStorage.removeItem(k))}catch(e){}LS_("adt.welcomed","")}
 async function gateUpload(fb,u){
   const own=LS_(OWN_K);
@@ -1629,7 +1629,7 @@ const plural=(n,a,b)=>n+" "+(n===1?a:b);
    Cada celu anota solo los turnos de ayer a pasado mañana, y lee solo el kiosco y día que muestra. --- */
 const kkey=k=>norm(k).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"x";
 const agId=(d,k)=>d+"_"+kkey(k);
-var AGW={},AGC={};try{AGW=JSON.parse(LS_("adt.agw")||"{}")||{}}catch(e){}
+var AGW={},AGC={};try{AGW=JSON.parse(LS_("adt.agw2")||"{}")||{};localStorage.removeItem("adt.agw")}catch(e){}
 function agFlat(D){const out=[];for(const uid of Object.keys(D)){if(uid==="d"||uid==="k")continue;const e=D[uid];if(!e||!Array.isArray(e.h))continue;
     for(const h of e.h){const m=String(h).match(/^(\d\d:\d\d)-(\d\d:\d\d)(a?)$/);if(m){const a={uid,nombre:e.n,legajo:e.l,date:D.d,kiosk:D.k,start:m[1],end:m[2],asg:!!m[3]};out.push({...a,...absT(a)})}}}
   return out.sort((a,b)=>a.st-b.st)}
@@ -1653,8 +1653,14 @@ function agReconcile(){if(!CL||!ME||!syncReady)return;const Z=CL.fb.F,d=CL.fb.db
   const bt=Z.writeBatch(d),nw={};let n=0;
   for(const id of Object.keys(want)){const w=want[id],e={n:ME.nombre,l:ME.legajo,h:w.h.sort().slice(0,8)},sig=JSON.stringify(e);nw[id]={s:sig,k:w.k};
     if(!AGW[id]||AGW[id].s!==sig){bt.set(Z.doc(d,"agenda",id),{d:w.d,k:w.k,[ME.uid]:e},{merge:true});n++}}
-  for(const id of Object.keys(AGW)){if(nw[id])continue;const dd=id.split("_")[0];if(dd>=y){bt.set(Z.doc(d,"agenda",id),{d:dd,k:AGW[id].k,[ME.uid]:Z.deleteField()},{merge:true});n++}}
-  const save=()=>{AGW=nw;LS_("adt.agw",JSON.stringify(AGW))};if(!n){save();return}
+  const old=[];
+  for(const id of Object.keys(AGW)){if(nw[id])continue;const dd=id.split("_")[0];if(dd>=y){bt.set(Z.doc(d,"agenda",id),{d:dd,k:AGW[id].k,[ME.uid]:Z.deleteField()},{merge:true});n++}else old.push(id)}
+  // Los días que ya pasaron se borran enteros (la regla lo permite desde las 0 h de dos días después).
+  // Si el borrado falla (por ejemplo, el reloj del celu está adelantado), se vuelve a intentar la próxima vez.
+  if(old.length){const bd=Z.writeBatch(d);old.slice(0,50).forEach(id=>bd.delete(Z.doc(d,"agenda",id)));
+    bd.commit().then(()=>{old.slice(0,50).forEach(id=>delete AGW[id]);LS_("adt.agw2",JSON.stringify(AGW))}).catch(e=>console.warn(e));
+    old.forEach(id=>nw[id]={s:"",k:AGW[id].k,old:1})}
+  const save=()=>{for(const id of old)if(!AGW[id])delete nw[id];AGW=nw;LS_("adt.agw2",JSON.stringify(AGW))};if(!n){save();return}
   bt.commit().then(save).catch(e=>console.warn(e))}
 
 /* --- turnos asignados: cartel de nuevos o cambiados --- */

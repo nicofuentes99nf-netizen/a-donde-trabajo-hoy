@@ -94,6 +94,13 @@ const TD=async uid=>{const d=await get('usuarios/'+uid+'/datos/turnos');const f=
  const sid=await E.p.evaluate(()=>__adtT.shifts.find(s=>s.asg).id);
  await E.p.evaluate(id=>{const s=__adtT.shifts.find(x=>x.id===id);__adtT.putShift({...s,cl:"y"})},sid);await E.p.waitForTimeout(1500);
  et=await TD(eu);check(F(et.ao[sid]).cl?.stringValue==='y','marcar "cierro yo" en un asignado se guarda');
+ // los días vencidos de la agenda se borran solos
+ await put('agenda/2020-01-01_loteria',{d:{stringValue:'2020-01-01'},k:{stringValue:'Loteria'}});
+ await E.p.evaluate(()=>{const w=JSON.parse(localStorage.getItem('adt.agw2')||'{}');w['2020-01-01_loteria']={s:'x',k:'Loteria'};localStorage.setItem('adt.agw2',JSON.stringify(w))});
+ await E.p.reload();await E.p.waitForTimeout(6000);
+ check(!(await get('agenda/2020-01-01_loteria')).fields,'el día vencido de la agenda se borró');
+ check(!JSON.parse(await E.p.evaluate(()=>localStorage.getItem('adt.agw2')))['2020-01-01_loteria'],'y ya no queda anotado en el celu');
+ check((await agE()).some(x=>x.uid===eu),'las entradas de los próximos días siguen');
  // ranking
  let r1=await A.p.evaluate(()=>__adtT.rankAfter(1500));check(r1.includes('Puesto 1'),'admin entra al ranking: '+r1);
  let r2=await E.p.evaluate(()=>__adtT.rankAfter(900));check(r2.includes('Puesto 2'),'empleado entra: '+r2);

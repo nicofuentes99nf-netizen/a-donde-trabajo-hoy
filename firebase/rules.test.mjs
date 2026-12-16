@@ -58,20 +58,25 @@ await env.withSecurityRulesDisabled(async c=>{await setDoc(doc(c.firestore(),"ad
 await t("Beto no puede asignarle a otro admin", no(setDoc(doc(B,"usuarios/dani/datos/turnos"),{a:{a2:T}},{merge:true})));
 await t("Beto no puede asignarse a sí mismo", no(setDoc(doc(B,"usuarios/beto/datos/turnos"),{a:{a3:T}},{merge:true})));
 await t("Caro no lee turnos de Beto", no(getDoc(doc(C,"usuarios/beto/datos/turnos"))));
-{const b=writeBatch(B);const a={};for(let i=0;i<31;i++)a["m"+i]={...T,asg:true};b.set(BT,{a},{merge:true});for(let i=0;i<4;i++)b.set(doc(B,"agenda","2026-12-2"+i+"_loteria"),{d:"2026-12-2"+i,k:"Loteria",caro:{n:"Caro",l:"2611",h:["14:00-22:00a"]}},{merge:true});
+{const b=writeBatch(B);const a={};for(let i=0;i<31;i++)a["m"+i]={...T,asg:true};b.set(BT,{a},{merge:true});for(let i=0;i<4;i++)b.set(doc(B,"agenda","2099-12-2"+i+"_loteria"),{d:"2099-12-2"+i,k:"Loteria",caro:{n:"Caro",l:"2611",h:["14:00-22:00a"]}},{merge:true});
  await t("Beto (admin) asigna un mes entero en un solo envío", ok(b.commit()))}
 // agenda: un documento por día y kiosco
 const E={n:"Caro",l:"2611",h:["14:00-22:00"]};
-await t("Caro se anota en la agenda", ok(setDoc(doc(C,"agenda","2026-12-20_loteria"),{d:"2026-12-20",k:"Loteria",caro:E},{merge:true})));
-await t("Ana se anota en el mismo kiosco", ok(setDoc(doc(ctx("ana2"),"agenda","2026-12-20_loteria"),{d:"2026-12-20",k:"Loteria"},{merge:true})));
-await t("Caro no pisa la entrada de otro", no(setDoc(doc(C,"agenda","2026-12-20_loteria"),{beto:E},{merge:true})));
-await t("Caro no se anota con legajo ajeno", no(setDoc(doc(C,"agenda","2026-12-20_loteria"),{caro:{...E,l:"1751"}},{merge:true})));
-await t("Caro no cambia el día del documento", no(setDoc(doc(C,"agenda","2026-12-20_loteria"),{d:"2026-12-21"},{merge:true})));
-await t("Caro no crea un documento con fecha que no coincide", no(setDoc(doc(C,"agenda","2026-12-29_loteria"),{d:"2026-12-20",k:"Loteria",caro:E})));
-await t("Caro se borra de la agenda", ok(setDoc(doc(C,"agenda","2026-12-20_loteria"),{caro:deleteField()},{merge:true})));
-await t("Cualquiera con cuenta lee la agenda", ok(getDoc(doc(B,"agenda","2026-12-20_loteria"))));
-await t("Sin login no se lee la agenda", no(getDoc(doc(X,"agenda","2026-12-20_loteria"))));
-await t("Beto (admin) anota a Caro en la agenda", ok(setDoc(doc(B,"agenda","2026-12-22_loteria"),{d:"2026-12-22",k:"Loteria",caro:E},{merge:true})));
+await t("Caro se anota en la agenda", ok(setDoc(doc(C,"agenda","2099-12-20_loteria"),{d:"2099-12-20",k:"Loteria",caro:E},{merge:true})));
+await t("Ana se anota en el mismo kiosco", ok(setDoc(doc(ctx("ana2"),"agenda","2099-12-20_loteria"),{d:"2099-12-20",k:"Loteria"},{merge:true})));
+await t("Caro no pisa la entrada de otro", no(setDoc(doc(C,"agenda","2099-12-20_loteria"),{beto:E},{merge:true})));
+await t("Caro no se anota con legajo ajeno", no(setDoc(doc(C,"agenda","2099-12-20_loteria"),{caro:{...E,l:"1751"}},{merge:true})));
+await t("Caro no cambia el día del documento", no(setDoc(doc(C,"agenda","2099-12-20_loteria"),{d:"2099-12-21"},{merge:true})));
+await t("Caro no crea un documento con fecha que no coincide", no(setDoc(doc(C,"agenda","2099-12-29_loteria"),{d:"2099-12-20",k:"Loteria",caro:E})));
+await t("Caro se borra de la agenda", ok(setDoc(doc(C,"agenda","2099-12-20_loteria"),{caro:deleteField()},{merge:true})));
+await t("Cualquiera con cuenta lee la agenda", ok(getDoc(doc(B,"agenda","2099-12-20_loteria"))));
+await t("Sin login no se lee la agenda", no(getDoc(doc(X,"agenda","2099-12-20_loteria"))));
+await env.withSecurityRulesDisabled(async c=>{const d=c.firestore();await setDoc(doc(d,"agenda","2020-01-01_loteria"),{d:"2020-01-01",k:"Loteria",caro:E})});
+await t("Un día vencido se puede borrar entero", ok(deleteDoc(doc(B,"agenda","2020-01-01_loteria"))));
+await t("Un día vencido no se vuelve a crear", no(setDoc(doc(C,"agenda","2020-01-01_loteria"),{d:"2020-01-01",k:"Loteria",caro:E})));
+await t("Un día que no venció no se puede borrar", no(deleteDoc(doc(C,"agenda","2099-12-20_loteria"))));
+await t("Fecha con formato raro, rechazada", no(setDoc(doc(C,"agenda","20-12-2099_loteria"),{d:"20-12-2099",k:"Loteria",caro:E})));
+await t("Beto (admin) anota a Caro en la agenda", ok(setDoc(doc(B,"agenda","2099-12-22_loteria"),{d:"2099-12-22",k:"Loteria",caro:E},{merge:true})));
 // directorio
 await t("Caro se anota en el directorio", ok(setDoc(doc(C,"directorio","usuarios"),{caro:{n:"Caro",l:"2611",e:"caro@x.com"}},{merge:true})));
 await t("Caro no anota a otro", no(setDoc(doc(C,"directorio","usuarios"),{beto:{n:"Beto",l:"1751",e:"beto@x.com"}},{merge:true})));
