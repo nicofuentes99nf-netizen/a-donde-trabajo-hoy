@@ -1,12 +1,9 @@
 {
-  "version": "3.0",
-  "code": 22,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.0.apk",
+  "version": "3.0.1",
+  "code": 23,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.0.1.apk",
   "notes": [
-    "Cuentas de Google: entrás con tu Gmail y tus turnos, notas y ajustes quedan guardados en tu cuenta. Si cambiás de celu, no perdés nada.",
-    "Turno compartido: en Hoy ves con quién compartís turno en tu kiosco.",
-    "Turnos asignados: si te asignan horarios, te llegan solos con un aviso. Con un botón en Horarios marcás todos los cambios como vistos.",
-    "Ranking de Kiosco Match: de siempre y del mes.",
-    "Animaciones nuevas y la barra de arriba ahora es del color de la app."
+    "La app abre más rápido.",
+    "Mejoras internas para que ande bien con muchos usuarios a la vez."
   ]
 }

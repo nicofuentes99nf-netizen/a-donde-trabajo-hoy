@@ -706,10 +706,9 @@ __applyMode();new MutationObserver(function(){__applyMode()}).observe(r,{attribu
 <div class="snow" id="snow" hidden></div>
 <datalist id="kdl"></datalist>
 
-<script src="xlsx.full.min.js"></script>
 <script>
 {
-const APPV="3.0";
+const APPV="3.0.1";
 /* Turnito: logo del pin con reloj. Navidad sola del 1 al 31 de diciembre; con la temática de Boca, azul y amarillo */
 const LOGOS=window.__LOGOS,logoKind=window.__logoKind;
 const LOGO=()=>LOGOS[logoKind()];
@@ -1082,8 +1081,11 @@ const descL=L=>L.slice().sort((a,b)=>a.start<b.start?-1:1).map(s=>s.kiosk+" "+hr
 const sigL=L=>L.map(s=>norm(s.kiosk)+"|"+s.start+"|"+s.end).sort().join(";");
 $("file").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;importBuf(await f.arrayBuffer())});
 window.__adtImport=b64=>{try{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);$("splash").classList.add("out");if(location.hash!=="#horarios")location.hash="#horarios";importBuf(u.buffer)}catch(e){toast("No pude abrir ese archivo")}};
-function importBuf(buf){
-  if(!window.XLSX){toast("No se pudo cargar el lector de Excel. Revisá tu conexión.");return}
+/* el lector de Excel se carga recién cuando se importa un archivo (no en cada arranque) */
+const XLSX_URL="xlsx.full.min.js";
+let xlsP=null;const loadXlsx=()=>xlsP||(xlsP=new Promise((ok,no)=>{if(window.XLSX)return ok();const sc=document.createElement("script");sc.src=XLSX_URL;sc.onload=()=>window.XLSX?ok():(xlsP=null,no(new Error("xlsx")));sc.onerror=()=>{xlsP=null;no(new Error("xlsx"))};document.head.appendChild(sc)}));
+async function importBuf(buf){
+  try{await loadXlsx()}catch(e){toast("No se pudo cargar el lector de Excel. Revisá tu conexión.");return}
   try{const wb=XLSX.read(buf,{type:"array"});let rows=[];
     for(const n of wb.SheetNames)rows=rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}));
     const P0=parseRows(rows),asgD=new Set(shifts.filter(s=>s.asg).map(s=>s.date)),out=P0.out.filter(s=>!asgD.has(s.date)),dates=P0.dates.filter(d=>!asgD.has(d)),skipA=P0.dates.length-dates.length;
@@ -1542,7 +1544,7 @@ function gateConfirm(fb,u,n,l){
       gateUpload(fb,u)}
     catch(e){console.warn(e);gateLegajo(fb,u,e.code==="permission-denied"?"El legajo "+l+" ya lo usa otra cuenta. Si es el tuyo, avisale a un administrador.":"No se pudo guardar. Revisá tu internet y probá de nuevo.",{n,l})}}}
 /* Pasa a la cuenta lo que ya estaba guardado en este celu (solo la primera vez que se entra en este celu) */
-const LOCAL_KEYS=[LS,SK,NK,QK,AK,"adt.flete.v1",ME_K,OWN_K,PEND_K,"adt.adm","adt.asgSeen","adt.rkUp","adt.admK","adt.agw","adt.agw2","adt.dir","adt.meAt"];
+const LOCAL_KEYS=[LS,SK,NK,QK,AK,"adt.flete.v1",ME_K,OWN_K,PEND_K,"adt.adm","adt.admAt","adt.asgSeen","adt.rkUp","adt.admK","adt.agw","adt.agw2","adt.dir","adt.meAt"];
 function wipeLocal(){LOCAL_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});try{Object.keys(localStorage).filter(k=>k.startsWith("adt.rk.")).forEach(k=>localStorage.removeItem(k))}catch(e){}LS_("adt.welcomed","")}
 async function gateUpload(fb,u){
   const own=LS_(OWN_K);
@@ -1692,15 +1694,15 @@ var USERS=null,ADMS=new Set(),admQ="",admF="all",admSel=null,TG=null,tgUnsub=nul
 function admTab(){const a=document.querySelector('nav.tabs a[data-v="admin"]');const on=!!(ADM&&ME);if(a)a.hidden=!on;document.querySelector("nav.tabs").classList.toggle("six",on);
   const i=ORD.indexOf("admin");if(on&&i<0)ORD.push("admin");if(!on&&i>=0){ORD.splice(i,1);if(location.hash==="#admin")location.hash="#hoy"}}
 const isAdmU=u=>ADMS.has(String(u.email||"").trim().toLowerCase());
-async function admCheck(fb){try{const Z=fb.F,u=fb.auth.currentUser,m=String(u&&u.email||"").trim().toLowerCase();if(!m)return;const x=await Z.getDoc(Z.doc(fb.db,"admins",m));if(x.metadata.fromCache&&!x.exists())return;ADM=x.exists();LS_("adt.adm",ADM?"1":"");admTab()}catch(e){}}
+async function admCheck(fb){try{const Z=fb.F,u=fb.auth.currentUser,m=String(u&&u.email||"").trim().toLowerCase();if(!m)return;const x=await Z.getDoc(Z.doc(fb.db,"admins",m));if(x.metadata.fromCache)return;LS_("adt.admAt",String(Date.now()));ADM=x.exists();LS_("adt.adm",ADM?"1":"");admTab()}catch(e){}}
 /* la lista de usuarios es un solo documento (directorio) y "quién trabaja" sale de la agenda de ayer y hoy */
 var AG=[],agAt=0;
 async function loadUsers(force){if(!FBX)return;if(USERS&&!force&&Date.now()-usersAt<3*6e4)return;const Z=FBX.F,d=FBX.db,t=todayStr();
   try{const[u,a,g]=await Promise.all([Z.getDoc(Z.doc(d,"directorio","usuarios")),Z.getDocs(Z.collection(d,"admins")),Z.getDocs(Z.query(Z.collection(d,"agenda"),Z.where("d","in",[addDays(t,-1),t])))]);
     const D=u.exists()?u.data():{};USERS=Object.keys(D).map(uid=>({uid,nombre:D[uid].n,legajo:D[uid].l,email:D[uid].e})).filter(x=>x.legajo&&x.nombre);
     ADMS=new Set(a.docs.map(x=>x.id));AG=[].concat(...g.docs.map(x=>agFlat(x.data()))).sort((a,b)=>a.st-b.st);usersAt=Date.now()}
-  catch(e){console.warn(e);if(!USERS)USERS=[];toast("No se pudo cargar la lista de usuarios. Revisá tu internet.")}}
-function admEnter(){if(!ADM||!ME){location.hash="#hoy";return}renderAdmin();loadUsers().then(()=>renderAdmin(true))}
+  catch(e){console.warn(e);if(!USERS)USERS=[];/* si ya no sos admin, se saca la pestaña */if(e&&e.code==="permission-denied"){admCheck(FBX);return}toast("No se pudo cargar la lista de usuarios. Revisá tu internet.")}}
+function admEnter(){if(!ADM||!ME){location.hash="#hoy";return}admMaybe(12e4);renderAdmin();loadUsers().then(()=>renderAdmin(true))}
 function admLeave(){}
 function stat(u,now){const t=todayStr();let w=null,n=null;for(const a of AG){if(a.uid!==u.uid)continue;if(a.st<=now&&now<a.en&&!w)w=a;else if(a.date===t&&a.st>now&&!n)n=a}return{w,n}}
 function admNowTxt(){const d=artNow();return dlabel(todayStr())+" · "+String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")}
@@ -1796,7 +1798,7 @@ function openAsg(u,mode){const t=todayStr(),lt=(TG||[]).filter(s=>kio(s.kiosk)).
   function wire(){sheet.querySelector(".aseg").onclick=e=>{const b=e.target.closest("[data-asm]");if(!b)return;rd();st.mode=b.dataset.asm;paint()};
     const c=$("asC");if(c)c.onclick=close;
     const fi=$("asFile");fi.onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
-      if(!window.XLSX){toast("No se pudo cargar el lector de Excel.");return}
+      try{await loadXlsx()}catch(e){toast("No se pudo cargar el lector de Excel. Revisá tu conexión.");return}
       try{const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});let rows=[];for(const n of wb.SheetNames)rows=rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}));
         const{out}=parseRows(rows);if(!out.length){toast("No encontré turnos en ese archivo");return}
         out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.start<b.start?-1:1);st.xls={name:f.name,out};paint()}catch(err){console.warn(err);toast("No pude leer ese archivo")}};
@@ -1838,11 +1840,14 @@ async function rankSubmit(sc,onlyAll){if(!ME||!FBX||!(sc>0))return{a:false,m:fal
   if(a){R.a=sc;w.push(Z.setDoc(Z.doc(d,"ranking",ME.uid),v))}if(mm){R.m=m;R.mb=sc;w.push(Z.setDoc(Z.doc(d,"rankingMes",m,"puntajes",ME.uid),v))}
   if(!w.length)return{a,m:mm};LS_(K,JSON.stringify(R));
   try{await withTO(Promise.all(w),6000)}catch(e){console.warn(e);return{a:false,m:false}}return{a,m:mm}}
-async function rankTop(w){const Z=FBX.F,d=FBX.db,c=w==="mes"?Z.collection(d,"rankingMes",mesK(),"puntajes"):Z.collection(d,"ranking");
+/* el top 10 se guarda 5 minutos (10 lecturas cada vez que se pide); al entrar vos al ranking se pide de nuevo */
+const RKC={};
+async function rankTop(w,fresh){const c0=RKC[w];if(!fresh&&c0&&Date.now()-c0.at<3e5)return c0.L;const L=await rankTopNet(w);RKC[w]={at:Date.now(),L};return L}
+async function rankTopNet(w){const Z=FBX.F,d=FBX.db,c=w==="mes"?Z.collection(d,"rankingMes",mesK(),"puntajes"):Z.collection(d,"ranking");
   const s=await withTO(Z.getDocs(Z.query(c,Z.orderBy("puntos","desc"),Z.limit(10))),10000);return s.docs.map(x=>({uid:x.id,...x.data()}))}
-async function rankAfter(sc){try{const r=await rankSubmit(sc);if(!r.a&&!r.m)return"";
-    if(r.a){const L=await rankTop("all"),i=L.findIndex(x=>x.uid===ME.uid&&x.puntos>=sc);if(i>=0)return"🏆 ¡Entraste al ranking! Puesto "+(i+1)}
-    if(r.m){const L=await rankTop("mes"),i=L.findIndex(x=>x.uid===ME.uid&&x.puntos>=sc);if(i>=0)return"🏆 ¡Entraste al ranking del mes! Puesto "+(i+1)}}catch(e){console.warn(e)}return""}
+async function rankAfter(sc){try{const r=await rankSubmit(sc);if(!r.a&&!r.m)return"";delete RKC.all;delete RKC.mes;
+    if(r.a){const L=await rankTop("all",true),i=L.findIndex(x=>x.uid===ME.uid&&x.puntos>=sc);if(i>=0)return"🏆 ¡Entraste al ranking! Puesto "+(i+1)}
+    if(r.m){const L=await rankTop("mes",true),i=L.findIndex(x=>x.uid===ME.uid&&x.puntos>=sc);if(i>=0)return"🏆 ¡Entraste al ranking del mes! Puesto "+(i+1)}}catch(e){console.warn(e)}return""}
 const fmtP=n=>(+n||0).toLocaleString("es-AR");
 function openRank(w){if(!ME){toast("Entrá con tu cuenta para ver el ranking");return}let o=$("rankO");
   if(!o){o=document.createElement("div");o.id="rankO";o.setAttribute("role","dialog");o.setAttribute("aria-label","Ranking");$("game").appendChild(o)}
@@ -1859,7 +1864,9 @@ function rankClose(){const o=$("rankO");if(o){o.hidden=true;o.innerHTML=""}}
 const rankOpen=()=>{const o=$("rankO");return!!(o&&!o.hidden)};
 
 /* arranque: se llama cuando ya hay cuenta y sincronización */
-function acctExtras(fb,uid){FBX=fb;admCheck(fb);admTab();dirEnsure();
+/* si sos admin se mira una vez por día; también al entrar a Configuración o a Admin (cada 2 min como mucho) */
+function admMaybe(ms){if(FBX&&Date.now()-(+LS_("adt.admAt")||0)>ms)admCheck(FBX)}
+function acctExtras(fb,uid){FBX=fb;admMaybe(864e5);admTab();dirEnsure();
   if(+S.gameBest>0&&LS_("adt.rkUp")!==uid)rankSubmit(+S.gameBest,true).then(()=>LS_("adt.rkUp",uid)).catch(()=>{})}
 /* directorio para la pestaña Admin: se anota una vez (y cuando cambia el nombre) */
 function dirEnsure(){try{if(!CL||!ME||!ME.email)return;const k=[ME.uid,ME.nombre,ME.legajo,ME.email].join("|");if(LS_("adt.dir")===k)return;const Z=CL.fb.F;
@@ -2317,7 +2324,7 @@ function route(force){const v=typeof force==="string"?force:(location.hash||"#ho
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+ok));
   const nv=$("v-"+ok);const sw=window.__swIn;window.__swIn=0;if(pv&&pv!==ok&&nv.animate){const dir=ORD.indexOf(ok)>ORD.indexOf(pv)?1:-1;const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
     nv.animate(rm?[{opacity:0},{opacity:1}]:sw?[{opacity:.3,transform:`translate3d(${dir*innerWidth*.6}px,0,0)`},{opacity:1,transform:"translate3d(0,0,0)"}]:[{opacity:0,transform:`translate3d(${dir*28}px,0,0)`},{opacity:1,transform:"translate3d(0,0,0)"}],{duration:rm?220:sw?260:320,easing:"cubic-bezier(.2,.8,.2,1)"})}
-  if(ok==="ajustes")renderAj();
+  if(ok==="ajustes"){renderAj();admMaybe(12e4)}
   if(ok==="admin")admEnter();
   if(ok==="kioscos")kiosEnter();else kiosLeave();
   document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===ok));window.scrollTo(0,0)}
@@ -2357,7 +2364,8 @@ const NEWS25=["Kioscos: arriba del buscador aparece el kiosco más cercano a vos
 const NEWS26=["¡Ahora somos Turnito! Nombre y logo nuevos: un pin con un reloj.","En Horas, al lado de lo que llevás, ves cuántas horas tendrías a fin de mes si marcás todos tus turnos.","En diciembre el logo se pone navideño solo.","“Mi semana” y el reporte de horas (imagen y PDF) llevan el logo nuevo.","“Acerca de” en Configuración, con la versión y quién hizo la app."];
 const NEWS261=["La pantalla de carga ahora también tiene el logo de Turnito."];
 const NEWS30=["Cuentas de Google: entrás con tu Gmail y tus turnos, notas y ajustes quedan guardados en tu cuenta. Si cambiás de celu, no perdés nada.","Turno compartido: en Hoy ves con quién compartís turno en tu kiosco.","Turnos asignados: si te asignan horarios, te llegan solos con un aviso. Con un botón en Horarios marcás todos los cambios como vistos.","Ranking de Kiosco Match: de siempre y del mes.","Animaciones nuevas y la barra de arriba ahora es del color de la app."];
-function news(){const sv=String(LS_("adt.seenv")||""),L=sv==="2.6.1"||sv.startsWith("3.0")?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS)),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
+const NEWS301=["La app abre más rápido.","Mejoras internas para que ande bien con muchos usuarios a la vez."];
+function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS301.concat(sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
 /* --- actualizaciones (solo Android) --- */
 const CANUPD=!!(AND&&AND.checkUpdate&&AND.downloadUpdate&&AND.versionCode);let updManual=false,updBusy=false;
 function checkUpd(manual){if(!CANUPD||updBusy)return;updManual=!!manual;if(manual)toast("Buscando actualizaciones…");try{AND.checkUpdate()}catch(e){}}
