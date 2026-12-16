@@ -6,7 +6,8 @@
   <color name="violet">#6D28D9</color>
   <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
     <item name="android:windowBackground">@android:color/white</item>
-    <item name="android:statusBarColor">@color/violet</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:windowLightStatusBar">true</item>
     <item name="android:navigationBarColor">@android:color/white</item>
     <item name="android:colorAccent">@color/violet</item>
     <item name="android:colorPrimary">@color/violet</item>
