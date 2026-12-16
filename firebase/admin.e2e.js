@@ -89,7 +89,9 @@ const TD=async uid=>{const d=await get('usuarios/'+uid+'/datos/turnos');const f=
  check(await E.p.evaluate(()=>document.querySelectorAll('#slist .tag.asg').length)===4,'en Horarios dicen "Asignado"');
  check(await E.p.evaluate(()=>document.querySelectorAll('#slist [data-lk]').length)===4,'con candado en vez de lápiz');
  await E.p.screenshot({path:'/tmp/rt/a6-horarios.png',fullPage:true});
- await E.p.click('#slist [data-asgok]');check(!(await E.p.$('#slist .asgb')),'el cartel se cierra');
+ check(await E.p.evaluate(()=>document.querySelectorAll('#slist .q, #slist .qb').length)>0,'el turno reemplazado tiene el "!"');await E.p.click('#slist [data-asgok]');check(!(await E.p.$('#slist .asgb')),'el cartel se cierra');
+ await E.p.waitForTimeout(1500);check(await E.p.evaluate(()=>!__adtT.shifts.some(s=>s.chg)),'al cerrar el cartel se va el "!"');
+ await E.p.reload();await E.p.waitForTimeout(4000);check(await E.p.evaluate(()=>!__adtT.shifts.some(s=>s.chg)&&__adtT.shifts.filter(s=>s.asg).length===4),'y no vuelve al abrir de nuevo la app');
  // el empleado marca uno como realizado (permitido) e intenta cambiar el kiosco (no se guarda en la nube)
  const sid=await E.p.evaluate(()=>__adtT.shifts.find(s=>s.asg).id);
  await E.p.evaluate(id=>{const s=__adtT.shifts.find(x=>x.id===id);__adtT.putShift({...s,cl:"y"})},sid);await E.p.waitForTimeout(1500);
