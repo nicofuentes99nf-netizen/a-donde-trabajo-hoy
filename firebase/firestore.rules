@@ -1,0 +1,54 @@
+rules_version = '2';
+// Reglas de la base de Turnito (versión 3.0: cuentas, legajo, perfil y sincronización).
+// Se copian a mano en Firebase → Firestore Database → Reglas → Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function userPath(uid) { return /databases/$(database)/documents/usuarios/$(uid); }
+    function legajoPath(l) { return /databases/$(database)/documents/legajos/$(l); }
+    function validLegajo(l) { return l is string && l.matches('^[0-9]{1,8}$'); }
+    function validNombre(n) { return n is string && n.size() > 0 && n.size() <= 40; }
+    function perfilOk(d) {
+      return d.keys().hasOnly(['nombre', 'legajo', 'email', 'creado', 'actualizado'])
+        && validNombre(d.nombre) && validLegajo(d.legajo);
+    }
+
+    // Perfil: el legajo se elige una sola vez y queda reservado en /legajos.
+    match /usuarios/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      allow create: if isMe(uid) && perfilOk(request.resource.data)
+        && getAfter(legajoPath(request.resource.data.legajo)).data.uid == uid;
+      allow update: if isMe(uid) && perfilOk(request.resource.data)
+        && request.resource.data.legajo == resource.data.legajo;
+      allow delete: if isMe(uid);
+
+      // Turnos y datos (ajustes, notas, francos, notas rápidas) de cada uno.
+      match /turnos/{id} {
+        allow read, write: if isMe(uid);
+      }
+      match /datos/{nombre} {
+        allow read: if isMe(uid);
+        allow write: if isMe(uid) && nombre in ['settings', 'notes', 'abs', 'qn'];
+      }
+    }
+
+    // Legajos tomados: evita que dos cuentas usen el mismo.
+    match /legajos/{legajo} {
+      allow read: if signedIn();
+      allow create: if signedIn() && validLegajo(legajo)
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && !exists(userPath(request.auth.uid))
+        && getAfter(userPath(request.auth.uid)).data.legajo == legajo;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid
+        && !existsAfter(userPath(request.auth.uid));
+    }
+
+    // Admins: solo se marcan a mano desde la consola.
+    match /admins/{uid} {
+      allow read: if isMe(uid);
+    }
+  }
+}

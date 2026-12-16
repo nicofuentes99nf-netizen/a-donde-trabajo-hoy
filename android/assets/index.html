@@ -25,6 +25,34 @@
 :root.dark{color-scheme:dark;--bg:#1f1f24;--ink:#f1eff6;--mut:#a7a3b3;--line:#34343c;--card:#2a2a31;--red:#7c3aed;--redd:#4c1d95;--yel:#e4d4ff;--tint:#b794ff}
 #splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .45s ease,visibility .45s}
 #splash.out{opacity:0;visibility:hidden}
+#gate{position:fixed;inset:0;z-index:110;background:var(--bg);color:var(--ink);overflow:auto;display:flex;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));transition:opacity .45s ease,visibility .45s}
+#gate.out{opacity:0;visibility:hidden}
+#gate .gi{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px;text-align:center;margin:auto 0}
+#gate img.lg{width:132px;height:132px;margin:0 auto 4px}#gate img.lg.sm{width:84px;height:84px}
+#gate h2{font:800 36px "Barlow Condensed",Barlow,sans-serif;margin:0;line-height:1.05;padding:0;border:0;letter-spacing:0}
+#gate p{margin:0;color:var(--mut)}
+#gate .gbtn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;margin-top:10px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 17px Barlow,sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+#gate .gbtn:disabled{opacity:.6}
+#gate .gfine{font-size:13px}#gate .gpriv{color:var(--tint);font-weight:600}
+#gate .gver{font:600 14px "Barlow Condensed",sans-serif;letter-spacing:1px;opacity:.45;margin-top:18px}
+#gate .gerr{color:#d93a3a;font-weight:600}
+#gate .f{text-align:left;margin-top:6px}#gate .f .btn{width:100%;margin-top:6px}
+#gate .gwarn{background:#fdf3c7;color:#7a5200;border-radius:12px;padding:10px 12px;font-size:14px}#gate .gwarn b{display:block;color:#8a4b00}
+#gate .gbig{font:800 76px "Barlow Condensed",sans-serif;color:var(--tint);line-height:1}
+#gate .gacts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+#gate .gspin{width:34px;height:34px;margin:4px auto;border-radius:50%;border:4px solid var(--line);border-top-color:var(--tint);animation:gsp 1s linear infinite}
+@keyframes gsp{to{transform:rotate(360deg)}}
+#gate .gup{width:56px;height:56px;margin:0 auto;border-radius:16px;background:var(--card);color:var(--tint);display:flex;align-items:center;justify-content:center}
+#gate .gl{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px;text-align:left}
+#gate .gl li{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:10px 12px}
+#gate .gl li b{flex:1;font-weight:600}#gate .gl li span{color:var(--mut);font-size:14px}
+#gate .gl li i{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--tint);animation:gsp 1s linear infinite;flex:none}
+#gate .gl li.ok i{animation:none;border:0;background:#22a55a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/14px no-repeat}
+#gate .gbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}#gate .gbar i{display:block;height:100%;width:0;background:var(--tint);transition:width .4s}
+.lockf{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 12px;border-radius:12px;background:var(--line);color:var(--mut);font-weight:600}.lockf span{color:var(--ink)}
+.opt.acc{cursor:auto}.opt.acc .av{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--red);color:#fff;font:700 18px Barlow,sans-serif}
+.lnkdel{display:block;margin:14px auto 0;background:none;border:0;color:#d93a3a;font:600 14px Barlow,sans-serif;text-decoration:underline;cursor:pointer;padding:6px}
+
 #splash img{width:min(42vw,176px);height:min(42vw,176px)}#splash .sn{font:800 40px "Barlow Condensed",Barlow,sans-serif;color:var(--ink);margin-top:-14px;letter-spacing:.3px}
 #splash .x{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));font:600 18px "Barlow Condensed",Barlow,sans-serif;letter-spacing:1px;color:var(--ink);opacity:.45}
 #splash .bar{width:120px;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
@@ -633,7 +661,7 @@ const F=s=>({date:s.date,kiosk:s.kiosk,start:s.start,end:s.end,done:!!s.done,ext
 const clean=s=>({id:s.id,...F(s)});
 const newId=()=>"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let q=Promise.resolve();
-const queue=fn=>{q=q.then(fn).catch(e=>{console.warn(e);toast("No se pudo guardar en la nube, quedó en este dispositivo")});return q};
+const queue=fn=>{try{const p=fn();if(p&&p.catch)p.catch(e=>{console.warn(e);toast("No se pudo guardar en la nube, quedó en este dispositivo")});return p}catch(e){console.warn(e)}};
 function applyBatch(puts,dels){if(!puts.length&&!dels.length)return;const ds=new Set(dels);shifts=shifts.filter(s=>!ds.has(s.id));
   for(const p0 of puts){const p=clean(p0);const i=shifts.findIndex(x=>x.id===p.id);if(i>=0)shifts[i]=p;else shifts.push(p)}cache();render();
   if(col){dels.forEach(id=>queue(()=>db.doc(col+"/"+id).delete()));puts.forEach(s=>queue(()=>db.doc(col+"/"+s.id).set(F(s))))}}
@@ -1222,13 +1250,13 @@ const NKEYS=["notif","finish","qnN","closeOn","close15","trash"];
 function notifSummary(){const n=NKEYS.filter(k=>S[k]).length;return n===NKEYS.length?"Todas activadas":n?n+" de "+NKEYS.length+" activadas":"Todas apagadas"}
 function renderAj(){
   const fr=ORDW.filter(w=>(S.offDays||[]).includes(w)).map(w=>DIASL[w].toLowerCase());
-  const rows=[["perfil","Perfil",S.name?S.name+(S.legajo?" · legajo "+S.legajo:""):"Tu nombre y legajo"],["notif","Notificaciones",notifSummary()],["aviso","Aviso de fin de turno",avSummary()],["apar","Apariencia",THEMES[curTheme()].n+" · "+({auto:"automático",light:"claro",dark:"oscuro"}[getMode()]||"automático")],["turnos","Turnos",fr.length?"Franco fijo: "+fr.join(", "):"Marcado automático y franco fijo"],["kios","Kioscos",S.nearOn!==false?"Kiosco más cercano: activado":"Kiosco más cercano: apagado"],["rep","Reporte de horas","PDF o imagen de tus horas del mes"],["sug","Sugerencias","Mandanos ideas o avisá si algo falla"],["datos","Tus datos","Respaldo y borrar todo"],["cuenta","Cuenta de Google","Prueba del login (versión de prueba)"],["about","Acerca de","Versión y créditos"]];
-  $("cfgl").innerHTML=rows.map(([k,t,d])=>`<button type="button" class="cfg" data-cfg="${k}"${k==="aviso"||k==="kios"?` data-nbk="cfg-${k}"`:""}><span class="ic">${IC[k]||IC.perfil}</span><div><b>${t}${k==="aviso"||k==="kios"?nbHTML("cfg-"+k):""}</b><small>${esc(d)}</small></div>${CHEV}</button>`).join("");
+  const rows=[["perfil","Perfil",S.name?S.name+(S.legajo?" · legajo "+S.legajo:""):"Tu nombre y legajo"],["notif","Notificaciones",notifSummary()],["aviso","Aviso de fin de turno",avSummary()],["apar","Apariencia",THEMES[curTheme()].n+" · "+({auto:"automático",light:"claro",dark:"oscuro"}[getMode()]||"automático")],["turnos","Turnos",fr.length?"Franco fijo: "+fr.join(", "):"Marcado automático y franco fijo"],["kios","Kioscos",S.nearOn!==false?"Kiosco más cercano: activado":"Kiosco más cercano: apagado"],["rep","Reporte de horas","PDF o imagen de tus horas del mes"],["sug","Sugerencias","Mandanos ideas o avisá si algo falla"],["datos","Tus datos","Respaldo y borrar todo"],["about","Acerca de","Versión y créditos"]];
+  $("cfgl").innerHTML=rows.map(([k,t,d])=>`<button type="button" class="cfg" data-cfg="${k}"${k==="aviso"||k==="kios"?` data-nbk="cfg-${k}"`:""}><span class="ic">${IC[k]}</span><div><b>${t}${k==="aviso"||k==="kios"?nbHTML("cfg-"+k):""}</b><small>${esc(d)}</small></div>${CHEV}</button>`).join("");
   $("ver").textContent="Versión "+APPV+(AND?" · Android":" · web");$("webOnly").hidden=!!AND;
 }
 function openSheet(html){sheet.innerHTML=html;modal.classList.add("on");slideUp()}
-$("cfgl").addEventListener("click",e=>{const b=e.target.closest("[data-cfg]");if(!b)return;({perfil:cfgPerfil,notif:cfgNotif,apar:()=>cfgApar(true),turnos:cfgTurnos,aviso:()=>{avAsk=false;cfgAviso()},kios:cfgKios,rep:()=>{openRep();slideUp()},sug:cfgSug,datos:cfgDatos,cuenta:cfgCuenta,about:cfgAbout})[b.dataset.cfg]()});
-function cfgPerfil(){
+$("cfgl").addEventListener("click",e=>{const b=e.target.closest("[data-cfg]");if(!b)return;({perfil:cfgPerfil,notif:cfgNotif,apar:()=>cfgApar(true),turnos:cfgTurnos,aviso:()=>{avAsk=false;cfgAviso()},kios:cfgKios,rep:()=>{openRep();slideUp()},sug:cfgSug,datos:cfgDatos,about:cfgAbout})[b.dataset.cfg]()});
+function cfgPerfilLocal(){
   openSheet(`<h3>Perfil</h3><p class="sub">Para saludarte y para tus reportes.</p><div class="grp"><label class="opt col"><span class="t">Tu nombre<small>Aparece en la pantalla principal</small></span><input id="sName" maxlength="40" placeholder="Ej: Martin" autocomplete="name" value="${esc(S.name)}"></label><label class="opt col"><span class="t">Número de legajo<small>Aparece en el PDF de tus horas</small></span><input id="sLeg" maxlength="12" inputmode="numeric" placeholder="Ej: 2611" value="${esc(S.legajo||"")}"></label></div><div class="acts"><button class="btn o" id="pfC">Cerrar</button><button class="btn r" id="pfSave" disabled>Guardar cambios</button></div>`);
   const dirty=()=>{$("pfSave").disabled=!($("sName").value.trim()!==(S.name||"")||$("sLeg").value.trim()!==(S.legajo||""))};
   $("sName").oninput=dirty;$("sLeg").oninput=dirty;$("pfC").onclick=close;
@@ -1286,23 +1314,194 @@ function cfgTurnos(){
   $("sAuto").onchange=()=>{S.autoDone=$("sAuto").checked;if(S.autoDone)S.autoSince=Date.now();saveS();toast(S.autoDone?"Los próximos turnos se van a marcar solos al terminar":"Marcado automático apagado")};
   $("sOff").onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;const w=+b.dataset.w;const o=new Set(S.offDays||[]);o.has(w)?o.delete(w):o.add(w);S.offDays=[...o];saveS();genFixed();paint();renderAj();toast(o.has(w)?DIASL[w]+": franco fijo":DIASL[w]+" ya no es franco fijo")}}
 function cfgAbout(){openSheet(`<div class="about"><img class="lg" src="${LOGO()}" alt=""><h3>Turnito</h3><p class="sub">¿A qué kiosco te toca hoy y en qué horario?</p><div class="abt"><div><span>Versión</span><b>${APPV} · ${AND?"Android":"web"}</b></div><div><span>Creada y diseñada por</span><b>Nico Fuentes</b></div><div><span>Programada con</span><b>Claude “Claudito”</b></div></div><p class="note">Es un proyecto independiente, sin relación oficial con ninguna empresa ni kiosco.</p><div class="acts"><button class="btn r" id="abC" type="button">Cerrar</button></div></div>`);$("abC").onclick=close}
-/* ===== Cuentas de Google (prueba del login, versión 3.0) ===== */
+/* ===== Cuentas de Google (versión 3.0) ===== */
 const FB_CFG={apiKey:"AIzaSyDmdWRF3KLNqK4juxRRmNaga_NF_ywc1Ss",authDomain:"turnito-e881b.firebaseapp.com",projectId:"turnito-e881b",storageBucket:"turnito-e881b.firebasestorage.app",messagingSenderId:"45098128020",appId:"1:45098128020:web:d15005cc4afd22bcc21a81"};
+const PRIV_URL="https://adondetrabajo.pages.dev/privacidad.html";
+const ME_K="adt.me",OWN_K="adt.owner",PEND_K="adt.pend";
+let ME=null;try{ME=JSON.parse(LS_(ME_K)||"null")}catch(e){}
 let fbP=null;
-function fbLoad(){return fbP||(fbP=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="firebase.js";s.onload=()=>{try{const F=window.TurnitoFB,app=F.initializeApp(FB_CFG),o={persistence:[F.indexedDBLocalPersistence,F.browserLocalPersistence]};if(!AND)o.popupRedirectResolver=F.browserPopupRedirectResolver;const auth=F.initializeAuth(app,o);ok({F,app,auth,db:F.getFirestore(app)})}catch(e){fbP=null;ko(e)}};s.onerror=()=>{fbP=null;ko(new Error("No se pudo cargar Firebase"))};document.head.appendChild(s)}))}
+function fbLoad(){return fbP||(fbP=new Promise((ok,ko)=>{
+  const go=()=>{try{const F=window.TurnitoFB,app=F.initializeApp(FB_CFG),o={persistence:[F.indexedDBLocalPersistence,F.browserLocalPersistence]};
+    if(!AND)o.popupRedirectResolver=F.browserPopupRedirectResolver;
+    const auth=F.initializeAuth(app,o);let fdb;
+    try{fdb=F.initializeFirestore(app,{localCache:F.persistentLocalCache()})}catch(e){fdb=F.initializeFirestore(app,{localCache:F.memoryLocalCache()})}
+    ok({F,app,auth,db:fdb})}catch(e){fbP=null;ko(e)}};
+  if(window.TurnitoFB)return go();
+  const s=document.createElement("script");s.src="firebase.js";s.onload=go;s.onerror=()=>{fbP=null;ko(new Error("No se pudo cargar Firebase"))};document.head.appendChild(s)}))}
 function googleIdToken(){return new Promise((ok,ko)=>{window.__adtGoogle=r=>{window.__adtGoogle=null;r&&r.ok?ok(r):ko(r||{error:"error"})};AND.googleSignIn()})}
 async function fbSignIn(){const fb=await fbLoad();if(AND&&AND.googleSignIn){const r=await googleIdToken();return (await fb.F.signInWithCredential(fb.auth,fb.F.GoogleAuthProvider.credential(r.token))).user}return (await fb.F.signInWithPopup(fb.auth,new fb.F.GoogleAuthProvider())).user}
-function fbErr(e){if(!e)return"Error desconocido";if(e.error==="cancel")return"Cancelaste el inicio de sesión.";if(e.error==="sin-cuenta")return"No hay cuentas de Google en el celu (o Google no reconoce la app).\n"+(e.msg||"");return (e.code||e.error||"error")+(e.message||e.msg?"\n"+(e.message||e.msg):"")}
-function cfgCuenta(){
-  openSheet(`<h3>Cuenta de Google</h3><p class="sub">Versión de prueba: solo prueba el inicio de sesión y la base de datos. Tus turnos y datos no se suben.</p><div class="grp"><div id="cuSt" style="padding:14px 16px;white-space:pre-line;word-break:break-word">Cargando…</div></div><div class="two" style="margin-top:12px"><button class="btn r" id="cuIn" type="button" disabled>Entrar con Google</button><button class="btn o" id="cuDb" type="button" disabled>Probar la base</button></div><button class="btn o" id="cuOut" type="button" style="width:100%;margin-top:12px" hidden>Cerrar sesión</button><div class="acts"><button class="btn o" id="cuC" type="button">Cerrar</button></div>`);
-  $("cuC").onclick=close;
-  const st=m=>{const e=$("cuSt");if(e)e.textContent=m};
-  const show=u=>{if(!$("cuSt"))return;st(u?"Entraste como "+(u.displayName||"")+"\n"+(u.email||"")+"\nuid: "+u.uid:"No iniciaste sesión.");$("cuIn").disabled=!!u;$("cuDb").disabled=!u;$("cuOut").hidden=!u};
-  fbLoad().then(fb=>{$("cuIn").disabled=false;show(fb.auth.currentUser);fb.auth.authStateReady&&fb.auth.authStateReady().then(()=>show(fb.auth.currentUser))}).catch(e=>st("No se pudo cargar Firebase: "+fbErr(e)));
-  $("cuIn").onclick=()=>{st("Abriendo Google…");$("cuIn").disabled=true;fbSignIn().then(show).catch(e=>{st("No se pudo entrar:\n"+fbErr(e));$("cuIn").disabled=false})};
-  $("cuDb").onclick=async()=>{const fb=await fbLoad(),u=fb.auth.currentUser;if(!u)return;st("Probando la base…");try{const F=fb.F,ref=F.doc(fb.db,"pruebas",u.uid);await F.setDoc(ref,{nombre:u.displayName||"",email:u.email||"",app:APPV,plataforma:AND?"android":"web",cuando:F.serverTimestamp()});const d=await F.getDoc(ref);st("✓ La base anda: escribió y leyó tu documento de prueba.\n"+(d.exists()?"Guardado como "+(d.data().email||""):"")+"\nuid: "+u.uid)}catch(e){st("La base falló:\n"+fbErr(e))}};
-  $("cuOut").onclick=async()=>{const fb=await fbLoad();await fb.F.signOut(fb.auth);show(null)};
-}
+async function fbReauth(fb,u){if(AND&&AND.googleSignIn){const r=await googleIdToken();return fb.F.reauthenticateWithCredential(u,fb.F.GoogleAuthProvider.credential(r.token))}return fb.F.reauthenticateWithPopup(u,new fb.F.GoogleAuthProvider())}
+function fbErr(e){if(!e)return"Error desconocido.";if(e.error==="cancel"||e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request")return"Cancelaste el inicio de sesión.";
+  if(e.error==="sin-cuenta")return"No encontramos cuentas de Google en este celular. Agregá una en los ajustes del celu y probá de nuevo.";
+  if(e.code==="auth/network-request-failed"||e.code==="unavailable")return"No hay conexión. Revisá tu internet y probá de nuevo.";
+  if(e.code==="auth/popup-blocked")return"El navegador bloqueó la ventana de Google. Permití las ventanas emergentes y probá de nuevo.";
+  return"Algo falló ("+(e.code||e.error||"error")+"). Probá de nuevo."}
+const setMe=m=>{ME=m;LS_(ME_K,m?JSON.stringify(m):"");if(m){S.name=m.nombre;S.legajo=m.legajo;LS_("adt.welcomed","1");saveSq()}};
+const pendGet=()=>{try{return JSON.parse(LS_(PEND_K)||"{}")||{}}catch(e){return{}}};
+const pendSet=(p,on)=>{const P=pendGet();if(on)P[p]=1;else delete P[p];LS_(PEND_K,JSON.stringify(P))};
+/* "db" con la forma que usa el resto de la app; anota lo que falta subir por si se cierra la app sin internet */
+function fsDb(fb){const F=fb.F,d=fb.db,ref=p=>F.doc(d,p);
+  const w=(p,fn)=>{pendSet(p,1);return fn().then(()=>pendSet(p,0))};
+  return{doc:p=>({set:o=>w(p,()=>F.setDoc(ref(p),o)),delete:()=>w(p,()=>F.deleteDoc(ref(p)))}),
+    collection:p=>({onSnapshot:(cb,er)=>F.onSnapshot(F.collection(d,p),{includeMetadataChanges:true},s=>cb({metadata:s.metadata,docs:s.docs.map(x=>({id:x.id,data:()=>x.data()}))}),er)})}}
+const GLOGO='<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const LOCKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+function gate(html){const sp=$("splash");if(sp)sp.classList.add("out");let g=$("gate");if(!g){g=document.createElement("div");g.id="gate";g.setAttribute("role","dialog");document.body.appendChild(g)}g.classList.remove("out");g.innerHTML=`<div class="gi">${html}</div>`;g.scrollTop=0;return g}
+function gateHide(){const g=$("gate");if(!g)return;g.classList.add("out");setTimeout(()=>{if(g.classList.contains("out"))g.remove()},500)}
+const privLink=()=>`<a href="${PRIV_URL}" class="gpriv" id="gPriv">Política de privacidad</a>`;
+function wirePriv(){const a=$("gPriv");if(a&&AND&&AND.openUrl)a.onclick=e=>{e.preventDefault();AND.openUrl(PRIV_URL)};else if(a){a.target="_blank";a.rel="noopener"}}
+let acctDone=null;
+/* Arranque: devuelve una promesa que se cumple cuando hay una cuenta lista (o la app puede seguir con la cuenta guardada) */
+function acctStart(){return new Promise(async res=>{acctDone=res;
+  let fb;try{fb=await fbLoad();await fb.auth.authStateReady()}catch(e){if(ME)return res();return gateLogin("")}
+  const u=fb.auth.currentUser;
+  if(u&&ME&&ME.uid===u.uid&&ME.legajo&&LS_(OWN_K)===u.uid){startSync(fb,u.uid);refreshMe(fb,u);return res()}
+  if(u)return afterLogin(fb,u);
+  gateLogin("")})}
+function acctFinish(fb,uid){gateHide();startSync(fb,uid);renderAj();render();const r=acctDone;acctDone=null;if(r)r()}
+function gateLogin(msg){
+  gate(`<img class="lg" src="${LOGO()}" alt=""><h2>Turnito</h2><p>Entrá con tu cuenta de Google y tus horarios quedan guardados. Los ves igual en el celu y en la web.</p>
+    <button class="gbtn" id="gIn" type="button">${GLOGO}<span>Continuar con Google</span></button>
+    <p class="gerr" id="gErr" ${msg?"":"hidden"}>${esc(msg)}</p>
+    <p class="gfine">Usamos tu cuenta solo para guardar tus turnos. No publicamos nada.<br>${privLink()}</p><div class="gver">${esc(APPV)}</div>`);
+  wirePriv();
+  $("gIn").onclick=async()=>{const b=$("gIn"),er=$("gErr");er.hidden=true;
+    if(navigator.onLine===false){er.textContent="Necesitás internet una sola vez para entrar. Tus datos siguen guardados en este celu y no se pierden.";er.hidden=false;return}
+    b.disabled=true;b.querySelector("span").textContent="Entrando…";
+    try{const u=await fbSignIn();await afterLogin(await fbLoad(),u)}
+    catch(e){console.warn(e);if($("gIn")){b.disabled=false;b.querySelector("span").textContent="Continuar con Google";er.textContent=fbErr(e);er.hidden=false}}}}
+function gateBusy(t){gate(`<img class="lg" src="${LOGO()}" alt=""><div class="gspin"></div><p>${esc(t)}</p>`)}
+async function afterLogin(fb,u){
+  gateBusy("Entrando a tu cuenta…");
+  const F=fb.F;let prof=null;
+  try{const d=await F.getDoc(F.doc(fb.db,"usuarios",u.uid));prof=d.exists()?d.data():null}
+  catch(e){console.warn(e);return gateLogin("No se pudo conectar con tu cuenta. Revisá tu internet y probá de nuevo.")}
+  if(!prof)return gateLegajo(fb,u,"");
+  setMe({uid:u.uid,email:u.email||"",nombre:prof.nombre,legajo:prof.legajo});
+  return gateUpload(fb,u)}
+function gateLegajo(fb,u,err,pre){
+  pre=pre||{n:S.name||(u.displayName||"").split(" ")[0]||"",l:/^\d{1,8}$/.test(S.legajo||"")?S.legajo:""};
+  gate(`<img class="lg sm" src="${LOGO()}" alt=""><h2>¡Bienvenido!</h2><p>Antes de empezar, contanos quién sos.</p>
+    <form class="f" id="gLf"><label>Tu nombre<input id="gN" required maxlength="40" placeholder="Ej: Martin" autocomplete="name" value="${esc(pre.n)}"></label>
+    <label>Número de legajo<input id="gL" required maxlength="8" inputmode="numeric" pattern="[0-9]*" placeholder="Ej: 2611" value="${esc(pre.l)}"></label>
+    <div class="gwarn"><b>Revisá bien tu legajo</b>Queda ligado a tu cuenta para siempre y después no se puede cambiar.</div>
+    <p class="gerr" id="gErr" ${err?"":"hidden"}>${esc(err)}</p>
+    <button class="btn r" id="gGo">Continuar</button></form>`);
+  $("gL").oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,8)};
+  $("gLf").onsubmit=e=>{e.preventDefault();const n=$("gN").value.trim(),l=$("gL").value.trim(),er=$("gErr");
+    if(!n){er.textContent="Escribí tu nombre.";er.hidden=false;return}
+    if(!/^\d{1,8}$/.test(l)){er.textContent="El legajo tiene que ser solo números.";er.hidden=false;return}
+    gateConfirm(fb,u,n,l)}}
+function gateConfirm(fb,u,n,l){
+  gate(`<img class="lg" src="${LOGO()}" alt=""><h2>¿Tu legajo es este?</h2><div class="gbig">${esc(l)}</div><p>Fijate bien: una vez que lo confirmás, no lo vas a poder cambiar.</p>
+    <p class="gerr" id="gErr" hidden></p><div class="gacts"><button class="btn o" id="gBack" type="button">Corregir</button><button class="btn r" id="gYes" type="button">Sí, es correcto</button></div>`);
+  $("gBack").onclick=()=>gateLegajo(fb,u,"",{n,l});
+  $("gYes").onclick=async()=>{const b=$("gYes");b.disabled=true;$("gBack").disabled=true;b.textContent="Guardando…";
+    const F=fb.F,d=fb.db;
+    try{const lg=await F.getDoc(F.doc(d,"legajos",l));
+      if(lg.exists()&&lg.data().uid!==u.uid)return gateLegajo(fb,u,"El legajo "+l+" ya lo usa otra cuenta. Si es el tuyo, avisale a un administrador.",{n,l});
+      const bt=F.writeBatch(d),now=F.serverTimestamp();
+      bt.set(F.doc(d,"legajos",l),{uid:u.uid});
+      bt.set(F.doc(d,"usuarios",u.uid),{nombre:n,legajo:l,email:u.email||"",creado:now,actualizado:now});
+      await bt.commit();
+      setMe({uid:u.uid,email:u.email||"",nombre:n,legajo:l});
+      const th=SECRET[norm(n)];if(th&&!(S.unlocked||[]).includes(th)){S.unlocked=(S.unlocked||[]).concat(th);saveSq()}
+      gateUpload(fb,u)}
+    catch(e){console.warn(e);gateLegajo(fb,u,e.code==="permission-denied"?"El legajo "+l+" ya lo usa otra cuenta. Si es el tuyo, avisale a un administrador.":"No se pudo guardar. Revisá tu internet y probá de nuevo.",{n,l})}}}
+/* Pasa a la cuenta lo que ya estaba guardado en este celu (solo la primera vez que se entra en este celu) */
+const LOCAL_KEYS=[LS,SK,NK,QK,AK,"adt.flete.v1",ME_K,OWN_K,PEND_K];
+function wipeLocal(){LOCAL_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});LS_("adt.welcomed","")}
+async function gateUpload(fb,u){
+  const own=LS_(OWN_K);
+  if(own&&own!==u.uid){shifts=[];NOTES={};ABS={};QN={};S=DEF();const keep={...ME};wipeLocal();setMe(keep);cache()}
+  if(own===u.uid)return acctFinish(fb,u.uid);
+  const nN=Object.keys(NOTES).length,nA=Object.keys(ABS).length,nQ=Object.keys(QN).length,nH=Object.keys(S.ach||{}).length,nX=shifts.filter(s=>s.extra).length;
+  if(!shifts.length&&!nN&&!nA&&!nQ&&!LS_(SK)){LS_(OWN_K,u.uid);return acctFinish(fb,u.uid)}
+  const pl=(n,a,b)=>n+" "+(n===1?a:b);const rows=[["t","Turnos",pl(shifts.length,"turno","turnos")],["h","Horas y extras",pl(nX,"extra","extras")],["n","Notas de kioscos",pl(nN,"nota","notas")],["a","Hitos y temas",pl(nH,"hito","hitos")],["c","Configuración","avisos, franco fijo"]];
+  gate(`<div class="gup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="28" height="28" aria-hidden="true"><path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 7.9"/><path d="M12 12v8M9 15l3-3 3 3"/></svg></div><h2>Subiendo tus datos</h2><p>Encontramos cosas guardadas en este celu. Las pasamos a tu cuenta para que no pierdas nada.</p>
+    <ul class="gl">${rows.map(([k,t,d])=>`<li id="gU${k}"><i></i><b>${t}</b><span>${esc(d)}</span></li>`).join("")}</ul>
+    <div class="gbar"><i id="gBar"></i></div><p class="gfine" id="gUp">No cierres la app, tarda unos segundos.</p>`);
+  const Z=fb.F,d=fb.db,uid=u.uid,base="usuarios/"+uid;let step=0;
+  const tick=k=>{const li=$("gU"+k);if(li)li.classList.add("ok");step++;const b=$("gBar");if(b)b.style.width=(step/rows.length*100)+"%"};
+  try{
+    const rem=await Z.getDocs(Z.collection(d,base+"/turnos")),ids=new Set(rem.docs.map(x=>x.id));
+    const todo=shifts.filter(s=>!ids.has(s.id));
+    for(let i=0;i<todo.length;i+=400){const bt=Z.writeBatch(d);todo.slice(i,i+400).forEach(s=>bt.set(Z.doc(d,base+"/turnos/"+s.id),F(s)));await bt.commit()}
+    tick("t");tick("h");
+    const rd=await Z.getDocs(Z.collection(d,base+"/datos")),have=new Set(rd.docs.map(x=>x.id));
+    const put=(n,o,k)=>!have.has(n)&&o?Z.setDoc(Z.doc(d,base+"/datos/"+n),{json:JSON.stringify(o)}):null;
+    await put("notes",nN?NOTES:null);tick("n");
+    await Promise.all([put("abs",nA?ABS:null),put("qn",nQ?QN:null)]);tick("a");
+    await put("settings",S);tick("c");
+    LS_(OWN_K,uid);setTimeout(()=>acctFinish(fb,uid),500)}
+  catch(e){console.warn(e);const p=$("gUp");if(p){p.innerHTML=`No se pudo terminar de subir. Revisá tu internet. <button class="btn r" id="gRetry" type="button" style="margin-top:10px;width:100%">Reintentar</button>`;$("gRetry").onclick=()=>gateUpload(fb,u)}}}
+async function refreshMe(fb,u){try{const F=fb.F,x=await F.getDoc(F.doc(fb.db,"usuarios",u.uid));
+  if(!x.exists()&&!x.metadata.fromCache){/* la cuenta se borró desde otro lado */await F.signOut(fb.auth);wipeLocal();location.reload();return}
+  if(!x.exists())return;const p=x.data();if(ME&&(p.nombre!==ME.nombre||p.legajo!==ME.legajo)){setMe({...ME,nombre:p.nombre,legajo:p.legajo});render();if(document.querySelector("#v-ajustes.on"))renderAj()}}catch(e){}}
+/* Sincronización: la app sigue leyendo del celu; la nube se actualiza sola y trae lo que cambió en otro lado */
+function startSync(fb,uid){
+  db=fsDb(fb);const c="usuarios/"+uid+"/turnos",mc="usuarios/"+uid+"/datos";col=c;meta=mc;
+  const se=$("sync");if(se)se.textContent="Sincronizando con tu cuenta…";
+  let first=true,firstM=true;
+  db.collection(c).onSnapshot(snap=>{
+    if(snap.metadata&&snap.metadata.fromCache)return;
+    let remote=snap.docs.map(x=>({id:x.id,...x.data()}));const P=pendGet();
+    for(const p of Object.keys(P)){if(!p.startsWith(c+"/"))continue;const id=p.slice(c.length+1),loc=shifts.find(s=>s.id===id);
+      remote=remote.filter(r=>r.id!==id);if(loc)remote.push({id,...F(loc)});
+      if(first){if(loc)db.doc(p).set(F(loc));else db.doc(p).delete()}}
+    if(first){first=false;const e=$("sync");if(e)e.textContent="Sincronizado con tu cuenta"}
+    shifts=remote.filter(s=>s.date&&s.start&&s.end).map(clean);cache();genFixed();autoMark();render();
+  },err=>console.warn(err));
+  db.collection(mc).onSnapshot(snap=>{
+    if(snap.metadata&&snap.metadata.fromCache)return;
+    const P=pendGet(),loc={settings:S,notes:NOTES,abs:ABS,qn:QN},R={};
+    for(const x of snap.docs){try{R[x.id]=JSON.parse(x.data().json)}catch(e){}}
+    for(const n of Object.keys(loc)){const p=mc+"/"+n;
+      if(P[p]||(firstM&&!R[n]&&(n==="settings"?LS_(SK):Object.keys(loc[n]).length))){delete R[n];if(firstM)db.doc(p).set({json:JSON.stringify(loc[n])})}}
+    firstM=false;
+    const rs=R.settings,rn=R.notes,ra=R.abs,rq=R.qn;
+    if(rs){S=mergeS(rs);if(ME){S.name=ME.nombre;S.legajo=ME.legajo}LS_(SK,JSON.stringify(S));LS_("adt.theme",S.theme||"");window.__applyMode();zone=S.zone;renderChips()}
+    if(rq){QN=rq;LS_(QK,JSON.stringify(QN))}
+    if(rn){NOTES=rn;LS_(NK,JSON.stringify(NOTES))}
+    if(ra){ABS=ra;LS_(AK,JSON.stringify(ABS))}
+    if(rs||rn||ra||rq){genFixed();render();renderK();if(document.querySelector("#v-ajustes.on"))renderAj()}
+  },err=>console.warn(err))}
+/* Perfil con la cuenta */
+function cfgPerfil(){
+  if(!ME)return cfgPerfilLocal();
+  const ini=(ME.nombre||ME.email||"?").trim().charAt(0).toUpperCase();
+  openSheet(`<h3>Perfil</h3><p class="sub">Tu nombre y tu cuenta.</p><div class="grp"><label class="opt col"><span class="t">Tu nombre<small>Aparece en la pantalla principal y lo ven tus compañeros</small></span><input id="sName" maxlength="40" placeholder="Ej: Martin" autocomplete="name" value="${esc(ME.nombre)}"></label>
+    <div class="opt col"><span class="t">Número de legajo<small>Ligado a tu cuenta. No se puede cambiar.</small></span><div class="lockf">${LOCKI}<span>${esc(ME.legajo)}</span></div></div></div>
+    <div class="grp"><div class="opt acc"><span class="av">${esc(ini)}</span><span class="t">Cuenta de Google<small>${esc(ME.email)}</small></span></div></div>
+    <div class="acts"><button class="btn o" id="pfC" type="button">Cerrar</button><button class="btn r" id="pfSave" type="button" disabled>Guardar cambios</button></div>
+    <button class="btn danger" id="pfOut" type="button" style="width:100%;margin-top:12px">Cerrar sesión</button>
+    <button class="lnkdel" id="pfDel" type="button">Borrar mi cuenta</button>`);
+  $("sName").oninput=()=>{$("pfSave").disabled=$("sName").value.trim()===(ME.nombre||"")};$("pfC").onclick=close;
+  $("pfSave").onclick=async()=>{const n=$("sName").value.trim();if(!n){toast("Escribí tu nombre");$("sName").focus();return}
+    setMe({...ME,nombre:n});renderAj();render();close();
+    try{const fb=await fbLoad(),F=fb.F;F.updateDoc(F.doc(fb.db,"usuarios",ME.uid),{nombre:n,actualizado:F.serverTimestamp()}).catch(e=>console.warn(e))}catch(e){}
+    const th=SECRET[norm(n)];if(th)setTimeout(()=>unlockTheme(th),380);else toast("Perfil guardado")};
+  $("pfOut").onclick=acctSignOut;$("pfDel").onclick=acctDeleteAsk}
+async function acctSignOut(){
+  sheet.innerHTML=`<h3>¿Cerrar sesión?</h3><p>Tus datos quedan guardados en tu cuenta. En este celu se borran, y para volver a verlos tenés que entrar de nuevo con Google.</p><div class="acts"><button class="btn o" id="nc" type="button">Cancelar</button><button class="btn r" id="ny" type="button">Cerrar sesión</button></div>`;
+  $("nc").onclick=close;
+  $("ny").onclick=async()=>{const b=$("ny");b.disabled=true;b.textContent="Subiendo cambios…";
+    try{const fb=await fbLoad();
+      await Promise.race([fb.F.waitForPendingWrites(fb.db),new Promise((_,ko)=>setTimeout(()=>ko(new Error("t")),10000))]);
+      await fb.F.signOut(fb.auth);wipeLocal();location.reload()}
+    catch(e){b.disabled=false;b.textContent="Cerrar sesión";toast("No se pudieron subir tus últimos cambios. Conectate a internet y probá de nuevo.")}}}
+function acctDeleteAsk(){
+  sheet.innerHTML=`<h3>¿Borrar tu cuenta?</h3><p>Se borran de la nube tus ${shifts.length} turnos, tus notas, tus ajustes y tu perfil, y el legajo ${esc(ME.legajo)} queda libre. En este celu también se borra todo. No se puede deshacer.</p><p class="sub">Google te va a pedir que elijas tu cuenta de nuevo para confirmar.</p><div class="acts"><button class="btn o" id="nc" type="button">Cancelar</button><button class="btn danger" id="ny" type="button">Sí, borrar mi cuenta</button></div>`;
+  $("nc").onclick=close;
+  $("ny").onclick=async()=>{const b=$("ny");b.disabled=true;b.textContent="Borrando…";
+    try{const fb=await fbLoad(),F=fb.F,d=fb.db,u=fb.auth.currentUser;if(!u)throw{code:"sin-sesion"};
+      await fbReauth(fb,u);
+      const base="usuarios/"+u.uid;
+      for(const sub of ["turnos","datos"]){const s=await F.getDocs(F.collection(d,base+"/"+sub));
+        for(let i=0;i<s.docs.length;i+=400){const bt=F.writeBatch(d);s.docs.slice(i,i+400).forEach(x=>bt.delete(x.ref));await bt.commit()}}
+      const bt=F.writeBatch(d);bt.delete(F.doc(d,base));if(ME&&ME.legajo)bt.delete(F.doc(d,"legajos",ME.legajo));await bt.commit();
+      await F.deleteUser(u);wipeLocal();LS_("adt.theme","");location.reload()}
+    catch(e){console.warn(e);b.disabled=false;b.textContent="Sí, borrar mi cuenta";toast(e&&(e.error==="cancel")?"No se borró nada":"No se pudo borrar la cuenta. "+fbErr(e))}}}
 function cfgSug(){openSheet(`<h3>Sugerencias</h3><p class="sub">¿Se te ocurre algo para mejorar la app o encontraste un error? Contanos.</p><a class="btn r" id="bSug" href="https://forms.gle/taCHCXCzgKuiqXM38" target="_blank" rel="noopener" style="width:100%">Mandar una sugerencia</a><div class="acts"><button class="btn o" id="sgC">Cerrar</button></div>`);$("sgC").onclick=close}
 function cfgDatos(){openSheet(`<h3>Tus datos</h3><p class="sub">El respaldo guarda tus turnos, notas y ajustes, para pasarlos a otro celular.</p><div class="two"><button class="btn o" id="bExp">Exportar respaldo</button><button class="btn o" id="bImp">Restaurar respaldo</button></div><button class="btn danger" id="bWipe" style="width:100%;margin-top:12px">Borrar todos mis datos</button><div class="acts"><button class="btn r" id="dtC">Cerrar</button></div>`);
   $("dtC").onclick=close;$("bExp").onclick=doExp;$("bImp").onclick=doImp;$("bWipe").onclick=doWipe}
@@ -1806,7 +2005,7 @@ function tour(i){const L=AND?TOUR:TOUR.concat([TOUR_WEB]);i=i||0;const s=L[i],n=
   sheet.innerHTML=`<div class="tour"><div class="tsk"><b>${i+1} de ${n}</b><button type="button" id="tSkip">Saltar</button></div><div class="ill">${s.ill}</div><h3>${s.h}</h3><p>${s.p}</p><div class="dots">${L.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div><div class="acts">${i>0?`<button class="btn o" id="tBack">Atrás</button>`:""}<button class="btn r" id="tNext">${i===n-1?"¡Empezar!":"Siguiente"}</button></div></div>`;
   modal.classList.add("on");const end=()=>{LS_("adt.tour","1");delete modal.dataset.lock;close()};
   $("tSkip").onclick=end;$("tNext").onclick=()=>i===n-1?end():tour(i+1);if(i>0)$("tBack").onclick=()=>tour(i-1)}
-setTimeout(()=>{$("splash").classList.add("out");startFlow()},1600);
+setTimeout(()=>{acctStart().then(()=>{$("splash").classList.add("out");startFlow()})},1600);
 function welcome(){modal.dataset.lock="1";
   sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>¡Bienvenido!</h3><p>Antes de empezar, contanos quién sos. Lo podés cambiar después en Configuración.</p></div><form class="f" id="wf"><label>Tu nombre<input id="wn" required maxlength="40" placeholder="Ej: Martin" autocomplete="name"></label><label>Número de legajo<input id="wl" required maxlength="12" inputmode="numeric" placeholder="Ej: 2611"></label><div class="acts"><button class="btn r">Continuar</button></div></form>`;
   modal.classList.add("on");setTimeout(()=>$("wn").focus(),100);
@@ -1818,35 +2017,12 @@ genFixed();autoMark();
 route(startV);render();renderChips();renderK();
 $("sync").textContent=AND?"Guardado en este celular":"Guardado en este dispositivo";
 window.__adtResume=()=>{takeDone();genFixed();autoMark();render()};
+window.__adtT={putShift,delShift,cfgPerfil,get shifts(){return shifts},get S(){return S},get NOTES(){return NOTES}};
 takeDone();pruneQN();window.__applyMode();
 if(AND&&!LS_("adt.perm2")){LS_("adt.perm2","1");if(NKEYS.some(k=>S[k]))setTimeout(()=>{if(!modal.classList.contains("on"))askPerm()},4000)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)window.__adtResume()});
 
-/* --- sincronizar con tu cuenta (versión web) --- */
-(async()=>{try{
-  if(AND||!window.claude||!claude.use)return;
-  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
-  if(!d||!u)return;const uid=await u.id();if(!uid)return;db=d;const c="data/users/"+uid;const mc=c+"/lists/meta";
-  let first=true,firstM=true;
-  db.collection(c).onSnapshot(snap=>{
-    if(snap.metadata&&snap.metadata.fromCache&&first)return;
-    const remote=snap.docs.map(x=>({id:x.id||(x.ref&&x.ref.id)||String(x.path||"").split("/").pop(),...x.data()}));
-    if(first){first=false;col=c;$("sync").textContent="Sincronizado con tu cuenta";
-      if(!remote.filter(s=>s.date).length&&shifts.length){shifts.forEach(s=>queue(()=>db.doc(c+"/"+s.id).set(F(s))));return}}
-    shifts=remote.filter(s=>s.date&&s.start&&s.end).map(clean);cache();genFixed();autoMark();render();
-  },err=>console.warn(err));
-  db.collection(mc).onSnapshot(snap=>{
-    if(snap.metadata&&snap.metadata.fromCache&&firstM)return;
-    const get=n=>{const x=snap.docs.find(z=>(z.id||(z.ref&&z.ref.id)||String(z.path||"").split("/").pop())===n);if(!x)return null;try{return JSON.parse(x.data().json)}catch(e){return null}};
-    const rs=get("settings"),rn=get("notes"),ra=get("abs"),rq=get("qn");
-    if(firstM){firstM=false;meta=mc;if(!rs&&LS_(SK))queue(()=>db.doc(mc+"/settings").set({json:JSON.stringify(S)}));if(!rn&&Object.keys(NOTES).length)queue(()=>db.doc(mc+"/notes").set({json:JSON.stringify(NOTES)}));if(!ra&&Object.keys(ABS).length)queue(()=>db.doc(mc+"/abs").set({json:JSON.stringify(ABS)}));if(!rq&&Object.keys(QN).length)queue(()=>db.doc(mc+"/qn").set({json:JSON.stringify(QN)}))}
-    if(rs){S=mergeS(rs);LS_(SK,JSON.stringify(S));LS_("adt.theme",S.theme||"");window.__applyMode();zone=S.zone;renderChips()}
-    if(rq){QN=rq;LS_(QK,JSON.stringify(QN))}
-    if(rn){NOTES=rn;LS_(NK,JSON.stringify(NOTES))}
-    if(ra){ABS=ra;LS_(AK,JSON.stringify(ABS))}
-    if(rs||rn||ra||rq){genFixed();render();renderK();if(document.querySelector("#v-ajustes.on"))renderAj()}
-  },err=>console.warn(err));
-}catch(e){console.warn(e)}})();
+
 }
 </script>
 </body>
