@@ -34,8 +34,8 @@ def swap(t, a, b, n=1):
 web, k = re.subn(r'<style>\s*(?:@font-face\{[^}]*\}\s*)+</style>', FONTS, src, count=1)
 if k != 1:
     sys.exit("No encontré el bloque de fuentes")
-web = swap(web, '<script src="xlsx.full.min.js"></script>',
-           '<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>')
+web = swap(web, 'const XLSX_URL="xlsx.full.min.js";',
+           'const XLSX_URL="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";')
 web = swap(web, 'const JSPDF_URL="jspdf.umd.min.js";',
            'const JSPDF_URL="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";')
 if re.search(r'url\(fonts/|src="(?:xlsx|jspdf)', web):

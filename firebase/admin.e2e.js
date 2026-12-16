@@ -45,6 +45,9 @@ const TD=async uid=>{const d=await get('usuarios/'+uid+'/datos/turnos');const f=
  // marcar admin y volver a abrir
  await put('admins/nico@test.com',{desde:{stringValue:'test'}});
  await A.p.reload();await A.p.waitForTimeout(4000);
+ check(await A.p.evaluate(()=>document.querySelector('nav.tabs a[data-v="admin"]').hidden),'al volver a abrir no se lee de nuevo la marca (se mira una vez por día)');
+ // al entrar a Configuración se vuelve a mirar
+ await A.p.evaluate(()=>{localStorage.setItem('adt.admAt','0');location.hash='#ajustes'});await A.p.waitForTimeout(2500);
  check(!(await A.p.evaluate(()=>document.querySelector('nav.tabs a[data-v="admin"]').hidden)),'con la marca aparece la pestaña Admin');
  await A.p.evaluate(()=>{location.hash="#admin"});await A.p.waitForTimeout(2000);
  const stats=await A.p.evaluate(()=>[...document.querySelectorAll('.ast b')].map(x=>x.textContent).join(','));check(stats==='2,0,2','stats Trabajando, Entran hoy, Usuarios = '+stats);
@@ -70,6 +73,7 @@ const TD=async uid=>{const d=await get('usuarios/'+uid+'/datos/turnos');const f=
  // excel que reemplaza el turno que cargó él
  const ws=X.utils.aoa_to_sheet([["Fecha","Kiosco","Horario"],[plus(3).split('-').reverse().join('/'),"Hermitage","18 a 23"],[plus(4).split('-').reverse().join('/'),"Hermitage","18 a 23"]]);
  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"H");fs.writeFileSync('/tmp/rt/horarios-nahuel.xlsx',X.write(wb,{type:'buffer',bookType:'xlsx'}));
+ check(await A.p.evaluate(()=>!window.XLSX),'el lector de Excel no se carga al abrir la app');
  await A.p.click('#afX');await A.p.waitForTimeout(600);await A.p.setInputFiles('#asFile','/tmp/rt/horarios-nahuel.xlsx');await A.p.waitForTimeout(800);
  check(await A.p.evaluate(()=>document.querySelectorAll('.rtag').length)===1,'Excel: marca "Reemplaza" en el día que ya tenía');
  await A.p.screenshot({path:'/tmp/rt/a12-excel.png'});
@@ -118,5 +122,8 @@ const TD=async uid=>{const d=await get('usuarios/'+uid+'/datos/turnos');const f=
  // admin a admin
  await put('admins/nahuel@test.com',{desde:{stringValue:'test'}});
  await A.p.click('#afB');await A.p.evaluate(()=>{location.hash="#hoy"});await A.p.waitForTimeout(300);await A.p.evaluate(()=>{location.hash="#admin"});await A.p.waitForTimeout(500);
- await A.p.evaluate(()=>{});
+ // si le sacan la marca de admin, al entrar a Admin se va la pestaña
+ await fetch(FS+'admins/nico@test.com',{method:'DELETE',headers:{Authorization:'Bearer owner'}});
+ await A.p.evaluate(()=>{location.hash="#hoy"});await A.p.waitForTimeout(300);await A.p.evaluate(()=>{localStorage.setItem('adt.admAt','0');location.hash="#admin"});await A.p.waitForTimeout(2500);
+ check(await A.p.evaluate(()=>document.querySelector('nav.tabs a[data-v="admin"]').hidden&&location.hash!=="#admin"),'sin la marca, al entrar a Admin se saca la pestaña');
  console.log(fails?fails+' FALLAS':'TODO OK');await b.close();process.exit(fails?1:0)})().catch(e=>{console.log('ERROR',e);process.exit(1)});
