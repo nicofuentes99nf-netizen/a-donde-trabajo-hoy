@@ -1,0 +1,52 @@
+// Arma el APK con Gradle (desde la 3.0, para poder usar las librerías de Google).
+// Uso: KS=ruta/a/firma.jks KSPASS=... VCODE=22 VNAME=3.0 gradle assembleRelease
+plugins { id "com.android.application" version "8.13.2" }
+
+android {
+  namespace "ar.nico.adondetrabajo"
+  compileSdk 35
+  defaultConfig {
+    applicationId "ar.nico.adondetrabajo"
+    minSdk 24
+    targetSdk 34
+    versionCode((System.getenv("VCODE") ?: "1") as int)
+    versionName(System.getenv("VNAME") ?: "dev")
+  }
+  sourceSets {
+    main {
+      manifest.srcFile "AndroidManifest.xml"
+      java.srcDirs = ["src"]
+      res.srcDirs = ["res"]
+      assets.srcDirs = ["assets"]
+    }
+  }
+  signingConfigs {
+    firma {
+      if (System.getenv("KS")) {
+        storeFile file(System.getenv("KS"))
+        storePassword System.getenv("KSPASS")
+        keyAlias "adondetrabajo"
+        keyPassword System.getenv("KSPASS")
+      }
+    }
+  }
+  buildTypes {
+    release {
+      minifyEnabled false
+      signingConfig signingConfigs.firma
+    }
+  }
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_1_8
+    targetCompatibility JavaVersion.VERSION_1_8
+  }
+  androidResources { noCompress += ["woff2", "webp"] }
+  lint { checkReleaseBuilds false; abortOnError false }
+}
+
+dependencies {
+  // Login con Google nativo (Google no deja iniciar sesión dentro de un WebView).
+  implementation "androidx.credentials:credentials:1.6.0"
+  implementation "androidx.credentials:credentials-play-services-auth:1.6.0"
+  implementation "com.google.android.libraries.identity.googleid:googleid:1.2.1"
+}

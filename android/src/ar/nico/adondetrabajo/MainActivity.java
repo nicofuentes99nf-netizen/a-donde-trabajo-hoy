@@ -38,8 +38,10 @@ public class MainActivity extends Activity {
   private boolean pendingInstall = false;
   static final String REPO = "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/";
   static final String VERSION_URL = REPO + "main/version.json";
+  // ID de cliente web del proyecto de Firebase "turnito-e881b" (no es secreto).
+  static final String GOOGLE_WEB_CLIENT = "45098128020-u71mtvup09ot88gvn4bs4h32gjkn7cmu.apps.googleusercontent.com";
 
-  private void js(final String code) {
+  void js(final String code) {
     runOnUiThread(new Runnable() { @Override public void run() { if (web != null) web.evaluateJavascript(code, null); } });
   }
   private File updFile() { File d = new File(getCacheDir(), "upd"); d.mkdirs(); return new File(d, "update.apk"); }
@@ -252,6 +254,7 @@ public class MainActivity extends Activity {
 
   final class Bridge {
     @JavascriptInterface public String platform() { return "android"; }
+    @JavascriptInterface public void googleSignIn() { runOnUiThread(new Runnable() { @Override public void run() { GoogleLogin.start(MainActivity.this, GOOGLE_WEB_CLIENT); } }); }
     @JavascriptInterface public String locState() {
       if (hasLoc()) return "granted";
       return getSharedPreferences(Sched.PREFS, 0).getBoolean("askLoc", false) && !shouldShowRequestPermissionRationale("android.permission.ACCESS_FINE_LOCATION") ? "blocked" : "ask";

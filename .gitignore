@@ -2,3 +2,6 @@
 *.keystore
 clave.txt
 build/
+android/local.properties
+android/.gradle/
+.gradle/
