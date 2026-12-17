@@ -261,7 +261,13 @@ nav.tabs a.on{color:var(--tint)}
 .load{margin:2px 0 14px}.load .btn{flex:1}
 .hbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .hello{margin:-6px 0 12px;font:600 20px "Barlow Condensed",sans-serif;color:var(--tint)}
-.getapp{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--red);border-radius:16px;padding:10px 10px 10px 14px;margin-bottom:14px}.getapp div{flex:1}.getapp b{display:block;font-size:16px}.getapp span{font-size:14px;color:var(--mut)}.getapp .btn{min-height:40px;padding:0 14px}.getapp .gx{background:none;border:0;color:var(--mut);font-size:24px;line-height:1;padding:4px;cursor:pointer}
+/* web en Android: botón para instalar la app, siempre a mano en la esquina */
+.btn.getfab{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:45;min-height:48px;padding:0 18px 0 14px;border-radius:999px;border:2px solid rgba(255,255,255,.85);font-weight:700;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.btn.getfab svg{width:22px;height:22px}.btn.getfab[hidden]{display:none}
+body.hasfab{padding-bottom:144px}body.hasfab .toast{bottom:150px}body.gm .getfab{visibility:hidden}
+#gate .gapp{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:2px solid var(--red);border-radius:18px;padding:12px 12px 12px 14px;margin-top:8px}
+#gate .gapp>svg{width:34px;height:34px;color:var(--red);flex:none}#gate .gapp div{flex:1}#gate .gapp b{display:block;color:var(--ink)}#gate .gapp span{font-size:14px;color:var(--mut)}
+#gate .gapp .btn{min-height:40px;padding:0 14px;border-radius:999px;flex:none}
 .remind{background:#f59e0b;color:#1d1730;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-weight:600}
 .q{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:6px;border-radius:50%;border:0;background:#fde68a;color:#78350f;font:800 14px Barlow,sans-serif;cursor:pointer;vertical-align:1px;padding:0}
 .q.w{background:#fff;color:#5b21b6}
@@ -696,7 +702,6 @@ sp.classList.add("spa","hold");document.addEventListener("DOMContentLoaded",func
   <section class="view" id="v-hoy">
     <div class="top"><div class="brand"><img class="lg" alt=""><h1>Turnito</h1></div><div class="hdr-r"><small id="today"></small></div></div>
     <p class="hello" id="hello"></p>
-    <div class="getapp" id="getApp" hidden><div><b>Instalá la app de Android</b><span>Con notificaciones, widget y alarma.</span></div><button class="btn r" id="getAppB">Instalar</button><button class="gx" id="getAppX" aria-label="Cerrar">×</button></div>
     <div id="remind"></div>
     <div id="bans"></div>
     <div id="sign"></div>
@@ -747,6 +752,7 @@ sp.classList.add("spa","hold");document.addEventListener("DOMContentLoaded",func
   <section class="view" id="v-admin"></section>
 </main>
 
+<button class="btn r getfab" id="getFab" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Instalar app</button>
 <nav class="tabs">
   <a href="#hoy" data-v="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hoy</a>
   <a href="#horarios" data-v="horarios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Horarios</a>
@@ -1559,8 +1565,8 @@ function gateLogin(msg){
   gate(`<img class="lg" src="${LOGO()}" alt=""><h2>Turnito</h2><p>Entrá con tu cuenta de Google y tus horarios quedan guardados. Los ves igual en el celu y en la web.</p>
     <button class="gbtn" id="gIn" type="button">${GLOGO}<span>Continuar con Google</span></button>
     <p class="gerr" id="gErr" ${msg?"":"hidden"}>${esc(msg)}</p>
-    <p class="gfine">Usamos tu cuenta solo para guardar tus turnos. No publicamos nada.<br>${privLink()}</p><div class="gver">${esc(APPV)}</div>`);
-  wirePriv();
+    <p class="gfine">Usamos tu cuenta solo para guardar tus turnos. No publicamos nada.<br>${privLink()}</p>${ISAND?`<div class="gapp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><div><b>¿Usás Android?</b><span>Instalá la app y te avisa antes de entrar.</span></div><button class="btn r" id="gApp" type="button">Instalar</button></div>`:""}<div class="gver">${esc(APPV)}</div>`);
+  wirePriv();if($("gApp"))$("gApp").onclick=getApp;
   $("gIn").onclick=async()=>{const b=$("gIn"),er=$("gErr");er.hidden=true;
     if(navigator.onLine===false){er.textContent="Necesitás internet una sola vez para entrar. Tus datos siguen guardados en este celu y no se pierden.";er.hidden=false;return}
     b.disabled=true;b.querySelector("span").textContent="Entrando…";
@@ -2056,8 +2062,8 @@ const APK_URL=/\.pages\.dev$/.test(location.hostname)?"A-donde-trabajo-hoy.apk":
 function getApp(){sheet.innerHTML=`<h3>Instalá la app de Android</h3><p>Tiene todo lo de la web y además notificaciones antes de entrar, el widget, la alarma y "Abrir con" para el Excel del mail.</p>
 <ol class="news" style="margin:10px 0"><li>Tocá <b>Descargar</b> y abrí el archivo cuando termine.</li><li>Si Android te avisa, tocá <b>Configuración</b> y activá <b>Permitir de esta fuente</b>.</li><li>Volvé y tocá <b>Instalar</b>.</li></ol>
 <p class="note">Tus turnos de la web no pasan solos a la app. Para llevarlos usá Exportar respaldo en Configuración y después Restaurar respaldo en la app.</p>
-<div class="acts"><button class="btn o" id="gaC">Ahora no</button><a class="btn r" id="gaD" href="${APK_URL}" download="A-donde-trabajo-hoy.apk">Descargar</a></div>`;modal.classList.add("on");$("gaC").onclick=close;$("gaD").onclick=()=>setTimeout(close,800)}
-if(ISAND){$("getApp2").hidden=false;$("getApp2").onclick=getApp;if(!LS_("adt.getapp.x"))$("getApp").hidden=false;$("getAppB").onclick=getApp;$("getAppX").onclick=()=>{LS_("adt.getapp.x","1");$("getApp").hidden=true}}
+<div class="acts"><button class="btn o" id="gaC">Ahora no</button><a class="btn r" id="gaD" href="${APK_URL}" download="A-donde-trabajo-hoy.apk">Descargar</a></div>`;modal.style.zIndex=$("gate")?"120":"";modal.classList.add("on");$("gaC").onclick=close;$("gaD").onclick=()=>setTimeout(close,800)}
+if(ISAND){$("getApp2").hidden=false;$("getApp2").onclick=getApp;$("getFab").hidden=false;$("getFab").onclick=getApp;document.body.classList.add("hasfab")}
 $("webOnlyL").addEventListener("click",e=>{e.preventDefault();webNotice("Versión web","<p>La versión web tiene casi todo: turnos, horas, kioscos, reportes y notas.</p>")});
 function doExp(){const data=JSON.stringify({app:"adondetrabajo",v:1,fecha:todayStr(),shifts:shifts.map(clean),notes:NOTES,qn:QN,abs:ABS,settings:S});
   if(AND&&AND.share){try{AND.share(data);return}catch(e){}}
