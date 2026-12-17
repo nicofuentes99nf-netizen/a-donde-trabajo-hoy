@@ -1,8 +1,8 @@
 {
-  "version": "3.0.3",
-  "code": 25,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.0.3.apk",
+  "version": "3.0.4",
+  "code": 26,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.0.4.apk",
   "notes": [
-    "Correcciones menores."
+    "Cuenta regresiva desplegable en Hoy."
   ]
 }
