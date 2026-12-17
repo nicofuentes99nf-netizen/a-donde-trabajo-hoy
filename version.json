@@ -1,8 +1,8 @@
 {
-  "version": "3.0.2",
-  "code": 24,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.0.2.apk",
+  "version": "3.0.3",
+  "code": 25,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.0.3.apk",
   "notes": [
-    "Pantalla de carga animada."
+    "Correcciones menores."
   ]
 }
