@@ -771,7 +771,7 @@ sp.classList.add("spa","hold");document.addEventListener("DOMContentLoaded",func
 
 <script>
 {
-const APPV="3.0.4";
+const APPV="3.0.5";
 /* Turnito: logo del pin con reloj. Navidad sola del 1 al 31 de diciembre; con la temática de Boca, azul y amarillo */
 const LOGOS=window.__LOGOS,logoKind=window.__logoKind;
 const LOGO=()=>LOGOS[logoKind()];
@@ -2213,6 +2213,23 @@ let sndA=null;function playSnd(){if(S.sounds===false)return;try{if(AND&&AND.sile
   try{if(actx&&abuf&&actx.state==="running"){const src=actx.createBufferSource(),gn=actx.createGain();gn.gain.value=.8;src.buffer=abuf;src.connect(gn).connect(actx.destination);src.start();return}}catch(e){}
   try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){}
   try{if(!sndA)sndA=new Audio(KALIMBA);sndA.currentTime=0;sndA.volume=.7;const p=sndA.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+/* sonidos del juego: se arman en el momento con Web Audio (sin archivos). Usan el mismo interruptor "Sonidos" y se callan con el celu en silencio o en vibrar */
+let gsMute=false,gsMuteT=0;
+function gameMuted(){if(S.sounds===false)return true;const n=Date.now();if(n-gsMuteT>2000){gsMuteT=n;gsMute=false;try{gsMute=!!(AND&&AND.silent&&AND.silent())}catch(e){}}return gsMute}
+const GSND=(()=>{
+  const pl=(c,o,t,f,d,v)=>{const a=c.createOscillator(),b=c.createOscillator(),gb=c.createGain(),e=c.createGain();a.type="sine";b.type="triangle";a.frequency.value=f;b.frequency.value=f*2;gb.gain.value=.25;
+    e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.006);e.gain.exponentialRampToValueAtTime(.0001,t+d);a.connect(e);b.connect(gb).connect(e);e.connect(o);a.start(t);b.start(t);a.stop(t+d+.02);b.stop(t+d+.02)};
+  const pop=(c,o,t,f,v)=>{const a=c.createOscillator(),e=c.createGain();a.type="sine";a.frequency.setValueAtTime(f*1.8,t);a.frequency.exponentialRampToValueAtTime(f,t+.05);
+    e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.004);e.gain.exponentialRampToValueAtTime(.0001,t+.09);a.connect(e).connect(o);a.start(t);a.stop(t+.1)};
+  const SC=[659.25,783.99,880,1046.5,1174.66,1318.51,1567.98];
+  return{
+    /* juntar golosinas: un "plin"; en los combos sube de nota, suena más fuerte y con una segunda nota */
+    match(c,o,t,k){const f=SC[Math.min(k,SC.length)-1],v=k>1?.42:.3;pop(c,o,t,f,.18);pl(c,o,t,f,.28,v);if(k>1){pl(c,o,t+.07,f*1.5,.32,v*.8);if(k>2)pl(c,o,t+.14,f*2,.36,v*.6)}},
+    /* fin de partida: un cierre tranquilo; con récord nuevo, un festejo */
+    end(c,o,t,rec){t+=.25;if(rec){[523.25,659.25,783.99,1046.5].forEach((f,i)=>pl(c,o,t+i*.09,f,.3,.32));[1046.5,1318.51,1567.98].forEach(f=>pl(c,o,t+.38,f,1.2,.2));[2093,2637,3136].forEach((f,i)=>pl(c,o,t+.55+i*.12,f,.25,.08))}
+      else{[392,523.25,659.25].forEach((f,i)=>pl(c,o,t+i*.13,f,.32,.26));[523.25,659.25].forEach(f=>pl(c,o,t+.42,f,.9,.18))}}}})();
+function gameSnd(n,x){if(gameMuted())return;try{if(!actx||actx.state!=="running")unlockSnd();if(!actx||actx.state!=="running")return;
+  const o=actx.createGain();o.gain.value=.55;o.connect(actx.destination);GSND[n](actx,o,actx.currentTime+.01,x);setTimeout(()=>{try{o.disconnect()}catch(e){}},3000)}catch(e){}}
 function vibe(){if(S.vib===false)return;try{if(AND&&AND.vibrate){AND.vibrate(60);setTimeout(()=>AND.vibrate(90),180);return}}catch(e){}try{navigator.vibrate&&navigator.vibrate([60,120,90])}catch(e){}}
 const CQ=[];let cOn=false,cRaf=0;
 function celebrate(x){CQ.push(x);if(!cOn)nextCel()}
@@ -2287,11 +2304,11 @@ function tryMove(a,b){if(busy||moves<=0||over)return;busy=true;hint=null;swapCel
 function settled(){for(let r=0;r<R;r++)for(let c=0;c<C;c++){const tl=grid[r][c];if(!tl)continue;if(Math.abs(tl.x-(BX+c*CS+CS/2))>.5||Math.abs(tl.y-(BY+r*CS+CS/2))>.5)return false}return true}
 function resolve(){const m=findMatches();if(!m.length){combo=0;return false}combo++;const pts=m.length*10*combo;score+=pts;let cx=0,cy=0;
   m.forEach(tl=>{cx+=tl.x;cy+=tl.y;for(let i=0;i<6;i++)parts.push({x:tl.x,y:tl.y,vx:(rnd()-.5)*240,vy:(rnd()-.5)*240-60,l:.6,c:i%2?T.glow:"#ffffff"});pops.push({x:tl.x,y:tl.y,k:tl.k,l:.25});grid[tl.r][tl.c]=null});
-  floatT.push({x:cx/m.length,y:cy/m.length,txt:"+"+pts+(combo>1?"  ¡combo x"+combo+"!":""),l:1});if(S.vib!==false)try{AND&&AND.vibrate?AND.vibrate(15):navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+  floatT.push({x:cx/m.length,y:cy/m.length,txt:"+"+pts+(combo>1?"  ¡combo x"+combo+"!":""),l:1});gameSnd("match",combo);if(S.vib!==false)try{AND&&AND.vibrate?AND.vibrate(15):navigator.vibrate&&navigator.vibrate(15)}catch(e){}
   for(let c=0;c<C;c++){let w=R-1;for(let r=R-1;r>=0;r--){if(grid[r][c]){const tl=grid[r][c];grid[r][c]=null;grid[w][c]=tl;tl.r=w;w--}}let n=0;for(let r=w;r>=0;r--){n++;grid[r][c]=newTile(Math.floor(rnd()*6),c,r,BY-n*CS+CS/2)}}return true}
 function findHint(){for(let r=0;r<R;r++)for(let c=0;c<C;c++)for(const[dc,dr] of [[1,0],[0,1]]){const b={c:c+dc,r:r+dr};if(b.c>=C||b.r>=R)continue;swapCells({c,r},b);const ok=findMatches().length>0;swapCells({c,r},b);if(ok)return[{c,r},b]}return null}
 function shuffle(){const ks=[];grid.forEach(row=>row.forEach(tl=>ks.push(tl.k)));do{for(let i=ks.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]]}let n=0;grid.forEach(row=>row.forEach(tl=>{tl.k=ks[n++]}))}while(findMatches().length||!findHint())}
-function endGame(){over=true;if(score>best){best=score;newBest=score>0}S.gameBest=Math.max(+S.gameBest||0,score);S.flags={...(S.flags||{}),played:1};saveSq();achSoon();
+function endGame(){over=true;if(score>best){best=score;newBest=score>0}gameSnd("end",newBest);S.gameBest=Math.max(+S.gameBest||0,score);S.flags={...(S.flags||{}),played:1};saveSq();achSoon();
   rankMsg="";if(ME&&score>0){const g0n=++gameN;rankAfter(score).then(m=>{if(g0n===gameN&&over)rankMsg=m})}}
 /* entrada */
 let down=null;const btnY=()=>BY+CS*R+30,nB=()=>ME?3:2,bw=()=>(CS*C-12*(nB()-1))/nB();
@@ -2437,7 +2454,8 @@ const NEWS301=["Mejoras de rendimiento."];
 const NEWS302=["Pantalla de carga animada."];
 const NEWS303=["Correcciones menores."];
 const NEWS304=["Cuenta regresiva desplegable en Hoy."];
-function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS304.concat(sv==="3.0.3"?[]:NEWS303,sv==="3.0.2"||sv==="3.0.3"?[]:NEWS302,sv==="3.0.1"||sv==="3.0.2"||sv==="3.0.3"?[]:NEWS301,sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
+const NEWS305=["Sonidos en el juego."];
+function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS305.concat(sv==="3.0.4"?[]:NEWS304,sv==="3.0.3"||sv==="3.0.4"?[]:NEWS303,sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"?[]:NEWS302,sv==="3.0.1"||sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"?[]:NEWS301,sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
 /* --- actualizaciones (solo Android) --- */
 const CANUPD=!!(AND&&AND.checkUpdate&&AND.downloadUpdate&&AND.versionCode);let updManual=false,updBusy=false;
 function checkUpd(manual){if(!CANUPD||updBusy)return;updManual=!!manual;if(manual)toast("Buscando actualizaciones…");try{AND.checkUpdate()}catch(e){}}

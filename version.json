@@ -1,8 +1,8 @@
 {
-  "version": "3.0.4",
-  "code": 26,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.0.4.apk",
+  "version": "3.0.5",
+  "code": 27,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.0.5.apk",
   "notes": [
-    "Cuenta regresiva desplegable en Hoy."
+    "Sonidos en el juego."
   ]
 }
