@@ -752,7 +752,7 @@ sp.classList.add("spa","hold");document.addEventListener("DOMContentLoaded",func
 
 <script>
 {
-const APPV="3.0.2";
+const APPV="3.0.3";
 /* Turnito: logo del pin con reloj. Navidad sola del 1 al 31 de diciembre; con la temática de Boca, azul y amarillo */
 const LOGOS=window.__LOGOS,logoKind=window.__logoKind;
 const LOGO=()=>LOGOS[logoKind()];
@@ -1734,7 +1734,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-asgok]")){asgAc
   if(e.target.closest("[data-asgv]")){asgAck();location.hash="#horarios"}});
 
 /* --- Admin --- */
-var USERS=null,ADMS=new Set(),admQ="",admF="all",admSel=null,TG=null,tgUnsub=null,usersAt=0;
+var USERS=null,ADMS=new Set(),admQ="",admF="all",admSel=null,TG=null,tgUnsub=null,usersAt=0,admY=0;
 function admTab(){const a=document.querySelector('nav.tabs a[data-v="admin"]');const on=!!(ADM&&ME);if(a)a.hidden=!on;document.querySelector("nav.tabs").classList.toggle("six",on);
   const i=ORD.indexOf("admin");if(on&&i<0)ORD.push("admin");if(!on&&i>=0){ORD.splice(i,1);if(location.hash==="#admin")location.hash="#hoy"}}
 const isAdmU=u=>ADMS.has(String(u.email||"").trim().toLowerCase());
@@ -1774,10 +1774,10 @@ function renderAdmList(){const now=Date.now(),U=USERS||[];$("admNow").textConten
     const line=s.w?`<i class="dt g"></i><span class="g">Trabajando en ${esc(s.w.kiosk)} · ${esc(rng(s.w.start,s.w.end))}</span>`:s.n?`<i class="dt o"></i><span>Entra ${esc(s.n.start)} en ${esc(s.n.kiosk)}</span>`:ad?`<i class="dt"></i><span class="m">Admin · no se le asignan horarios</span>`:`<i class="dt"></i><span class="m">Hoy sin turno</span>`;
     return`<li><button type="button" class="urow" data-u="${esc(u.uid)}">${avHTML(u)}<span class="ui"><span class="un"><b>${esc(u.nombre)}</b> <small>· ${esc(u.legajo)}</small>${ad?`<em class="adb">Admin</em>`:""}${u.uid===ME.uid?`<em class="adb vos">Vos</em>`:""}</span><span class="ue">${esc(u.email||"")}</span><span class="us">${line}</span></span><svg class="car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button></li>`}).join(""):`<li class="empty">${q?"No hay usuarios que coincidan.":"No hay usuarios en esta lista."}</li>`}
 /* ficha de un usuario */
-function openFicha(uid){admSel=uid;TG=null;if(tgUnsub)tgUnsub();tgUnsub=null;const Z=FBX.F;
+function openFicha(uid){admY=window.scrollY;admSel=uid;TG=null;if(tgUnsub)tgUnsub();tgUnsub=null;const Z=FBX.F;
   tgUnsub=Z.onSnapshot(Z.doc(FBX.db,"usuarios",uid,"datos","turnos"),s=>{TG=asgView(shiftsFrom(s.exists()?s.data():{})).map(s=>({...s,...absT(s)})).sort((a,b)=>a.st-b.st);if(admSel===uid)renderFicha(true)},e=>{console.warn(e);TG=[];if(admSel===uid)renderFicha(true)});
   renderAdmin();window.scrollTo(0,0)}
-function closeFicha(){admSel=null;if(tgUnsub)tgUnsub();tgUnsub=null;TG=null;renderAdmin();window.scrollTo(0,0)}
+function closeFicha(){admSel=null;if(tgUnsub)tgUnsub();tgUnsub=null;TG=null;renderAdmin();window.scrollTo(0,admY)}
 const selU=()=>(USERS||[]).find(u=>u.uid===admSel);
 const canAsg=u=>u&&!isAdmU(u)&&u.uid!==ME.uid;
 function renderFicha(){const v=$("v-admin"),u=selU();if(!u){closeFicha();return}const ad=isAdmU(u),me=u.uid===ME.uid,ok=canAsg(u),now=Date.now(),t=todayStr();
@@ -2390,7 +2390,9 @@ addEventListener("touchend",endSw,{passive:true});addEventListener("touchcancel"
 window.__back=function(){try{const f=$("force");if(f&&f.offsetParent!==null)return true;
   if(!$("game").hidden){if(rankOpen()){rankClose();return true}$("gx").click();return true}
   const o=$("achO");if(!o.hidden){if(o.onclick)o.onclick();return true}
-  if(modal.classList.contains("on")){if(!modal.dataset.lock)close();return true}}catch(e){}return false};
+  if(modal.classList.contains("on")){if(!modal.dataset.lock)close();return true}
+  /* en Admin, si estás en el perfil de alguien, atrás vuelve a la lista */
+  if(admSel&&document.querySelector("#v-admin.on")){closeFicha();return true}}catch(e){}return false};
 function render(){renderHoy();renderHor();renderHoras();syncAlarms();achSoon()}
 function buzz(){if(S.vib===false)return;try{if(AND&&AND.vibrate){AND.vibrate(40);return}}catch(e){}try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
 let tt;function toast(m,act,fn){const t=$("toast");t.textContent=m;t.classList.toggle("act",!!act);if(act){const b=document.createElement("button");b.type="button";b.textContent=act;b.onclick=()=>{clearTimeout(tt);t.style.display="none";fn()};t.appendChild(b)}t.style.display="flex";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",act?6000:2600)}
@@ -2410,7 +2412,8 @@ const NEWS261=["La pantalla de carga ahora también tiene el logo de Turnito."];
 const NEWS30=["Cuentas de Google: entrás con tu Gmail y tus turnos, notas y ajustes quedan guardados en tu cuenta. Si cambiás de celu, no perdés nada.","Turno compartido: en Hoy ves con quién compartís turno en tu kiosco.","Turnos asignados: si te asignan horarios, te llegan solos con un aviso. Con un botón en Horarios marcás todos los cambios como vistos.","Ranking de Kiosco Match: de siempre y del mes.","Animaciones nuevas y la barra de arriba ahora es del color de la app."];
 const NEWS301=["Mejoras de rendimiento."];
 const NEWS302=["Pantalla de carga animada."];
-function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS302.concat(sv==="3.0.1"?[]:NEWS301,sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
+const NEWS303=["Correcciones menores."];
+function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS303.concat(sv==="3.0.2"?[]:NEWS302,sv==="3.0.1"||sv==="3.0.2"?[]:NEWS301,sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
 /* --- actualizaciones (solo Android) --- */
 const CANUPD=!!(AND&&AND.checkUpdate&&AND.downloadUpdate&&AND.versionCode);let updManual=false,updBusy=false;
 function checkUpd(manual){if(!CANUPD||updBusy)return;updManual=!!manual;if(manual)toast("Buscando actualizaciones…");try{AND.checkUpdate()}catch(e){}}
