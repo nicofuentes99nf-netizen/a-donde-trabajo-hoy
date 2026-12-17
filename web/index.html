@@ -763,7 +763,7 @@ sp.classList.add("spa","hold");document.addEventListener("DOMContentLoaded",func
 
 <script>
 {
-const APPV="3.0.5";
+const APPV="3.0.6";
 /* Turnito: logo del pin con reloj. Navidad sola del 1 al 31 de diciembre; con la temática de Boca, azul y amarillo */
 const LOGOS=window.__LOGOS,logoKind=window.__logoKind;
 const LOGO=()=>LOGOS[logoKind()];
@@ -946,6 +946,17 @@ const CDCAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 let CDH=LS_("adt.cdh")==="1";
 let DISM=[];try{DISM=JSON.parse(LS_("adt.dism")||"[]")||[]}catch(e){}
 const dism=k=>{DISM=DISM.concat(k).slice(-80);LS_("adt.dism",JSON.stringify(DISM));renderHoy()};
+/* 3.0.6: al tocar la X, la X gira y el cartel se achica hacia ella; los de abajo suben suave */
+function banOut(el,done){if(!el)return done();if(el.dataset.out)return;el.dataset.out="1";el.style.pointerEvents="none";
+  const A=[],x=el.querySelector(".bx");
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)A.push(el.animate([{opacity:1},{opacity:0}],{duration:150,fill:"forwards"}));
+  else{const cs=getComputedStyle(el),h=el.offsetHeight,r=el.getBoundingClientRect();
+    if(x){const xr=x.getBoundingClientRect();el.style.transformOrigin=(xr.left+xr.width/2-r.left)+"px "+(xr.top+xr.height/2-r.top)+"px";
+      A.push(x.animate([{transform:"rotate(0) scale(1)"},{transform:"rotate(90deg) scale(1.35)",offset:.5},{transform:"rotate(180deg) scale(.6)"}],{duration:320,easing:"ease-in-out",fill:"forwards"}))}
+    el.style.overflow="hidden";
+    A.push(el.animate([{transform:"scale(1)",opacity:1,borderRadius:cs.borderRadius},{transform:"scale(.98)",opacity:1,offset:.25},{transform:"scale(0)",opacity:0,borderRadius:"40px"}],{duration:360,easing:"cubic-bezier(.55,0,.8,.4)",fill:"forwards"}));
+    A.push(el.animate([{height:h+"px",marginBottom:cs.marginBottom,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom},{height:"0px",marginBottom:"0px",paddingTop:"0px",paddingBottom:"0px"}],{delay:240,duration:260,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"}))}
+  Promise.all(A.map(a=>a.finished)).then(done,done)}
 function bansHTML(){const now=Date.now(),t=todayStr(),out=[];const all=sorted();
   const B=(key,cls,icon,title,sub,btn)=>{if(DISM.includes(key))return;out.push(`<div class="ban ${cls}"><div class="bi">${icon}</div><div><b>${esc(title)}</b><span>${sub}</span>${btn||""}</div><button class="bx" data-bx="${esc(key)}" aria-label="Cerrar">×</button></div>`)};
   const cur=all.find(s=>s.st<=now&&now<s.en);
@@ -979,7 +990,7 @@ setInterval(()=>{const now=Date.now();let redo=false;document.querySelectorAll("
   if(++tick%30===0){autoMark();if(remindHTML()!==remindKey||bansHTML()!==bansKey)redo=true}if(redo)renderHoy()},1000);
 /* acciones del cartel de Hoy y avisos */
 document.addEventListener("click",e=>{
-  const x=e.target.closest("[data-bx]");if(x){dism(x.dataset.bx);return}
+  const x=e.target.closest("[data-bx]");if(x){banOut(x.closest(".ban"),()=>dism(x.dataset.bx));return}
   const ct=e.target.closest("[data-cdt]");if(ct){CDH=!CDH;LS_("adt.cdh",CDH?"1":"0");const cd=ct.closest(".cd");cd.classList.toggle("off",CDH);ct.setAttribute("aria-expanded",CDH?"false":"true");const lb=ct.querySelector("span");lb.textContent=CDH?"Cuenta regresiva":(cd.dataset.l||lb.textContent);return}
   const fi=e.target.closest("[data-fin]");if(fi){const s=shifts.find(z=>z.id===fi.dataset.fin);if(s){putShift({...s,done:true,auto:true});buzz();toast("Turno realizado: +"+fmtH(dur(s)));if(avReady())setTimeout(()=>sendAviso(s),700)}return}
   const tm=e.target.closest("[data-tm]");if(tm){const s=shifts.find(z=>z.id===tm.dataset.tm);if(s){putShift({...s,done:true});buzz();if(avReady())sendAviso(s);else{toast("Turno realizado: +"+fmtH(dur(s)));setTimeout(()=>{location.hash="#ajustes";setTimeout(()=>cfgAviso(),350)},900)}}return}
@@ -1745,7 +1756,7 @@ function asgBanHTML(btn){const L=asgNew();if(!L.length)return"";const nw=L.filte
   const ti=!ch?"Te asignaron "+plural(nw,"turno nuevo","turnos nuevos"):!nw?"Te cambiaron "+plural(ch,"turno","turnos"):"Te asignaron o cambiaron "+L.length+" turnos";
   const sub=daysTxt(L)+(L.some(s=>s.chg)?" Reemplazan lo que tenías cargado esos días.":"");
   return`<div class="ban v asgb"><div class="bi">${CAL}</div><div><b>${esc(ti)}</b><span>${esc(sub)}</span>${btn?`<br><button class="btn r" type="button" data-asgv>Ver mis horarios</button>`:""}</div><button class="bx" type="button" data-asgok aria-label="Cerrar">×</button></div>`}
-document.addEventListener("click",e=>{if(e.target.closest("[data-asgok]")){asgAck();return}
+document.addEventListener("click",e=>{const ok=e.target.closest("[data-asgok]");if(ok){banOut(ok.closest(".ban"),asgAck);return}
   if(e.target.closest("[data-asgv]")){asgAck();location.hash="#horarios"}});
 
 /* --- Admin --- */
@@ -2447,7 +2458,8 @@ const NEWS302=["Pantalla de carga animada."];
 const NEWS303=["Correcciones menores."];
 const NEWS304=["Cuenta regresiva desplegable en Hoy."];
 const NEWS305=["Sonidos en el juego."];
-function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS305.concat(sv==="3.0.4"?[]:NEWS304,sv==="3.0.3"||sv==="3.0.4"?[]:NEWS303,sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"?[]:NEWS302,sv==="3.0.1"||sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"?[]:NEWS301,sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
+const NEWS306=["Animación al cerrar las notificaciones."];
+function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS306.concat(sv==="3.0.5"?[]:NEWS305,sv==="3.0.4"||sv==="3.0.5"?[]:NEWS304,sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"?[]:NEWS303,sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"?[]:NEWS302,sv==="3.0.1"||sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"?[]:NEWS301,sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
 /* --- actualizaciones (solo Android) --- */
 const CANUPD=!!(AND&&AND.checkUpdate&&AND.downloadUpdate&&AND.versionCode);let updManual=false,updBusy=false;
 function checkUpd(manual){if(!CANUPD||updBusy)return;updManual=!!manual;if(manual)toast("Buscando actualizaciones…");try{AND.checkUpdate()}catch(e){}}
