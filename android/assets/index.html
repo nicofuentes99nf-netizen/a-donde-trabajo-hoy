@@ -696,6 +696,52 @@ nav.tabs.six a svg{width:22px;height:22px}
 #rankO .nm em{font:700 11px Barlow,sans-serif;font-style:normal;background:#6d28d9;color:#fff;border-radius:99px;padding:1px 7px;vertical-align:2px}
 #rankO .pt{font:800 24px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}#rankO li.me .pt{color:#6d28d9}.dark #rankO li.me .pt{color:#c4a5ff}
 #rankO .rkn{text-align:center;font-size:13px;color:#6b6480;margin:10px 0}#rankO .btn{width:100%}
+/* 3.1: rutas de flete asignadas */
+.rutb{align-items:center}.rutb .btn{flex:none;margin-top:0}.ban.v.rutb .bi{background:var(--red);color:#fff}
+.btn.rtw{position:relative;width:100%;margin:-8px 0 18px;background:var(--card);background:color-mix(in srgb,var(--tint) 16%,var(--bg));color:var(--tint)}
+.btn.rtw svg{width:20px;height:20px}
+.btn.rtw .nb{top:-8px;right:-4px}
+.rby{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin:-4px 0 10px}
+.rby svg{width:14px;height:14px;flex:none}
+.rnote{background:var(--card);background:color-mix(in srgb,var(--tint) 12%,var(--bg));color:var(--ink);border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:10px;white-space:pre-line}
+.rprog{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:13px;color:var(--mut)}
+.rprog .bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.rprog .bar i{display:block;height:100%;background:#16a34a;border-radius:99px;transition:width .4s}
+.rprog span{flex:none}
+.rfin{display:flex;gap:10px;align-items:center;background:#dcfce7;color:#14532d;border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.dark .rfin{background:rgba(22,163,74,.22);color:#bbf7d0}
+.rfin svg{width:24px;height:24px;flex:none}
+.rfin b{display:block;font-size:16px}.rfin span{font-size:13px}
+.stops.rs li{align-items:center;border-radius:12px;padding:4px 0}
+.stops.rs li.cur{background:var(--card);margin:0 -8px;padding:8px}
+.stops.rs li.hd div{opacity:.55}
+.stops.rs li.hd b{text-decoration:line-through}
+.num.ok{background:#16a34a;border-color:#16a34a;color:#fff}
+.num.ok svg{width:16px;height:16px}
+.nxt{display:block;font:800 11px/1.2 Barlow,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--tint)}
+.btn.hecha{flex:none;min-height:38px;padding:0 12px;background:#16a34a;color:#fff;font-size:14px}
+.btn.hecha svg{width:16px;height:16px}
+.rtime{flex:none;background:none;border:0;color:var(--mut);font:600 13px Barlow,sans-serif;padding:6px 4px;cursor:pointer}
+.segrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.rtk{background:var(--card);box-shadow:inset 0 0 0 2px var(--tint);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.rtk.fin{box-shadow:inset 0 0 0 2px #16a34a}
+.rtk .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rtk .t b{font:800 24px "Barlow Condensed",sans-serif}
+.rtk>small{display:block;color:var(--mut);font-size:14px;margin:2px 0 8px}
+.rst{display:inline-flex;align-items:center;gap:6px;font:700 13px Barlow,sans-serif;color:var(--mut);white-space:nowrap}
+.rst.g{color:#16a34a}.rst.g i{width:8px;height:8px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 4px rgba(22,163,74,.2)}
+.rst.f{color:#16a34a}.rst.f svg{width:15px;height:15px}
+.rwait{font-size:14px;color:var(--mut);margin:0 0 6px}
+.rwait b{color:var(--ink)}
+.rln{display:flex;gap:8px;align-items:center;font-size:14px;padding:5px 0;border-top:1px solid var(--line)}
+.rprog+.rln,.rwait+.rln{border-top:0}
+.rln .c{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 13px "Barlow Condensed",sans-serif;border:2px solid var(--line);color:var(--mut)}
+.rln .c.ok{background:#16a34a;border-color:#16a34a;color:#fff}.rln .c.ok svg{width:13px;height:13px}
+.rln .c.n{background:var(--red);border-color:var(--red);color:#fff}
+.rln b{flex:1;font-weight:600;min-width:0}
+.rln.hd b{color:var(--mut)}
+.rln em{font-style:normal;font-size:13px;color:var(--mut);flex:none}
+.rtk .acts{margin-top:10px}.rtk .acts .btn{flex:1;min-height:40px}
 </style>
 <script>
 (function(){var r=document.documentElement;try{var sb=window.Android&&Android.statusBarHeight?Android.statusBarHeight():0;if(sb>0)r.style.setProperty("--sbh",sb+"px")}catch(e){}function g(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
@@ -1070,7 +1116,7 @@ function bansHTML(){const now=Date.now(),t=todayStr(),out=[];const all=sorted();
   if(S.trash){const tr=trashAt(t);if(tr&&now>=tr.at&&now<Math.max(tr.s.en,tr.at+3*36e5))B("b:"+t,"g",TRASH,"Recordá sacar la basura: bolsa "+tr.bag,`Hoy pasa a las ${BASURA_H} h.${BASURA_EJEMPLO?" <i>(día de ejemplo)</i>":""}`)}
   for(const s of all){for(const n of (QN[s.id]||[])){const at=qnAt(s,n.at);if(at&&now>=at&&now<Math.max(s.en,at+2*36e5))B("n:"+n.id,"n",NOTE,n.t,`Nota de tu turno en ${esc(kn(s))}`)}}
   if(S.finish&&!S.autoDone){const f=all.filter(s=>!s.extra&&!s.done&&s.en<=now&&s.en>now-12*36e5).pop();if(f)B("f:"+f.id,"v",CHK,`¿Terminaste tu turno en ${kn(f)}?`,esc(hrs(f))+". Marcalo y se suman las horas.",`<br><button class="btn r" data-fin="${esc(f.id)}">${CHK} Marcar realizado</button>`)}
-  return asgBanHTML(true)+out.join("")}
+  return rutBanHTML()+asgBanHTML(true)+out.join("")}
 function francoLine(){const t=todayStr();for(let i=1;i<=60;i++){const d=addDays(t,i),a=absOf(d);if(!a||(a.t!=="franco"&&a.t!=="vacaciones"))continue;
     if(a.t==="vacaciones"){const p=absOf(addDays(d,-1));if(p&&p.t==="vacaciones")continue}
     const v=a.t==="vacaciones";if(i===1)return v?"🌴 Mañana empiezan tus vacaciones":"🙌 Mañana tenés franco";
@@ -1437,8 +1483,9 @@ function fromForm(){sheet.innerHTML=`<h3>¿Desde dónde salís?</h3><p class="su
   $("fMe").onclick=()=>{FL.from="";FL.opened=[];saveFL();rutaList()};$("fC").onclick=()=>rutaList();kPickBind("fK",k=>{if(k){FL.from=k.n;FL.opened=[];saveFL();rutaList()}})}
 /* Ordena las paradas para hacer el menor recorrido, siempre buscando antes de entregar.
    Hasta 9 viajes prueba todas las combinaciones posibles; con más, arma una buena y la va mejorando. */
-function planRuta(start){const T0=FL.trips.map(t=>({a:kio(t.a),b:kio(t.b),t})).filter(x=>x.a&&x.b&&x.a.lat!=null&&x.b.lat!=null),n=T0.length;
-  const pt=i=>i<0?start:(i%2?T0[i>>1].b:T0[i>>1].a),D=(i,j)=>{const a=pt(i),b=pt(j);return distM(a.lat,a.lng,b.lat,b.lng)};
+function planRuta(start,trips){const T0=(trips||FL.trips).map(t=>({a:kio(t.a),b:kio(t.b),t})).filter(x=>x.a&&x.b&&x.a.lat!=null&&x.b.lat!=null),n=T0.length;
+  /* sin punto de salida (start null), la ruta arranca en la parada que más convenga */
+  const pt=i=>i<0?start:(i%2?T0[i>>1].b:T0[i>>1].a),D=(i,j)=>{const a=pt(i),b=pt(j);if(!a||!b)return 0;return distM(a.lat,a.lng,b.lat,b.lng)};
   let order=[];
   if(n<=9){const P3=[1];for(let i=1;i<=n;i++)P3[i]=P3[i-1]*3;const NS=P3[n],M=2*n,dp=new Float64Array(NS*M).fill(1/0),par=new Int32Array(NS*M).fill(-1);
     for(let i=0;i<n;i++){dp[P3[i]*M+2*i]=D(-1,2*i)}
@@ -1450,7 +1497,7 @@ function planRuta(start){const T0=FL.trips.map(t=>({a:kio(t.a),b:kio(t.b),t})).f
     let best=cost(order),imp=true,it=0;while(imp&&it++<60){imp=false;for(let a=0;a<order.length;a++)for(let b=0;b<order.length;b++){if(a===b)continue;const o=order.slice(),[x]=o.splice(a,1);o.splice(b,0,x);if(!ok(o))continue;const c=cost(o);if(c<best-.5){best=c;order=o;imp=true}}}}
   /* paradas: se juntan las seguidas en el mismo kiosco */
   const stops=[];for(const i of order){const tr=T0[i>>1],k=pt(i),act={d:i%2===1,t:tr.t};const L=stops[stops.length-1];if(L&&L.k===k)L.acts.push(act);else stops.push({k,acts:[act]})}
-  let dist=0,prev=start;for(const s of stops){dist+=distM(prev.lat,prev.lng,s.k.lat,s.k.lng);prev=s.k}dist*=1.3;
+  let dist=0,prev=start||(stops[0]&&stops[0].k);for(const s of stops){dist+=distM(prev.lat,prev.lng,s.k.lat,s.k.lng);prev=s.k}dist*=1.3;
   return{stops,dist,walk:Math.round(dist/80),car:Math.round(dist/330)+stops.length}}
 let rWait=null;
 function rutaView(){const fk=FL.from&&kio(FL.from);let start=fk;
@@ -1459,7 +1506,7 @@ function rutaView(){const fk=FL.from&&kio(FL.from);let start=fk;
       $("rwK").onclick=fromForm;clearTimeout(rWait);
       const cb=st=>{LOC.cbs.delete(cb);clearTimeout(rWait);if(!modal.classList.contains("on")||!$("rwK"))return;if(st==="ok")rutaView();else{toast("No tengo tu ubicación: elegí de qué kiosco salís");fromForm()}};
       LOC.cbs.add(cb);rWait=setTimeout(()=>cb(LOC.pos?"ok":"no"),15000);if(LOC.on&&AND&&AND.locStart){try{AND.locStart()}catch(e){}}else locStart();return}}
-  const P=planRuta(start),S2=P.stops,nt=Math.ceil(S2.length/PER_TRAMO),car=FL.mode==="car";
+  const P=planRuta(start,FL.trips),S2=P.stops,nt=Math.ceil(S2.length/PER_TRAMO),car=FL.mode==="car";
   const act=a=>`<div class="sa"><span class="tg ${a.d?"d":"p"}">${a.d?"Entregar":"Buscar"}</span>${a.d?"de "+esc(kn({kiosk:a.t.a})):"para "+esc(kn({kiosk:a.t.b}))}${a.t.w?` · ${esc(a.t.w)}`:""}</div>`;
   const stopsH=S2.map((s,i)=>`<li><span class="num${s.acts.some(a=>a.d)?" f":""}">${i+1}</span><div><b>${esc(s.k.n)}</b><small>${esc(s.k.a)}</small>${s.acts.map(act).join("")}</div></li>`).join("");
   const tramos=nt>1?`<p class="pend">Google Maps acepta <b>hasta ${PER_TRAMO} paradas</b> por viaje, así que la ruta se parte en <b>${nt} tramos</b>. Hacé el primero y después abrí el siguiente.</p>`+[...Array(nt)].map((_,i)=>{const ss=S2.slice(i*PER_TRAMO,(i+1)*PER_TRAMO),op=FL.opened.includes(i),nx=!op&&[...Array(i)].every((_,j)=>FL.opened.includes(j));
@@ -1921,8 +1968,8 @@ function renderAdmList(){const now=Date.now(),U=USERS||[];$("admNow").textConten
 /* ficha de un usuario */
 function openFicha(uid){admY=window.scrollY;admSel=uid;TG=null;if(tgUnsub)tgUnsub();tgUnsub=null;const Z=FBX.F;
   tgUnsub=Z.onSnapshot(Z.doc(FBX.db,"usuarios",uid,"datos","turnos"),s=>{TGD=s.exists()?s.data().a||{}:{};TG=asgView(shiftsFrom(s.exists()?s.data():{})).map(s=>({...s,...absT(s)})).sort((a,b)=>a.st-b.st);if(admSel===uid)renderFicha(true)},e=>{console.warn(e);TG=[];if(admSel===uid)renderFicha(true)});
-  renderAdmin();window.scrollTo(0,0)}
-function closeFicha(){admSel=null;if(tgUnsub)tgUnsub();tgUnsub=null;TG=null;renderAdmin();window.scrollTo(0,admY)}
+  rutgListen(uid);renderAdmin();window.scrollTo(0,0)}
+function closeFicha(){admSel=null;if(tgUnsub)tgUnsub();tgUnsub=null;TG=null;rutgStop();renderAdmin();window.scrollTo(0,admY)}
 const selU=()=>(USERS||[]).find(u=>u.uid===admSel);
 const canAsg=u=>u&&!isAdmU(u)&&u.uid!==ME.uid;
 function renderFicha(){const v=$("v-admin"),u=selU();if(!u){closeFicha();return}const ad=isAdmU(u),me=u.uid===ME.uid,ok=canAsg(u),now=Date.now(),t=todayStr();
@@ -1937,8 +1984,11 @@ function renderFicha(){const v=$("v-admin"),u=selU();if(!u){closeFicha();return}
     ${me?`<div class="anote"><b>Sos vos</b>Tus turnos los cargás desde Horarios, como siempre.</div>`:""}
     ${hero}
     <div class="aacts"><button type="button" class="btn r" id="afA" ${ok?"":"disabled"}>+ Asignar horarios</button>${ok?`<button type="button" class="btn o" id="afX">${XLS} Excel</button>`:""}</div>
+    ${ok?`<button type="button" class="btn rtw" id="afR" data-nbk="adm-ruta">${TRUCK} Asignar ruta de flete${nbHTML("adm-ruta")}</button>`:""}
+    ${rutgHTML(ok)}
     ${up.length?`<h2 class="sh2">Sus próximos turnos</h2><ul class="next">${up.map(s=>admRow(s,ok)).join("")}</ul>`:TG?`<p class="empty">No tiene turnos próximos cargados.</p>`:""}`;
-  $("afB").onclick=closeFicha;if(ok){$("afA").onclick=()=>openAsg(u,"one");$("afX").onclick=()=>openAsg(u,"xls")}
+  $("afB").onclick=closeFicha;if(ok){$("afA").onclick=()=>openAsg(u,"one");$("afX").onclick=()=>openAsg(u,"xls");$("afR").onclick=()=>openRutAsg(u)}
+  rutgWire(u);
   v.querySelectorAll("[data-aed]").forEach(b=>b.onclick=()=>admEdit(u,b.dataset.aed))}
 function admRow(s,ok){const k=kio(s.kiosk),d=pd(s.date),t=todayStr();
   return`<li class="row${s.date===t?" today":""}${s.asg?" asg":""}"><div class="d"><small>${DIAS[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b><small>${MES[d.getUTCMonth()]}</small></div><div class="m"><b>${esc(k?k.n:s.kiosk)}${s.asg?`<span class="tag asg">Asignado</span>`:""}${s.extra?`<span class="tag">Extra</span>`:""}</b><span>${esc(hrs(s))}</span></div>${ok?`<button class="iconb ed" type="button" data-aed="${esc(s.id)}" aria-label="Editar este turno">${PEN}</button>`:""}</li>`}
@@ -2083,10 +2133,158 @@ function openRank(w){if(!ME){toast("Entrá con tu cuenta para ver el ranking");r
 function rankClose(){const o=$("rankO");if(o){o.hidden=true;o.innerHTML=""}}
 const rankOpen=()=>{const o=$("rankO");return!!(o&&!o.hidden)};
 
+/* ====== 3.1: rutas de flete asignadas por un admin ======
+   Cada ruta es un documento en usuarios/{uid}/rutas/{id}: d (día), hr (hora), m (walk o car), n (nota),
+   t (viajes: a = de dónde, b = a dónde, w = qué lleva), by (quién la asignó), o (paradas en orden) y h (paradas hechas).
+   El admin la crea, la edita y la cancela. El celu del empleado arma el orden la primera vez que la abre
+   (desde donde esté) y después solo marca las paradas hechas. Las rutas de días que ya pasaron se borran solas. */
+var RUT={},rutUnsub=null,RUTG=null,rutgUnsub=null;
+let RUTM={};try{RUTM=JSON.parse(LS_("adt.rutm")||"{}")||{}}catch(e){}
+const rutTitle=r=>{const t=todayStr();return r.d===t?"Ruta de hoy":r.d===addDays(t,1)?"Ruta de mañana":"Ruta del "+dlabel(r.d)};
+const rutWhen=r=>rel(r.d)+" a las "+r.hr;
+const rutH=r=>r.h||{};
+const rutNHechas=r=>Object.keys(rutH(r)).filter(k=>r.o&&+k<r.o.length).length;
+const rutDone=r=>!!(r.o&&r.o.length&&rutNHechas(r)>=r.o.length);
+const rutNext=r=>{if(!r.o)return-1;for(let i=0;i<r.o.length;i++)if(!(i in rutH(r)))return i;return-1};
+const rutMode=r=>RUTM[r.id]||r.m||"walk";
+const rutSort=(a,b)=>(a.d+a.hr)<(b.d+b.hr)?-1:(a.d+a.hr)>(b.d+b.hr)?1:0;
+/* qué se hace en una parada: "Buscar", "Entregar" o "Buscar y entregar" */
+const rutVerb=s=>(s.p||[]).length&&(s.e||[]).length?"Buscar y entregar":(s.e||[]).length?"Entregar":"Buscar";
+function rutActs(r,s){const T=r.t||[],out=[];
+  for(const i of s.p||[]){const x=T[i];if(x)out.push(`<div class="sa"><span class="tg p">Buscar</span>para ${esc(kn({kiosk:x.b}))}${x.w?` · ${esc(x.w)}`:""}</div>`)}
+  for(const i of s.e||[]){const x=T[i];if(x)out.push(`<div class="sa"><span class="tg d">Entregar</span>de ${esc(kn({kiosk:x.a}))}${x.w?` · ${esc(x.w)}`:""}</div>`)}
+  return out.join("")}
+/* arma el orden (se guarda en la ruta para que el admin vea lo mismo) */
+function rutPlan(r,start){const T=r.t||[],P=planRuta(start,T),o=[],used=new Set();
+  for(const s of P.stops){const st={k:s.k.n,p:[],e:[]};for(const a of s.acts){const i=T.indexOf(a.t);used.add(i);(a.d?st.e:st.p).push(i)}o.push(st)}
+  /* los viajes con un kiosco sin ubicación van al final, en el orden en que se cargaron */
+  T.forEach((x,i)=>{if(used.has(i))return;o.push({k:kn({kiosk:x.a}),p:[i],e:[]},{k:kn({kiosk:x.b}),p:[],e:[i]})});
+  return o}
+/* distancia y tiempo de lo que falta (desde la próxima parada) */
+function rutLeft(r){const L=(r.o||[]).slice(Math.max(0,rutNext(r))).map(s=>kio(s.k)).filter(k=>k&&k.lat!=null);let d=0;
+  for(let i=1;i<L.length;i++)d+=distM(L[i-1].lat,L[i-1].lng,L[i].lat,L[i].lng);d*=1.3;
+  return{walk:Math.round(d/80),car:Math.round(d/330)+L.length,dist:d}}
+const rutRef=(uid,id)=>FBX.F.doc(FBX.db,"usuarios",uid,"rutas",id);
+
+/* --- empleado: escucha sus rutas --- */
+function rutStart(fb,uid){if(rutUnsub)return;const Z=fb.F;
+  rutUnsub=Z.onSnapshot(Z.collection(fb.db,"usuarios",uid,"rutas"),{includeMetadataChanges:false},snap=>{const R={},t=todayStr(),old=[];
+    snap.forEach(x=>{const r={id:x.id,...x.data()};if(r.d<t)old.push(x.ref);else R[x.id]=r});RUT=R;
+    /* las de días que ya pasaron se borran (si no hay internet, se intenta la próxima vez) */
+    if(old.length&&!snap.metadata.fromCache){const bt=Z.writeBatch(fb.db);old.slice(0,50).forEach(x=>bt.delete(x));bt.commit().catch(e=>console.warn(e))}
+    renderHoy();rutRefresh()},e=>console.warn(e))}
+function rutBanHTML(){const t=todayStr();return Object.values(RUT||{}).filter(r=>r.d>=t&&!rutDone(r)).sort(rutSort).map(r=>{
+    const n=r.o?r.o.length:0,hd=rutNHechas(r),hoy=r.d===t;
+    const sub=rutWhen(r)+" · "+(r.o?(hd?hd+" de "+plural(n,"parada hecha","paradas hechas"):plural(n,"parada","paradas")):plural((r.t||[]).length,"viaje","viajes"));
+    return`<div class="ban v rutb"><div class="bi">${TRUCK}</div><div><b>${hoy?(hd?"Seguí tu ruta de flete":"Tenés una ruta de flete"):"Te asignaron una ruta de flete"}</b><span>${esc(sub)}</span></div><button class="btn r" type="button" data-rutv="${esc(r.id)}">Ver ruta</button></div>`}).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-rutv]");if(b)rutOpen(b.dataset.rutv,true)});
+let rutOpenId=null,rutWaitT=null;
+function rutRefresh(){if(!rutOpenId||!modal.classList.contains("on")||sheet.dataset.rut!==rutOpenId)return;if(!RUT[rutOpenId]){close();toast("Un admin canceló esta ruta");rutOpenId=null;return}if(!RUT[rutOpenId].o){rutOpen(rutOpenId,false);return}rutView2(false)}
+function rutOpen(id,first){const r=RUT[id];if(!r){toast("Esta ruta ya no está");return}rutOpenId=id;
+  if(first)openSheet(`<h3>${esc(rutTitle(r))}</h3>`);sheet.dataset.rut=id;
+  if(r.o){rutView2(true);return}
+  /* primera vez: se ordena desde donde estás (si no hay ubicación en 15 segundos, desde la parada que más convenga) */
+  const go=pos=>{clearTimeout(rutWaitT);if(!$("v-kioscos").classList.contains("on"))locStop();const r2=RUT[id];if(!r2||sheet.dataset.rut!==id||!modal.classList.contains("on"))return;if(r2.o){rutView2(true);return}
+    const o=rutPlan(r2,pos?{lat:pos.lat,lng:pos.lng}:null);r2.o=o;
+    FBX.F.updateDoc(rutRef(ME.uid,id),{o}).catch(e=>console.warn(e));rutView2(true)};
+  if(LOC.pos&&Date.now()-LOC.pos.t<10*6e4){go(LOC.pos);return}
+  sheet.innerHTML=`<h3>${esc(rutTitle(r))}</h3><div class="near wait" style="margin:10px 0"><span class="nl">${TARGET} Ordenando la ruta desde donde estás…</span><i></i><i></i></div><p class="note">Si no encontramos tu ubicación, la ordenamos igual.</p>`;
+  const cb=st=>{LOC.cbs.delete(cb);go(st==="ok"?LOC.pos:null)};LOC.cbs.add(cb);rutWaitT=setTimeout(()=>{LOC.cbs.delete(cb);go(LOC.pos)},15000);
+  if(LOC.on&&AND&&AND.locStart){try{AND.locStart()}catch(e){}}else locStart()}
+function rutView2(top){const r=RUT[rutOpenId];if(!r||!r.o)return;const o=r.o,H=rutH(r),nx=rutNext(r),hd=rutNHechas(r),car=rutMode(r)==="car",lf=rutLeft(r),done=rutDone(r);
+  const by=r.by&&r.by.n?esc(r.by.n)+(r.by.l?" · "+esc(r.by.l):""):"un admin";
+  const st=o.map((s,i)=>{const k=kio(s.k),ok=i in H,cur=i===nx;const del=(s.e||[]).length>0;
+    return`<li class="${ok?"hd":""}${cur?" cur":""}"><span class="num${ok?" ok":del?" f":""}">${ok?CHK2:i+1}</span><div>${cur?`<span class="nxt">Próxima</span>`:""}<b>${esc(k?k.n:s.k)}</b><small>${esc(k?k.a:"")}</small>${rutActs(r,s)}</div>${ok?`<button type="button" class="rtime" data-ru="${i}" aria-label="Desmarcar">${esc(hhmm(H[i]))}</button>`:cur?`<button type="button" class="btn hecha" data-rh="${i}">${CHK2} Hecha</button>`:""}</li>`}).join("");
+  const segN=nx<0?0:Math.min(PER_TRAMO,o.length-nx);
+  sheet.innerHTML=`<div class="rh"><h3>${esc(rutTitle(r))}</h3><div class="seg" id="ruMode"><button type="button" data-m="walk" class="${car?"":"on"}">${WALK} Caminando</button><button type="button" data-m="car" class="${car?"on":""}">${CAR} En auto</button></div></div>
+    <p class="rby">${LOCKI} Asignada por ${by} · no se puede editar</p>
+    ${r.n?`<div class="rnote"><b>Nota:</b> ${esc(r.n)}</div>`:""}
+    <div class="rprog"><div class="bar"><i style="width:${o.length?hd/o.length*100:0}%"></i></div><span>${hd} de ${plural(o.length,"parada","paradas")}${done?"":` · faltan ~${fmtMin(car?lf.car:lf.walk)} ${car?"en auto":"caminando"}`}</span></div>
+    ${done?`<div class="rfin">${CHK2}<div><b>¡Terminaste la ruta!</b><span>Ya le aparece al admin. La ruta se borra sola mañana.</span></div></div>`:""}
+    <ul class="stops rs">${st}</ul>
+    ${done?"":`<button type="button" class="btn r wide" id="ruMaps">${MAPI} ${hd?"Seguir en Google Maps":"Abrir en Google Maps"}</button><p class="note" style="text-align:center">${o.length-nx>PER_TRAMO?`Maps abre las próximas ${PER_TRAMO} paradas. Cuando las hagas, tocá de nuevo para seguir.`:hd?"Maps arranca desde la próxima parada.":"Maps arranca desde donde estés."}</p>`}
+    <div class="acts"><button type="button" class="btn o" id="ruC">Cerrar</button></div>`;
+  if(top)sheet.scrollTop=0;
+  $("ruC").onclick=()=>{rutOpenId=null;close()};
+  $("ruMode").onclick=e=>{const b=e.target.closest("[data-m]");if(!b||rutMode(r)===b.dataset.m)return;RUTM[r.id]=b.dataset.m;
+    for(const k of Object.keys(RUTM))if(!RUT[k])delete RUTM[k];LS_("adt.rutm",JSON.stringify(RUTM));rutView2(false)};
+  if($("ruMaps"))$("ruMaps").onclick=()=>{const ss=o.slice(nx,nx+segN).map(s=>kio(s.k)).filter(Boolean);if(!ss.length)return;
+    const u=new URLSearchParams({api:"1"});u.set("destination",addrQ(ss[ss.length-1]));if(ss.length>1)u.set("waypoints",ss.slice(0,-1).map(addrQ).join("|"));u.set("travelmode",car?"driving":"walking");
+    openExt("https://www.google.com/maps/dir/?"+u.toString())};
+  sheet.querySelectorAll("[data-rh]").forEach(b=>b.onclick=()=>rutMark(r,+b.dataset.rh,true));
+  sheet.querySelectorAll("[data-ru]").forEach(b=>b.onclick=()=>rutMark(r,+b.dataset.ru,false))}
+function rutMark(r,i,on){const Z=FBX.F,ref=rutRef(ME.uid,r.id);r.h={...rutH(r)};
+  if(on)r.h[i]=Date.now();else delete r.h[i];
+  Z.updateDoc(ref,{["h."+i]:on?r.h[i]:Z.deleteField()}).catch(e=>{console.warn(e);toast("No se pudo guardar. Revisá tu internet.")});
+  buzz();rutView2(false);renderHoy();
+  if(on&&rutDone(r))toast("¡Terminaste la ruta!");
+  else if(on)toast("Parada hecha","Deshacer",()=>rutMark(r,i,false))}
+
+/* --- admin: rutas de un usuario en su ficha --- */
+function rutgListen(uid){rutgStop();RUTG=null;const Z=FBX.F;
+  rutgUnsub=Z.onSnapshot(Z.collection(FBX.db,"usuarios",uid,"rutas"),snap=>{const t=todayStr(),L=[],old=[];
+    snap.forEach(x=>{const r={id:x.id,...x.data()};if(r.d<t)old.push(x.ref);else L.push(r)});RUTG=L.sort(rutSort);
+    if(old.length&&!snap.metadata.fromCache){const bt=Z.writeBatch(FBX.db);old.slice(0,50).forEach(x=>bt.delete(x));bt.commit().catch(e=>console.warn(e))}
+    if(admSel===uid)renderFicha(true)},e=>{console.warn(e);RUTG=[];if(admSel===uid)renderFicha(true)})}
+function rutgStop(){if(rutgUnsub)rutgUnsub();rutgUnsub=null;RUTG=null}
+function rutgHTML(ok){if(!RUTG||!RUTG.length)return"";
+  return`<h2 class="sh2">Rutas de flete</h2>`+RUTG.map(r=>{const o=r.o,H=rutH(r),nx=rutNext(r),hd=rutNHechas(r),done=rutDone(r);
+    const est=done?`<span class="rst f">${CHK2} Terminada</span>`:hd?`<span class="rst g"><i></i>En curso</span>`:`<span class="rst">Sin empezar</span>`;
+    const body=o?`<div class="rprog"><div class="bar"><i style="width:${o.length?hd/o.length*100:0}%"></i></div><span>${hd} de ${plural(o.length,"parada","paradas")}</span></div>`+
+        o.map((s,i)=>{const ok=i in H,cur=i===nx;return`<div class="rln${ok?" hd":""}"><span class="c${ok?" ok":cur?" n":""}">${ok?CHK2:i+1}</span><b>${rutVerb(s)} en ${esc(kn({kiosk:s.k}))}</b><em>${ok?esc(hhmm(H[i])):cur?"Próxima":""}</em></div>`}).join("")
+      :`<p class="rwait">Todavía no la abrió. El orden se arma cuando la abre, desde donde esté.</p>`+(r.t||[]).map((x,i)=>`<div class="rln"><span class="c">${i+1}</span><b>${esc(kn({kiosk:x.a}))} → ${esc(kn({kiosk:x.b}))}</b><em>${esc(x.w||"")}</em></div>`).join("");
+    return`<div class="rtk${done?" fin":""}"><div class="t"><b>${esc(rutTitle(r))}</b>${est}</div><small>${esc(dlabel(r.d))} · desde las ${esc(r.hr)} · ${r.m==="car"?"en auto":"caminando"}</small>${r.n?`<p class="rwait"><b>Nota:</b> ${esc(r.n)}</p>`:""}${body}
+      ${ok?(done?`<p class="rwait" style="margin-top:8px">Se borra sola mañana.</p>`:`<div class="acts"><button type="button" class="btn o" data-rue="${esc(r.id)}">Editar ruta</button><button type="button" class="btn o" data-ruc="${esc(r.id)}">Cancelar ruta</button></div>`):""}</div>`}).join("")}
+function rutgWire(u){const v=$("v-admin");
+  v.querySelectorAll("[data-rue]").forEach(b=>b.onclick=()=>{const r=(RUTG||[]).find(x=>x.id===b.dataset.rue);if(r)openRutAsg(u,r)});
+  v.querySelectorAll("[data-ruc]").forEach(b=>b.onclick=()=>{const r=(RUTG||[]).find(x=>x.id===b.dataset.ruc);if(!r)return;
+    openSheet(`<h3>¿Cancelar la ruta?</h3><p>Se borra la ruta del ${esc(dlabel(r.d))} y a ${esc(fname(u.nombre))} le desaparece de la app.</p><div class="acts"><button type="button" class="btn o" id="nc">Volver</button><button type="button" class="btn danger" id="ny">Cancelar ruta</button></div>`);
+    $("nc").onclick=close;$("ny").onclick=async()=>{const y=$("ny");y.disabled=true;y.textContent="Cancelando…";
+      try{await withTO(FBX.F.deleteDoc(rutRef(u.uid,r.id)),20000);close();toast("Ruta cancelada")}catch(e){console.warn(e);y.disabled=false;y.textContent="Probar de nuevo";toast(asgErr(e))}}})}
+/* hoja para asignar o editar una ruta */
+function openRutAsg(u,r){const t=todayStr(),nm=fname(u.nombre);
+  const st=r?{d:r.d,hr:r.hr,m:r.m||"walk",n:r.n||"",t:(r.t||[]).map(x=>({...x}))}:{d:t,hr:"10:00",m:"walk",n:"",t:[]};
+  const t0=JSON.stringify(st.t);
+  const rd=()=>{if($("ruD"))st.d=$("ruD").value;if($("ruH"))st.hr=$("ruH").value;if($("ruN"))st.n=$("ruN").value.trim()};
+  const paint=()=>{sheet.innerHTML=`<h3>${r?"Editar ruta":"Asignar ruta"}</h3><p class="sub">A <b>${esc(u.nombre)} · ${esc(u.legajo)}</b></p>
+    <form class="f" id="ruF"><div class="two"><label>Día<input type="date" id="ruD" required min="${t}" value="${esc(st.d)}"></label><label>Desde las<input type="time" id="ruH" required value="${esc(st.hr)}"></label></div>
+    <label style="margin-bottom:-4px">Viajes</label>
+    ${st.t.length?`<ul class="trips">${st.t.map((x,i)=>`<li><span class="num">${i+1}</span><div><b>${esc(kn({kiosk:x.a}))} <span class="arr">→</span> ${esc(kn({kiosk:x.b}))}</b>${x.w?`<small>${esc(x.w)}</small>`:""}</div><button type="button" class="iconb" data-te="${i}" aria-label="Editar viaje">${PEN}</button><button type="button" class="iconb" data-td="${i}" aria-label="Borrar viaje">×</button></li>`).join("")}</ul>`:""}
+    <button type="button" class="addt" id="ruAdd" style="margin:0">+ Agregar viaje</button>
+    <div class="segrow"><span>¿Cómo va?</span><div class="seg" id="ruM"><button type="button" data-m="walk" class="${st.m==="car"?"":"on"}">${WALK} Caminando</button><button type="button" data-m="car" class="${st.m==="car"?"on":""}">${CAR} En auto</button></div></div>
+    <label><span>Nota para ${esc(nm)} <span class="opt2">(opcional)</span></span><textarea id="ruN" rows="2" maxlength="200" placeholder="Ej: las cajas están en el depósito del fondo">${esc(st.n)}</textarea></label>
+    ${r&&r.o&&rutNHechas(r)?`<p class="note" style="margin:0">Si cambiás los viajes, la ruta se vuelve a ordenar y se borran las paradas que ya marcó.</p>`:""}
+    <div class="acts"><button type="button" class="btn o" id="ruX">Cancelar</button><button class="btn r" id="ruGo">${r?"Guardar cambios":"Asignar ruta"}</button></div></form>`;sheet.scrollTop=0;
+    $("ruX").onclick=close;$("ruAdd").onclick=()=>{rd();trip()};
+    $("ruM").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;rd();st.m=b.dataset.m;paint()};
+    sheet.querySelectorAll("[data-te]").forEach(b=>b.onclick=()=>{rd();trip(+b.dataset.te)});
+    sheet.querySelectorAll("[data-td]").forEach(b=>b.onclick=()=>{rd();st.t.splice(+b.dataset.td,1);paint()});
+    $("ruF").onsubmit=e=>{e.preventDefault();rd();save()}};
+  const trip=ei=>{const x=ei!=null?st.t[ei]:null;
+    sheet.innerHTML=`<h3>${x?"Editar viaje":"Nuevo viaje"}</h3><p class="sub">Elegí de dónde saca y a dónde lo lleva.</p><form class="f" id="tf">
+    <label>Pasa a buscar en</label>${kPickHTML("tA",x&&x.a,"Buscar kiosco o calle…")}<div class="tarr">↓</div>
+    <label>Lo lleva a</label>${kPickHTML("tB",x&&x.b,"Buscar kiosco o calle…")}
+    <label><span>¿Qué lleva? <span class="opt2">(opcional)</span></span><input id="tW" maxlength="60" placeholder="Ej: 2 cajas de bebidas" value="${esc(x?x.w:"")}"></label>
+    <div class="acts"><button type="button" class="btn o" id="tC">Volver</button><button class="btn r">${x?"Guardar":"Agregar viaje"}</button></div></form>`;sheet.scrollTop=0;
+    kPickBind("tA",k=>{if(k&&!$("tB").dataset.v){const i=$("tB").querySelector("input");i&&i.focus()}});kPickBind("tB");
+    if(!x)setTimeout(()=>{const i=$("tA").querySelector("input");i&&i.focus()},80);
+    $("tC").onclick=paint;
+    $("tf").onsubmit=e=>{e.preventDefault();const a=$("tA").dataset.v,b=$("tB").dataset.v;if(!a){toast("Elegí de qué kiosco saca");return}if(!b){toast("Elegí a qué kiosco lo lleva");return}if(a===b){toast("Es el mismo kiosco: elegí otro destino");return}
+      const it={a,b,w:$("tW").value.trim()};if(x)st.t[ei]=it;else st.t.push(it);paint()}};
+  const save=async()=>{if(!st.d||!st.hr){toast("Completá el día y la hora");return}if(st.d<t){toast("Elegí un día de hoy en adelante");return}
+    if(!st.t.length){toast("Agregá al menos un viaje");return}if(st.t.length>30){toast("Como mucho 30 viajes por ruta");return}
+    const b=$("ruGo");b.disabled=true;b.textContent=r?"Guardando…":"Asignando…";const Z=FBX.F,d=FBX.db;
+    const data={d:st.d,hr:st.hr,m:st.m,n:st.n.slice(0,200),t:st.t.map(x=>({a:x.a,b:x.b,w:x.w||""})),by:{n:ME.nombre,l:ME.legajo},at:Z.serverTimestamp()};
+    try{if(r){const up={...data};if(JSON.stringify(st.t)!==t0){up.o=Z.deleteField();up.h=Z.deleteField()}await withTO(Z.updateDoc(rutRef(u.uid,r.id),up),20000)}
+      else await withTO(Z.setDoc(Z.doc(Z.collection(d,"usuarios",u.uid,"rutas")),data),20000);
+      close();buzz();toast(r?"Ruta guardada":"Listo: ruta asignada a "+fname(u.nombre))}
+    catch(e){console.warn(e);b.disabled=false;b.textContent="Probar de nuevo";toast(asgErr(e))}};
+  openSheet("");paint()}
+
 /* arranque: se llama cuando ya hay cuenta y sincronización */
 /* si sos admin se mira una vez por día; también al entrar a Configuración o a Admin (cada 2 min como mucho) */
 function admMaybe(ms){if(FBX&&Date.now()-(+LS_("adt.admAt")||0)>ms)admCheck(FBX)}
-function acctExtras(fb,uid){FBX=fb;admMaybe(864e5);admTab();dirEnsure();
+function acctExtras(fb,uid){FBX=fb;admMaybe(864e5);admTab();dirEnsure();rutStart(fb,uid);
   if(+S.gameBest>0&&LS_("adt.rkUp")!==uid)rankSubmit(+S.gameBest,true).then(()=>LS_("adt.rkUp",uid)).catch(()=>{})}
 /* directorio para la pestaña Admin: se anota una vez (y cuando cambia el nombre) */
 function dirEnsure(){try{if(!CL||!ME||!ME.email)return;const k=[ME.uid,ME.nombre,ME.legajo,ME.email].join("|");if(LS_("adt.dir")===k)return;const Z=CL.fb.F;
@@ -2126,6 +2324,7 @@ function acctDeleteAsk(){
     try{const fb=await fbLoad(),F=fb.F,d=fb.db,u=fb.auth.currentUser;if(!u)throw{code:"sin-sesion"};
       await fbReauth(fb,u);
       const base="usuarios/"+u.uid;
+      {const rs=await F.getDocs(F.collection(d,base+"/rutas"));if(!rs.empty){const bt=F.writeBatch(d);rs.forEach(x=>bt.delete(x.ref));await bt.commit()}}
       {const bt=F.writeBatch(d);bt.delete(F.doc(d,base+"/datos/turnos"));bt.delete(F.doc(d,base+"/datos/app"));
         bt.set(F.doc(d,"directorio","usuarios"),{[u.uid]:F.deleteField()},{merge:true});
         for(const id of Object.keys(AGW))bt.set(F.doc(d,"agenda",id),{d:id.split("_")[0],k:AGW[id].k,[u.uid]:F.deleteField()},{merge:true});await bt.commit()}
@@ -2714,7 +2913,7 @@ genFixed();autoMark();
 route(startV);render();renderChips();renderK();
 $("sync").textContent=AND?"Guardado en este celular":"Guardado en este dispositivo";
 window.__adtResume=()=>{takeDone();genFixed();autoMark();render()};
-window.__adtT={putShift,delShift,cfgPerfil,rankAfter,openRank,openGame:()=>openGame(),get shifts(){return shifts},get S(){return S},get NOTES(){return NOTES},get AGC(){return AGC}};
+window.__adtT={putShift,delShift,cfgPerfil,rankAfter,openRank,openGame:()=>openGame(),get shifts(){return shifts},get S(){return S},get NOTES(){return NOTES},get AGC(){return AGC},get RUT(){return RUT}};
 /* ===== animaciones (3.0) ===== */
 {const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';

@@ -96,5 +96,26 @@ await t("Puntaje imposible rechazado", no(setDoc(doc(C,"ranking","caro"),{nombre
 await t("Legajo ajeno en el ranking rechazado", no(setDoc(doc(C,"rankingMes/2026-12/puntajes/caro"),{nombre:"Caro",legajo:"1751",puntos:10})));
 await t("Puntaje del mes", ok(setDoc(doc(C,"rankingMes/2026-12/puntajes/caro"),{nombre:"Caro",legajo:"2611",puntos:700})));
 await t("Caro no escribe el puntaje de Beto", no(setDoc(doc(C,"ranking","beto"),{nombre:"Beto",legajo:"1751",puntos:10})));
+// rutas de flete asignadas (3.1)
+const R={d:"2099-12-20",hr:"10:00",m:"walk",n:"",t:[{a:"Loteria",b:"Peatonal",w:""}],by:{n:"Beto",l:"1751"}};
+const BR=doc(B,"usuarios/caro/rutas/r1"),CR=doc(C,"usuarios/caro/rutas/r1");
+await t("Caro no se asigna una ruta", no(setDoc(doc(C,"usuarios/caro/rutas/r0"),R)));
+await t("Beto (admin) asigna una ruta a Caro", ok(setDoc(BR,R)));
+await t("Ruta sin viajes, rechazada", no(setDoc(doc(B,"usuarios/caro/rutas/r2"),{...R,t:[]})));
+await t("Ruta con campos raros, rechazada", no(setDoc(doc(B,"usuarios/caro/rutas/r2"),{...R,x:1})));
+await t("Ruta con modo raro, rechazada", no(setDoc(doc(B,"usuarios/caro/rutas/r2"),{...R,m:"bici"})));
+await t("Beto no asigna rutas a otro admin", no(setDoc(doc(B,"usuarios/dani/rutas/r1"),R)));
+await t("Beto no se asigna rutas a sí mismo", no(setDoc(doc(B,"usuarios/beto/rutas/r1"),R)));
+await t("Caro lee su ruta", ok(getDoc(CR)));
+await t("Ana no lee la ruta de Caro", no(getDoc(doc(ctx("ana2"),"usuarios/caro/rutas/r1"))));
+await t("Caro guarda el orden de las paradas", ok(updateDoc(CR,{o:[{k:"Loteria",p:[0],e:[]},{k:"Peatonal",p:[],e:[0]}]})));
+await t("Caro marca una parada hecha", ok(updateDoc(CR,{"h.0":1766050000000})));
+await t("Caro no cambia los viajes", no(updateDoc(CR,{t:[{a:"Sacoa",b:"Peatonal",w:""}]})));
+await t("Caro no cambia el día", no(updateDoc(CR,{d:"2099-12-21"})));
+await t("Beto (admin) edita la ruta y reinicia el avance", ok(updateDoc(BR,{hr:"11:00",o:deleteField(),h:deleteField()})));
+await t("Beto (admin) lee la ruta", ok(getDoc(BR)));
+await t("Beto (admin) cancela la ruta", ok(deleteDoc(BR)));
+await setDoc(BR,R);
+await t("Caro borra una ruta vieja", ok(deleteDoc(CR)));
 console.log(`${n-fail}/${n} pruebas pasaron`);
 await env.cleanup(); process.exit(fail?1:0);

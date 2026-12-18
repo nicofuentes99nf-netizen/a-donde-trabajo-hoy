@@ -1,6 +1,6 @@
 rules_version = '2';
 // Reglas de la base de Turnito (versión 3.0: cuentas, legajo, perfil, sincronización,
-// turnos compartidos, turnos asignados por admins y ranking del juego).
+// turnos compartidos, turnos asignados por admins y ranking del juego; 3.1: rutas de flete asignadas).
 // Pensadas para unos 2000 usuarios en el plan gratis: pocos documentos grandes en vez de muchos chicos.
 // Se copian a mano en Firebase → Firestore Database → Reglas → Publicar.
 service cloud.firestore {
@@ -50,6 +50,31 @@ service cloud.firestore {
             && !changed().hasAny(['a']))
           || (nombre == 'turnos' && adminOver(uid) && changed().hasOnly(['a', 't']) && soloBorraPropios());
         allow delete: if isMe(uid);
+      }
+
+      // Rutas de flete asignadas por un admin (3.1): un documento por ruta.
+      // El admin la crea, la cambia y la cancela. El dueño solo guarda el orden de las paradas (o, lo arma
+      // su celu la primera vez que la abre) y las paradas que hizo (h). Las de días que ya pasaron las borra
+      // la app del dueño o la del admin.
+      function rutaOk(d) {
+        return d.keys().hasOnly(['d', 'hr', 'm', 'n', 't', 'by', 'o', 'h', 'at'])
+          && d.d is string && d.d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && d.hr is string && d.hr.matches('^[0-9]{2}:[0-9]{2}$')
+          && d.m in ['walk', 'car']
+          && d.n is string && d.n.size() <= 200
+          && d.t is list && d.t.size() > 0 && d.t.size() <= 30
+          && d.by is map && d.by.keys().hasOnly(['n', 'l'])
+          && avanceOk(d);
+      }
+      function avanceOk(d) {
+        return d.get('o', []) is list && d.get('o', []).size() <= 60 && d.get('h', {}) is map && d.get('h', {}).size() <= 60;
+      }
+      match /rutas/{rid} {
+        allow read: if isMe(uid) || isAdmin();
+        allow create: if adminOver(uid) && rutaOk(request.resource.data);
+        allow update: if (adminOver(uid) && rutaOk(request.resource.data))
+          || (isMe(uid) && changed().hasOnly(['o', 'h']) && avanceOk(request.resource.data));
+        allow delete: if isMe(uid) || adminOver(uid);
       }
     }
 
