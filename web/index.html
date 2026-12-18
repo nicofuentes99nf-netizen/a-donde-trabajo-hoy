@@ -300,6 +300,21 @@ textarea{font:16px Barlow,sans-serif;width:100%;padding:10px 12px;border-radius:
 .sw:checked{background:var(--red)}.sw:checked::after{transform:translateX(22px)}
 .sw:not(:disabled):active::after{width:28px}.sw:checked:not(:disabled):active::after{transform:translateX(18px)}
 .sw.swi,.sw.swi::after{transition:none!important}
+/* 3.0.8: selectores que se deslizan, botones que se hunden, elecciones que rebotan */
+.segw{position:relative}.segw>button{position:relative;z-index:1;transition:color .2s}.segg{position:absolute;z-index:0;display:block;pointer-events:none}
+.segw>button.segm{background:transparent!important;border-color:transparent!important;color:inherit!important}
+.btn,.cfg,.addc,.addt,.amenu button,.tpk button,.dchips button{transition:transform .18s cubic-bezier(.3,1.5,.5,1)}
+.btn:not(:disabled):active,.cfg:active,.addc:active,.addt:active,.amenu button:active{transform:scale(.96);transition-duration:.08s}
+.tpk button:active,.dchips button:active{transform:scale(.93);transition-duration:.08s}
+nav.tabs a{transition:color .25s ease}
+@media (prefers-reduced-motion:no-preference){
+.tpk button.pk{animation:pkB .45s cubic-bezier(.3,1.6,.5,1)}.tpk button.on.pk::after{animation:pkC .45s .08s cubic-bezier(.3,1.8,.5,1) both}
+.dchips button.pk{animation:pkB .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pkB{from{transform:scale(.88)}}@keyframes pkC{from{transform:scale(0) rotate(-60deg)}}
+#rankO:not([hidden]){animation:rkF .2s ease-out}#rankO .rkc{animation:rkIn .34s cubic-bezier(.2,1.3,.4,1)}
+@keyframes rkF{from{background:rgba(20,16,32,0)}}@keyframes rkIn{from{transform:scale(.85) translateY(14px);opacity:0}}}
+@media (prefers-reduced-motion:reduce){.btn:active,.cfg:active,.addc:active,.addt:active,.amenu button:active,.tpk button:active,.dchips button:active{transform:none}}
+#rankO .rk2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}#rankO .rk2 .btn{width:auto}
 @media (prefers-reduced-motion:reduce){.sw::after{transition-timing-function:ease}}
 .fixp{padding:6px 0 12px;border-top:1px solid var(--line)}.fixp .f1{display:grid;gap:4px;font-weight:600;margin-top:8px}
 .fxd{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;margin:6px 0}
@@ -774,6 +789,42 @@ sp.classList.add("spa","hold");document.addEventListener("DOMContentLoaded",func
       for(const el of n.matches(".sw")?[n]:n.querySelectorAll(".sw"))if(key(el)===L.k&&el.checked===L.c){const c=L.c;L=null;
         el.classList.add("swi");el.checked=!c;getComputedStyle(el,"::after").transform;getComputedStyle(el).backgroundColor;el.classList.remove("swi");el.checked=c;return}}
   }).observe(document.documentElement,{childList:true,subtree:true})})();
+const RMO=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* 3.0.8: selectores de dos o tres opciones: el color se desliza de una opción a la otra */
+(()=>{const SEG=".seg,.mode,.abseg,.rkt";
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(!b||b.classList.contains("on"))return;const w=b.parentElement;
+    if(!w||!w.matches(SEG)||RMO())return;const o=[...w.children].find(x=>x.classList.contains("on"));if(!o)return;
+    const wi=[...document.querySelectorAll(SEG)].indexOf(w),bi=[...w.children].indexOf(b),id=w.id,wr=w.getBoundingClientRect(),or=o.getBoundingClientRect();
+    requestAnimationFrame(()=>{const w2=id?document.getElementById(id):document.querySelectorAll(SEG)[wi];if(!w2)return;const n=w2.children[bi];if(!n||!n.classList.contains("on"))return;
+      const r2=w2.getBoundingClientRect(),nr=n.getBoundingClientRect(),cs=getComputedStyle(n),x0=or.left-wr.left-w2.clientLeft,x1=nr.left-r2.left-w2.clientLeft;
+      w2.querySelectorAll(":scope>.segg").forEach(x=>x.remove());
+      const gh=document.createElement("i");gh.className="segg";
+      gh.style.cssText=`top:${nr.top-r2.top-w2.clientTop}px;height:${nr.height}px;left:${x1}px;width:${nr.width}px;background:${cs.backgroundColor};border-radius:${cs.borderRadius}`;
+      w2.classList.add("segw");n.classList.add("segm");w2.prepend(gh);
+      const a=gh.animate([{left:x0+"px",width:or.width+"px"},{left:x1+"px",width:nr.width+"px"}],{duration:340,easing:"cubic-bezier(.3,1.25,.5,1)"});
+      setTimeout(()=>n.classList.remove("segm"),120);
+      a.onfinish=a.oncancel=()=>{gh.remove();if(!w2.querySelector(".segg"))w2.classList.remove("segw")}})},true)})();
+/* 3.0.8: al volver a dibujar una ventana, lo que aparece se despliega y lo que se va se pliega */
+function reSheet(html){const top=sheet.scrollTop;if(RMO()||!sheet.animate){sheet.innerHTML=html;sheet.scrollTop=top;return}
+  const key=el=>{const c=el.querySelector("[data-k],[data-s],input[id],select[id]"),ids=el.querySelectorAll("[id]");
+    return el.tagName+"."+el.className+"|"+(el.id||(c&&(c.dataset.k||c.dataset.s||c.id))||(ids.length&&ids[ids.length-1].id)||el.textContent.trim().slice(0,30))};
+  const map=root=>{const M=new Map(),cnt={};const walk=(par,pk,lvl)=>{let prev=null;for(const el of [...par.children]){let k=key(el);cnt[k]=(cnt[k]||0)+1;k+="#"+cnt[k];
+      M.set(k,{el,pk,prev});prev=k;if(lvl===0&&el.classList.contains("grp"))walk(el,k,1)}};walk(root,null,0);return M};
+  const O=map(sheet);sheet.innerHTML=html;sheet.scrollTop=top;const N=map(sheet);
+  const fold=(el,inn)=>{const cs=getComputedStyle(el),h=el.offsetHeight,f={height:h+"px",opacity:1,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,marginTop:cs.marginTop,marginBottom:cs.marginBottom},
+      z={height:"0px",opacity:0,paddingTop:"0px",paddingBottom:"0px",marginTop:"0px",marginBottom:"0px"};el.style.overflow="hidden";
+    const a=el.animate(inn?[z,f]:[f,z],{duration:inn?320:260,easing:"cubic-bezier(.3,.9,.3,1)",fill:inn?"none":"forwards"});
+    a.onfinish=a.oncancel=()=>{if(inn)el.style.overflow="";else el.remove()}};
+  for(const[k,v] of N)if(!O.has(k)&&!(v.pk&&!O.has(v.pk)))fold(v.el,true);
+  for(const[k,v] of O){if(N.has(k)||(v.pk&&!N.has(v.pk)))continue;const par=v.pk?N.get(v.pk).el:sheet;
+    let pv=v.prev;while(pv&&!N.has(pv))pv=O.get(pv).prev;const ref=pv?N.get(pv).el.nextSibling:par.firstChild;
+    if(pv&&N.get(pv).el.parentNode!==par)continue;par.insertBefore(v.el,ref);v.el.style.pointerEvents="none";fold(v.el,false)}}
+/* 3.0.8: borrar algo de una lista: la fila se corre, se desvanece y los de abajo suben */
+function rowOut(els,done){els=[...els].filter(x=>x&&x.isConnected&&x.offsetHeight);if(!els.length||RMO()||!els[0].animate)return done();
+  Promise.all(els.map(el=>{const cs=getComputedStyle(el),h=el.offsetHeight;el.style.pointerEvents="none";el.style.overflow="hidden";
+    const a=el.animate([{transform:"none",opacity:1},{transform:"translateX(-30px) scale(.97)",opacity:0}],{duration:220,easing:"ease-in",fill:"forwards"});
+    const b=el.animate([{height:h+"px",marginTop:cs.marginTop,marginBottom:cs.marginBottom,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom},{height:"0px",marginTop:"0px",marginBottom:"0px",paddingTop:"0px",paddingBottom:"0px"}],{delay:170,duration:240,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+    return Promise.all([a.finished,b.finished])})).then(done,done)}
 {
 const APPV="3.0.8";
 /* Turnito: logo del pin con reloj. Navidad sola del 1 al 31 de diciembre; con la temática de Boca, azul y amarillo */
@@ -1012,7 +1063,7 @@ document.addEventListener("click",e=>{
   const cn=e.target.closest("[data-cln]");if(cn){const s=shifts.find(z=>z.id===cn.dataset.cln);if(s){putShift({...s,cl:"n"});toast("Desmarcado: ese día cierra otro")}return}
   const qa=e.target.closest("[data-qn]");if(qa){openQN(qa.dataset.qn);return}
   const qe=e.target.closest("[data-qne]");if(qe){const[a,b]=qe.dataset.qne.split("|");openQN(a,b);return}
-  const qd=e.target.closest("[data-qnd]");if(qd){const[a,b]=qd.dataset.qnd.split("|");const bk=(QN[a]||[]).slice();QN[a]=(QN[a]||[]).filter(n=>n.id!==b);if(!QN[a].length)delete QN[a];saveQN();toast("Nota borrada","Deshacer",()=>{QN[a]=bk;saveQN()});return}
+  const qd=e.target.closest("[data-qnd]");if(qd){const[a,b]=qd.dataset.qnd.split("|");rowOut([qd.closest(".qn")],()=>{const bk=(QN[a]||[]).slice();QN[a]=(QN[a]||[]).filter(n=>n.id!==b);if(!QN[a].length)delete QN[a];saveQN();toast("Nota borrada","Deshacer",()=>{QN[a]=bk;saveQN()})});return}
   const mp=e.target.closest('a[href*="google.com/maps/dir"]');if(mp&&!(S.flags||{}).viajero){S.flags={...(S.flags||{}),viajero:1};saveS()}});
 function openQN(sid,nid){const s=shifts.find(z=>z.id===sid);if(!s)return;const nm=kn(s),L=QN[sid]||[],n=nid?L.find(z=>z.id===nid):null;
   sheet.innerHTML=`<h3>${n?"Editar nota":"Nota rápida"}</h3><p class="sub">Para tu turno en <b>${esc(nm)}</b> · ${esc(rel(s.date))} ${esc(hrs(s))}</p><form class="f" id="qf"><label>Nota<textarea id="qt" rows="3" maxlength="200" required placeholder="Ej: reponer alfajores, pedir cambio">${esc(n?n.t:"")}</textarea></label>
@@ -1066,11 +1117,17 @@ function renderCal(){const t=todayStr();if(!calM)calM=t.slice(0,7);if(!calSel)ca
 }
 $("hview").addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(!b)return;hview=b.dataset.h;LS_("adt.hview",hview);renderHor()});
 $("past").addEventListener("change",renderHor);
+/* 3.0.8: al cambiar de mes el calendario se desliza; al elegir un día, el día rebota y sus turnos aparecen */
+function calAnim(dir){if(RMO())return;const sl=$("slist"),c=sl.querySelector(".cal"),m=sl.querySelector(".mnav b"),d=sl.querySelector(".day.sel"),L=sl.querySelector("ul.next"),w=sl.querySelector(".wk");if(!c||!c.animate)return;
+  const E="cubic-bezier(.2,.8,.2,1)";
+  if(dir){c.animate([{opacity:0,transform:`translateX(${dir*48}px)`},{opacity:1,transform:"none"}],{duration:340,easing:E});if(m)m.animate([{opacity:0,transform:`translateX(${dir*18}px)`},{opacity:1,transform:"none"}],{duration:300,easing:E})}
+  else if(d)d.animate([{transform:"scale(.8)"},{transform:"none"}],{duration:380,easing:"cubic-bezier(.3,1.6,.5,1)"});
+  for(const x of [w,L])if(x)x.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:280,easing:E})}
 $("slist").addEventListener("click",e=>{
   const c=e.target.closest("[data-c]");if(c){const s=shifts.find(x=>x.id===c.dataset.c);if(s){putShift({...s,done:!s.done,auto:true});if(!s.done)buzz();toast(!s.done?"Turno realizado: +"+fmtH(dur(s)):"Turno desmarcado")}return}
   const lk=e.target.closest("[data-lk]");if(lk){toast("Este turno te lo asignó un admin. Si hay un error, avisale a tu encargado.");return}
-  const dy=e.target.closest("[data-day]");if(dy){calSel=dy.dataset.day;renderCal();return}
-  const cm=e.target.closest("[data-cm]");if(cm){calM=addM(calM,+cm.dataset.cm);renderCal();return}
+  const dy=e.target.closest("[data-day]");if(dy){calSel=dy.dataset.day;renderCal();calAnim(0);return}
+  const cm=e.target.closest("[data-cm]");if(cm){calM=addM(calM,+cm.dataset.cm);renderCal();calAnim(+cm.dataset.cm);return}
   const ad=e.target.closest("[data-add]");if(ad){addMenu(ad.dataset.add);return}
   const abb=e.target.closest("[data-ab]");if(abb){openAbs(abb.dataset.ab);return}
   const b=e.target.closest("[data-e]");if(b)openForm(shifts.find(s=>s.id===b.dataset.e))});
@@ -1129,7 +1186,9 @@ function openForm(s,ex,date){
   const fk=$("fk");const clN=()=>{const k=kio(fk.value);$("fclN").textContent=fk.value.trim()?"Queda marcado para tus próximos turnos en "+(k?k.n:fk.value.trim()):"Queda marcado para tus próximos turnos en ese kiosco"};clN();fk.addEventListener("input",clN);
   const hint=()=>{const k=kio(fk.value);$("fn").textContent=fk.value&&!k?"Ese kiosco no está en el listado: se guarda igual, pero sin dirección.":k?k.a:"Si la salida es antes que la entrada, se toma como el día siguiente."};fk.addEventListener("input",hint);
   $("fc").onclick=close;
-  if(!isNew)$("fdel").onclick=()=>{if(s.fx){S.fixed.skip=(S.fixed.skip||[]).filter(x=>x>=addDays(todayStr(),-70)).concat(s.date);saveS()}const bk={...s},sk=JSON.stringify(S.fixed.skip||[]);delShift(s.id);close();toast("Turno borrado","Deshacer",()=>{if(bk.fx){S.fixed.skip=JSON.parse(sk);saveS()}putShift(bk);toast("Turno recuperado")})};
+  if(!isNew)$("fdel").onclick=()=>{if(s.fx){S.fixed.skip=(S.fixed.skip||[]).filter(x=>x>=addDays(todayStr(),-70)).concat(s.date);saveS()}const bk={...s},sk=JSON.stringify(S.fixed.skip||[]);close();const fin=()=>{delShift(s.id);toast("Turno borrado","Deshacer",()=>{if(bk.fx){S.fixed.skip=JSON.parse(sk);saveS()}putShift(bk);toast("Turno recuperado")})};
+    const rows=[...document.querySelectorAll(`[data-e="${CSS.escape(s.id)}"],[data-c="${CSS.escape(s.id)}"]`)].map(x=>x.closest("li")).filter(Boolean);
+    if(rows.length&&!RMO())setTimeout(()=>rowOut(rows,fin),240);else fin()};
   $("ff").onsubmit=e=>{e.preventDefault();const k=kio(fk.value);
     const ns={...s,id:s.id||newId(),date:$("fd").value,kiosk:k?k.n:fk.value.trim(),start:$("fs").value,end:$("fe").value,extra:$("fx").checked,done:$("fdn").checked,auto:true};
     const wc=$("fcl").checked;if(wc!==closes(s)||(isNew&&wc)){const ck={...(S.closeK||{})};if(wc)ck[ns.kiosk]=true;else delete ck[ns.kiosk];S.closeK=ck;saveS();ns.cl=wc?"y":"n"}
@@ -1317,7 +1376,7 @@ function rutaList(first){const n=FL.trips.length,fk=FL.from&&kio(FL.from);
   if(first)openSheet(html);else{sheet.innerHTML=html;sheet.scrollTop=0}
   $("rC").onclick=close;$("rAdd").onclick=()=>tripForm();$("rGo").onclick=()=>rutaView();$("rFrom").onclick=fromForm;
   $("rDel").onclick=()=>{const bk=JSON.stringify(FL);FL={trips:[],from:FL.from,mode:FL.mode,opened:[]};saveFL();close();toast("Ruta borrada","Deshacer",()=>{FL=JSON.parse(bk);saveFL()})};
-  sheet.querySelectorAll("[data-td]").forEach(b=>b.onclick=()=>{FL.trips.splice(+b.dataset.td,1);FL.opened=[];saveFL();if(FL.trips.length)rutaList();else{close();toast("Ruta borrada")}});
+  sheet.querySelectorAll("[data-td]").forEach(b=>b.onclick=()=>{const go=()=>{FL.trips.splice(+b.dataset.td,1);FL.opened=[];saveFL();if(FL.trips.length)rutaList();else{close();toast("Ruta borrada")}};FL.trips.length>1?rowOut([b.closest("li")],go):go()});
   sheet.querySelectorAll("[data-te]").forEach(b=>b.onclick=()=>tripForm(false,+b.dataset.te))}
 function tripForm(first,ei){const t=ei!=null?FL.trips[ei]:null;
   const html=`<h3>${t?"Editar viaje":"Nuevo viaje"}</h3><p class="sub">Elegí de dónde sacás y a dónde lo llevás.</p><form class="f" id="tf">
@@ -1420,7 +1479,7 @@ function cfgAviso(re){const A=S.av,on=A.on,sms=A.how==="sms",ex=sorted().find(s=
   const html=`<h3>Aviso de fin de turno</h3><p class="sub">Cuando tocás “Terminé mi turno”, le avisamos a tu familia que ya saliste.</p>
   <div class="grp"><label class="opt"><span class="t">Avisar cuando termino<small>${on?"Activado":"Viene apagado. Activalo si querés usarlo."}</small></span><input type="checkbox" class="sw" id="avOn" ${on?"checked":""}></label></div>${body}
   <div class="acts">${on?`<button type="button" class="btn o" id="avTest">Probar</button>`:""}<button type="button" class="btn r" id="avC">Cerrar</button></div>`;
-  const top=re?sheet.scrollTop:0;if(re)sheet.innerHTML=html;else openSheet(html);sheet.scrollTop=top;
+  if(re)reSheet(html);else openSheet(html);
   const save=()=>{saveS();renderAj()};$("avC").onclick=close;
   $("avOn").onchange=()=>{S.av={...S.av,on:$("avOn").checked};avAsk=false;save();cfgAviso(true)};
   sheet.querySelectorAll("[data-how]").forEach(b=>b.onclick=()=>{if(!on)return;const h=b.dataset.how;if(h==="sms"){if(!AND){webNotice("SMS en la versión web","<p>Desde la web no se pueden mandar SMS solos. En la app de Android sí. Acá podés usar WhatsApp, que es gratis.</p>");return}if(!sms){avAsk=true;cfgAviso(true)}return}avAsk=false;S.av={...S.av,how:"wa"};save();cfgAviso(true)});
@@ -1490,7 +1549,7 @@ function cfgNotif(re){
   <h4 class="sh4">Basura</h4><div class="grp">${sw("trash","Sacar la basura","A las 19 h, solo si estás de turno.")}</div>
   <h4 class="sh4">Sonido y vibración</h4><div class="grp">${sw("sounds","Sonidos","Usan el volumen multimedia del celular")}${sw("vib","Vibrar al marcar realizado","Un toque cuando marcás un turno como hecho")}</div>
   <p class="note" id="sNote"></p><div class="acts"><button class="btn r" id="ntC">Cerrar</button></div>`;
-  const top=re?sheet.scrollTop:0;if(re)sheet.innerHTML=html;else openSheet(html);sheet.scrollTop=top;noteAvisos();$("ntC").onclick=close;
+  if(re)reSheet(html);else openSheet(html);noteAvisos();$("ntC").onclick=close;
   sheet.querySelectorAll("[data-k]").forEach(c=>c.onchange=()=>{const k=c.dataset.k;S[k]=c.checked;saveS();renderAj();
     if(c.checked&&k!=="sounds"&&k!=="vib")askPerm();
     if(k==="vib"&&S.vib)buzz();
@@ -1510,8 +1569,10 @@ function cfgApar(first){const md=getMode(),th=curTheme(),av=["violeta","navidad"
   <h4 class="sh4">Tema</h4><div class="tpk">${av.map(k=>`<button type="button" data-th="${k}" class="${th===k?"on":""}">${miniHTML(THEMES[k].c,k==="navidad"?"1/12 al 6/1":"")}${esc(THEMES[k].n)}</button>`).join("")}</div>
   <p class="note">Del 1/12 al 6/1 se pone Navidad sola, salvo que elijas otro tema. Los temas ocultos aparecen acá cuando los desbloqueás.</p><div class="acts"><button class="btn r" id="apC">Cerrar</button></div>`;
   if(first)openSheet(html);else sheet.innerHTML=html;$("apC").onclick=close;
-  sheet.querySelectorAll("[data-md]").forEach(b=>b.onclick=()=>{setMode(b.dataset.md);renderAj();cfgApar()});
-  sheet.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;saveS();window.__applyMode();renderAj();cfgApar()})}
+  /* 3.0.8: el cambio de colores es un fundido y la opción elegida rebota */
+  const vt=(fn,sel)=>{const go=()=>{fn();const n=sheet.querySelector(sel);if(n)n.classList.add("pk")};if(document.startViewTransition&&!RMO())document.startViewTransition(go);else go()};
+  sheet.querySelectorAll("[data-md]").forEach(b=>b.onclick=()=>{const k=b.dataset.md;if(b.classList.contains("on"))return;vt(()=>{setMode(k);renderAj();cfgApar()},`[data-md="${k}"]`)});
+  sheet.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{const k=b.dataset.th;if(b.classList.contains("on"))return;vt(()=>{S.theme=k;saveS();window.__applyMode();renderAj();cfgApar()},`[data-th="${k}"]`)})}
 function cfgTurnos(){
   openSheet(`<h3>Turnos</h3><div class="grp"><label class="opt"><span class="t">Marcar realizados solos<small>Cuando termina un turno, se marca como hecho y suma horas</small></span><input type="checkbox" class="sw" id="sAuto" ${S.autoDone?"checked":""}></label>
   <div class="opt col"><span class="t">Franco fijo<small>Los días que siempre tenés franco. Si un Excel trae turno ese día, gana el Excel.</small></span><div class="dchips" id="sOff"></div></div></div>
@@ -1520,7 +1581,7 @@ function cfgTurnos(){
   const paint=()=>{$("sOff").innerHTML=ORDW.map(w=>`<button type="button" data-w="${w}" class="${(S.offDays||[]).includes(w)?"on":""}" aria-pressed="${(S.offDays||[]).includes(w)}" aria-label="${DIASL[w]}">${DIASL[w].slice(0,2)}</button>`).join("")};paint();
   $("tuC").onclick=close;$("toH").onclick=()=>{close();location.hash="#horarios"};
   $("sAuto").onchange=()=>{S.autoDone=$("sAuto").checked;if(S.autoDone)S.autoSince=Date.now();saveS();toast(S.autoDone?"Los próximos turnos se van a marcar solos al terminar":"Marcado automático apagado")};
-  $("sOff").onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;const w=+b.dataset.w;const o=new Set(S.offDays||[]);o.has(w)?o.delete(w):o.add(w);S.offDays=[...o];saveS();genFixed();paint();renderAj();toast(o.has(w)?DIASL[w]+": franco fijo":DIASL[w]+" ya no es franco fijo")}}
+  $("sOff").onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;const w=+b.dataset.w;const o=new Set(S.offDays||[]);o.has(w)?o.delete(w):o.add(w);S.offDays=[...o];saveS();genFixed();paint();$("sOff").querySelector(`[data-w="${w}"]`).classList.add("pk");renderAj();toast(o.has(w)?DIASL[w]+": franco fijo":DIASL[w]+" ya no es franco fijo")}}
 function cfgAbout(){openSheet(`<div class="about"><img class="lg" src="${LOGO()}" alt=""><h3>Turnito</h3><p class="sub">¿A qué kiosco te toca hoy y en qué horario?</p><div class="abt"><div><span>Versión</span><b>${APPV} · ${AND?"Android":"web"}</b></div><div><span>Creada y diseñada por</span><b>Nico Fuentes</b></div><div><span>Programada con</span><b>Claude “Claudito”</b></div></div><p class="note">Es un proyecto independiente, sin relación oficial con ninguna empresa ni kiosco.</p><p class="note"><a href="${PRIV_URL}" id="abPriv" target="_blank" rel="noopener">Política de privacidad</a></p><div class="acts"><button class="btn r" id="abC" type="button">Cerrar</button></div></div>`);$("abC").onclick=close;if(AND&&AND.openUrl)$("abPriv").onclick=e=>{e.preventDefault();AND.openUrl(PRIV_URL)}}
 /* ===== Cuentas de Google (versión 3.0) ===== */
 const FB_CFG={apiKey:"AIzaSyDmdWRF3KLNqK4juxRRmNaga_NF_ywc1Ss",authDomain:"turnito-e881b.firebaseapp.com",projectId:"turnito-e881b",storageBucket:"turnito-e881b.firebasestorage.app",messagingSenderId:"45098128020",appId:"1:45098128020:web:d15005cc4afd22bcc21a81"};
@@ -2240,6 +2301,8 @@ const GSND=(()=>{
   return{
     /* juntar golosinas: un "plin"; en los combos sube de nota, suena más fuerte y con una segunda nota */
     match(c,o,t,k){const f=SC[Math.min(k,SC.length)-1],v=k>1?.42:.3;pop(c,o,t,f,.18);pl(c,o,t,f,.28,v);if(k>1){pl(c,o,t+.07,f*1.5,.32,v*.8);if(k>2)pl(c,o,t+.14,f*2,.36,v*.6)}},
+    /* reiniciar: las golosinas se van con unos "pop" que bajan y las nuevas caen con unas notas que suben */
+    reset(c,o,t){[1318.51,1046.5,880,659.25].forEach((f,i)=>pop(c,o,t+i*.06,f,.16));[523.25,659.25,783.99,1046.5].forEach((f,i)=>pl(c,o,t+.5+i*.07,f,.26,.18))},
     /* fin de partida: un cierre tranquilo; con récord nuevo, un festejo */
     end(c,o,t,rec){t+=.25;if(rec){[523.25,659.25,783.99,1046.5].forEach((f,i)=>pl(c,o,t+i*.09,f,.3,.32));[1046.5,1318.51,1567.98].forEach(f=>pl(c,o,t+.38,f,1.2,.2));[2093,2637,3136].forEach((f,i)=>pl(c,o,t+.55+i*.12,f,.25,.08))}
       else{[392,523.25,659.25].forEach((f,i)=>pl(c,o,t+i*.13,f,.32,.26));[523.25,659.25].forEach(f=>pl(c,o,t+.42,f,.9,.18))}}}})();
@@ -2308,11 +2371,12 @@ function drawTile(k,x,y,s,a,top){const im=TS[k],K=DPR*SC,w=im.width/(K*SS)*(s/.8
   g.globalAlpha=a;if(top!=null&&y0<top){const cut=top-y0;if(cut<w){const f=cut/w;g.drawImage(im,0,im.height*f,im.width,im.height*(1-f),x0,top,w,w-cut)}}else g.drawImage(im,x0,y0,w,w);g.globalAlpha=pa}
 function drawTileRaw(k,x,y,s){const im=BG[k],w=im.width/(DPR*SC*SS)*(s/.45);g.drawImage(im,x-w/2,y-w/2,w,w)}
 let rankMsg="",gameN=0;
+let outs=[],nextG=null,resetT=0;
 let grid=[],score=0,best=0,moves=24,combo=0,sel=null,t=0,parts=[],pops=[],floatT=[],busy=false,phase="idle",pending=null,dispScore=0,over=false,hint=null,hintT=0,newBest=false;
 function newTile(k,c,r,fromY){return{k,c,r,x:BX+c*CS+CS/2,y:fromY!=null?fromY:BY+r*CS+CS/2,s:1,a:1}}
 const at=(c,r)=>grid[r]&&grid[r][c];
 function init(){grid=[...Array(R)].map(()=>Array(C).fill(null));for(let r=0;r<R;r++)for(let c=0;c<C;c++){let k;do{k=Math.floor(rnd()*6)}while((c>1&&grid[r][c-1].k===k&&grid[r][c-2].k===k)||(r>1&&grid[r-1][c].k===k&&grid[r-2][c].k===k));grid[r][c]=newTile(k,c,r)}
-  if(!findHint())init();rankMsg="";gameN++;score=0;dispScore=0;moves=24;combo=0;sel=null;parts=[];pops=[];floatT=[];busy=false;phase="idle";over=false;hint=null;newBest=false}
+  if(!findHint())init();rankMsg="";outs=[];nextG=null;gameN++;score=0;dispScore=0;moves=24;combo=0;sel=null;parts=[];pops=[];floatT=[];busy=false;phase="idle";over=false;hint=null;newBest=false}
 function findMatches(){const m=new Set();for(let r=0;r<R;r++){let run=1;for(let c=1;c<=C;c++){if(c<C&&at(c,r)&&at(c-1,r)&&at(c,r).k===at(c-1,r).k)run++;else{if(run>=3)for(let i=1;i<=run;i++)m.add(grid[r][c-i]);run=1}}}
   for(let c=0;c<C;c++){let run=1;for(let r=1;r<=R;r++){if(r<R&&at(c,r)&&at(c,r-1)&&at(c,r).k===at(c,r-1).k)run++;else{if(run>=3)for(let i=1;i<=run;i++)m.add(grid[r-i][c]);run=1}}}return[...m]}
 function swapCells(a,b){const ta=grid[a.r][a.c],tb=grid[b.r][b.c];grid[a.r][a.c]=tb;grid[b.r][b.c]=ta;tb.c=a.c;tb.r=a.r;ta.c=b.c;ta.r=b.r}
@@ -2332,9 +2396,20 @@ let down=null;const btnY=()=>BY+CS*R+30,nB=()=>ME?3:2,bw=()=>(CS*C-12*(nB()-1))/
 const ovG=()=>{const ph=ME?372:250,py=ME?H/2-186:H/2-130;return{pw:Math.min(320,W-40),py,ph,b1:ME?py+228:H/2+40,b2:py+296}};
 function cellAt(px,py){const x=px/SC,y=py/SC;const c=Math.floor((x-BX)/CS),r=Math.floor((y-BY)/CS);return c>=0&&c<C&&r>=0&&r<R?{c,r}:null}
 function tapUI(px,py){const x=px/SC,y=py/SC;
-  if(over){const o=ovG();if(Math.abs(x-W/2)<110){if(y>o.b1&&y<o.b1+56){init();return true}if(ME&&y>o.b2&&y<o.b2+52){openRank();return true}}return true}
+  if(over){const o=ovG();if(Math.abs(x-W/2)<110){if(y>o.b1&&y<o.b1+56){restart();return true}if(ME&&y>o.b2&&y<o.b2+52){openRank();return true}}return true}
   const by=btnY();if(y>=by&&y<=by+46&&x>=BX&&x<=BX+CS*C){const b=bw(),i=Math.min(nB()-1,Math.floor((x-BX)/(b+12)));
-    if(i===0){if(!busy){hint=findHint();hintT=2.5}}else if(i===nB()-1)init();else openRank();return true}return false}
+    if(i===0){if(!busy){hint=findHint();hintT=2.5}}else if(i===nB()-1)askRestart();else openRank();return true}return false}
+/* 3.0.8: reiniciar pide confirmación si la partida está empezada */
+function askRestart(){if(phase==="reset"||phase==="drop")return;if(over||(score===0&&moves===24)){restart();return}
+  let o=$("rankO");if(!o){o=document.createElement("div");o.id="rankO";o.setAttribute("role","dialog");$("game").appendChild(o)}
+  o.setAttribute("aria-label","Reiniciar la partida");o.hidden=false;
+  o.innerHTML=`<div class="rkc"><div class="rkh"><span class="tr">🔄</span><h3>¿Reiniciar la partida?</h3></div><p class="sub" style="font-size:15px;margin:8px 0 14px">Llevás ${fmtP(score)} ${score===1?"punto":"puntos"} y te quedan ${moves} ${moves===1?"movimiento":"movimientos"}. Si reiniciás, empezás de cero.${score>best?" Tu récord se guarda igual.":""}</p><div class="rk2"><button type="button" class="btn o" id="rsN">Seguir jugando</button><button type="button" class="btn r" id="rsY">Reiniciar</button></div></div>`;
+  $("rsN").onclick=rankClose;$("rsY").onclick=()=>{rankClose();restart()};o.onclick=e=>{if(e.target===o)rankClose()}}
+/* 3.0.8: al reiniciar, las golosinas se van en ola y caen las nuevas, columna por columna */
+function restart(){if(score>(+S.gameBest||0)){S.gameBest=score;best=Math.max(best,score);S.flags={...(S.flags||{}),played:1};saveSq();achSoon()}
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){init();return}
+  const O=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++){const tl=grid[r][c];if(tl)O.push({k:tl.k,x:tl.x,y:tl.y,d:(r+c)*.024})}
+  init();outs=O;nextG=grid;grid=[...Array(R)].map(()=>Array(C).fill(null));busy=true;phase="reset";resetT=0;gameSnd("reset")}
 cv.addEventListener("pointerdown",e=>{down={c:cellAt(e.clientX,e.clientY),x:e.clientX,y:e.clientY}});
 cv.addEventListener("pointerup",e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y,far=Math.hypot(dx,dy)>18;
   if(!far&&tapUI(e.clientX,e.clientY)){down=null;return}if(!down.c||over){down=null;return}
@@ -2374,12 +2449,13 @@ function boardStatic(){g.fillStyle=T.panel;rr(BX-10,BY-10,CS*C+20,CS*R+20,20);g.
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){g.fillStyle=(r+c)%2?T.cell:T.cell2;rr(BX+c*CS+2,BY+r*CS+2,CS-4,CS-4,10);g.fill()}}
 /* el tablero se redibuja solo si algo cambió (golosinas moviéndose, selección, pista, explosiones) */
 const bdRect=()=>[BX-12,BY-12,CS*C+24,CS*R+24];let selK="",moved=true,hadPops=false;
-function board(force){const sk=(sel?sel.c+","+sel.r:"")+(hint&&hintT>0?"h":"");if(!force&&!moved&&!pops.length&&!hadPops&&!(hint&&hintT>0)&&sk===selK)return;
-  selK=sk;moved=false;hadPops=pops.length>0;
+function board(force){const sk=(sel?sel.c+","+sel.r:"")+(hint&&hintT>0?"h":"");if(!force&&!moved&&!pops.length&&!hadPops&&!outs.length&&!(hint&&hintT>0)&&sk===selK)return;
+  selK=sk;moved=false;hadPops=pops.length>0||outs.length>0;
   rest(bdRect());
   const ring=(p,a)=>{g.strokeStyle=T.main;g.lineWidth=3;g.globalAlpha=a;rr(BX+p.c*CS+2,BY+p.r*CS+2,CS-4,CS-4,10);g.stroke();g.globalAlpha=1};
   if(sel)ring(sel,1);if(hint&&hintT>0){const a=.4+.6*Math.abs(Math.sin(t*5));ring(hint[0],a);ring(hint[1],a)}
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){const tl=grid[r][c];if(tl)drawTile(tl.k,tl.x,tl.y,tl.s*.86,tl.a,BY-10)}
+  if(outs.length){g.save();rr(BX-10,BY-10,CS*C+20,CS*R+20,20);g.clip();outs.forEach(o=>{const q=Math.max(0,Math.min(1,(resetT-o.d)/.3));const s=q<.3?1+.18*(q/.3):1.18*(1-(q-.3)/.7);if(s>.02)drawTile(o.k,o.x,o.y-q*10,s*.86,1-q*q)});g.restore()}
   if(pops.length){g.save();rr(BX-10,BY-10,CS*C+20,CS*R+20,20);g.clip();pops.forEach(p=>drawTile(p.k,p.x,p.y,(1+(.25-p.l)*3)*.86,Math.max(0,p.l*4)));g.restore()}if(T.webs)web(BX-10,BY-10,70,"#fff",.35)}
 function footer(){const y=btnY(),b=bw(),L=ME?["💡 Pista","🏆 Ranking","↻ Reiniciar"]:["💡 Pista","↻ Reiniciar"];L.map((l,i)=>[l,BX+i*(b+12)]).forEach(([l,x],i)=>{g.fillStyle=T.panel;g.strokeStyle=(i&&T.hInk)?T.hInk:T.main;g.lineWidth=2;rr(x,y,b,46,14);if(!i)g.fill();g.stroke();g.fillStyle=(i&&T.hInk)?T.hInk:T.main;if(!i&&T.main==="#ffd200")g.fillStyle=T.main;g.font=ME?"700 15px Barlow,sans-serif":"700 17px Barlow,sans-serif";g.textAlign="center";g.fillText(l,x+b/2,y+29,b-8)});
   g.fillStyle=T.hMut||T.mut;g.font="600 13px Barlow,sans-serif";g.textAlign="center";g.fillText("Combos en cadena multiplican los puntos",W/2,y+72)}
@@ -2399,6 +2475,9 @@ function step(dt){t+=dt;if(hintT>0)hintT-=dt;
     tl.x+=(tx-tl.x)*Math.min(1,dt*14);const vy=Math.max(260,Math.abs(ty-tl.y)*10);tl.y=ty>tl.y?Math.min(ty,tl.y+vy*dt):tl.y+(ty-tl.y)*Math.min(1,dt*14);if(Math.abs(tl.x-tx)<.05)tl.x=tx;if(Math.abs(tl.y-ty)<.05)tl.y=ty}
   pops.forEach(p=>p.l-=dt);pops=pops.filter(p=>p.l>0);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt});parts=parts.filter(p=>p.l>0);floatT.forEach(f=>f.l-=dt*.8);floatT=floatT.filter(f=>f.l>0);
   snow.forEach(s=>{s.y+=s.s*dt*.1;if(s.y>1)s.y=0});dispScore+=(score-dispScore)*Math.min(1,dt*8);
+  if(outs.length){resetT+=dt;outs=outs.filter(o=>resetT<o.d+.3)}
+  if(phase==="reset"&&resetT>.42){grid=nextG;nextG=null;for(let r=0;r<R;r++)for(let c=0;c<C;c++){const tl=grid[r][c];tl.y=BY+r*CS+CS/2-(R*CS+30)-c*CS*.55}phase="drop";moved=true}
+  else if(phase==="drop"&&settled()&&!outs.length){phase="idle";busy=false}
   if(phase==="swap"&&settled()){if(findMatches().length){moves--;phase="cascade"}else{swapCells(pending.a,pending.b);phase="back"}}
   else if(phase==="back"&&settled()){phase="idle";busy=false}
   else if(phase==="cascade"&&settled()&&!pops.length){if(!resolve()){phase="idle";busy=false;if(moves<=0)endGame();else if(!findHint())shuffle()}}}
@@ -2413,7 +2492,8 @@ let last=0;function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;st
 const themeKey=()=>{const th=curTheme();return th==="violeta"?(document.documentElement.classList.contains("dark")?"violetaOsc":"violeta"):th==="spider"?"spider":TH[th]?th:"violeta"};
 function close(){on=false;rankClose();cancelAnimationFrame(raf);$("game").hidden=true;document.body.classList.remove("gm");TS=BG=null;for(const c of [cv,cb,cs,cn])c.width=c.height=0;cn.style.opacity="";dirty=true;removeEventListener("resize",size);if(score>0&&!over&&score>(+S.gameBest||0)){S.gameBest=score;S.flags={...(S.flags||{}),played:1};saveSq();achSoon()}}
 $("gx").onclick=close;
-return function(){if(window.__adtT)window.__adtT.gameEnd=s=>{score=s;moves=0;endGame()};T=TH[themeKey()];best=+S.gameBest||0;$("game").hidden=false;document.body.classList.add("gm");size();addEventListener("resize",size);init();on=true;last=performance.now();
+return function(){if(window.__adtT){window.__adtT.gameEnd=s=>{score=s;moves=0;endGame()};
+    window.__adtT.hint=()=>{const h=findHint();return h&&h.map(q=>({x:(BX+q.c*CS+CS/2)*SC,y:(BY+q.r*CS+CS/2)*SC}))};window.__adtT.btn=i=>({x:(BX+i*(bw()+12)+bw()/2)*SC,y:(btnY()+23)*SC})}T=TH[themeKey()];best=+S.gameBest||0;$("game").hidden=false;document.body.classList.add("gm");size();addEventListener("resize",size);init();on=true;last=performance.now();
   if(!(S.flags||{}).played){S.flags={...(S.flags||{}),played:1};saveSq();achSoon()}
   document.fonts.ready.then(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)})}})();
 
@@ -2427,7 +2507,9 @@ function route(force){const v=typeof force==="string"?force:(location.hash||"#ho
   if(ok==="ajustes"){renderAj();admMaybe(12e4)}
   if(ok==="admin")admEnter();
   if(ok==="kioscos")kiosEnter();else kiosLeave();
-  document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===ok));window.scrollTo(0,0)}
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===ok));window.scrollTo(0,0);
+  /* 3.0.8: el ícono de la pestaña elegida da un saltito */
+  if(pv&&pv!==ok&&!RMO()){const ic=document.querySelector(`nav.tabs a[data-v="${ok}"] svg`);if(ic&&ic.animate)ic.animate([{transform:"none"},{transform:"translateY(-6px) scale(1.18)",offset:.35},{transform:"translateY(1px) scale(.96)",offset:.7},{transform:"none"}],{duration:460,easing:"ease-out"})}}
 window.addEventListener("hashchange",route);
 /* --- deslizar entre pestañas --- */
 {let sx=0,sy=0,st=0,dx=0,lk=0,sv=null,busy=false;window.__swIn=0;
@@ -2451,7 +2533,14 @@ window.__back=function(){try{const f=$("force");if(f&&f.offsetParent!==null)retu
   if(admSel&&document.querySelector("#v-admin.on")){closeFicha();return true}}catch(e){}return false};
 function render(){renderHoy();renderHor();renderHoras();syncAlarms();achSoon()}
 function buzz(){if(S.vib===false)return;try{if(AND&&AND.vibrate){AND.vibrate(40);return}}catch(e){}try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
-let tt;function toast(m,act,fn){const t=$("toast");t.textContent=m;t.classList.toggle("act",!!act);if(act){const b=document.createElement("button");b.type="button";b.textContent=act;b.onclick=()=>{clearTimeout(tt);t.style.display="none";fn()};t.appendChild(b)}t.style.display="flex";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",act?6000:2600)}
+/* 3.0.8: el cartelito sube con un rebote y baja desvaneciéndose */
+let tt;function toast(m,act,fn){const t=$("toast");t.textContent=m;t.classList.toggle("act",!!act);if(act){const b=document.createElement("button");b.type="button";b.textContent=act;b.onclick=()=>{clearTimeout(tt);toastOff(true);fn()};t.appendChild(b)}
+  const was=t.style.display==="flex"&&!t._out;t._out=0;if(t._a)t._a.cancel();t.style.display="flex";
+  if(t.animate&&!RMO())t._a=t.animate(was?[{transform:"translateX(-50%) scale(.93)"},{transform:"translateX(-50%) scale(1)"}]:[{opacity:0,transform:"translateX(-50%) translateY(22px) scale(.9)"},{opacity:1,transform:"translateX(-50%) translateY(0) scale(1)"}],{duration:was?260:380,easing:"cubic-bezier(.2,1.35,.4,1)"});
+  clearTimeout(tt);tt=setTimeout(toastOff,act?6000:2600)}
+function toastOff(fast){const t=$("toast");if(t.style.display!=="flex"||t._out)return;if(!t.animate||RMO()){t.style.display="none";return}t._out=1;if(t._a)t._a.cancel();
+  t._a=t.animate([{opacity:1,transform:"translateX(-50%)"},{opacity:0,transform:"translateX(-50%) translateY(14px) scale(.95)"}],{duration:fast?150:220,easing:"ease-in",fill:"forwards"});
+  t._a.onfinish=()=>{if(t._out){t.style.display="none";t._out=0;t._a.cancel()}}}
 const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
 const getMode=()=>LS_("adt.mode")||"auto";
 function setMode(m){LS_("adt.mode",m);window.__applyMode();paintMode()}
@@ -2473,7 +2562,7 @@ const NEWS304=["Cuenta regresiva desplegable en Hoy."];
 const NEWS305=["Sonidos en el juego."];
 const NEWS306=["Animación al cerrar las notificaciones."];
 const NEWS307=["Arreglamos los sonidos."];
-const NEWS308=["Animación en los interruptores."];
+const NEWS308=["Animaciones nuevas en toda la app.","Reiniciar el juego pide confirmación."];
 function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS308.concat(sv==="3.0.7"?[]:NEWS307,sv==="3.0.6"||sv==="3.0.7"?[]:NEWS306,sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS305,sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS304,sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS303,sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS302,sv==="3.0.1"||sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS301,sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
 /* --- actualizaciones (solo Android) --- */
 const CANUPD=!!(AND&&AND.checkUpdate&&AND.downloadUpdate&&AND.versionCode);let updManual=false,updBusy=false;

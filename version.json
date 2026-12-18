@@ -3,6 +3,7 @@
   "code": 30,
   "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.0.8.apk",
   "notes": [
-    "Animación en los interruptores."
+    "Animaciones nuevas en toda la app.",
+    "Reiniciar el juego pide confirmación."
   ]
 }
