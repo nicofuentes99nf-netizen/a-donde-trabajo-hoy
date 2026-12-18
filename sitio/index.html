@@ -303,9 +303,12 @@ textarea{font:16px Barlow,sans-serif;width:100%;padding:10px 12px;border-radius:
 .opt .t{flex:1;font-weight:600}.opt .t small{display:block;color:var(--mut);font-weight:400;font-size:14px}
 .opt.col{flex-direction:column;align-items:stretch;gap:8px;cursor:auto}
 .grp>.note{margin:8px 0 12px}
-.sw{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:30px;min-height:30px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;transition:background .2s;border:0;padding:0}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:30px;min-height:30px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;transition:background .25s ease;border:0;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.3,1.45,.55,1),width .2s ease}
 .sw:checked{background:var(--red)}.sw:checked::after{transform:translateX(22px)}
+.sw:not(:disabled):active::after{width:28px}.sw:checked:not(:disabled):active::after{transform:translateX(18px)}
+.sw.swi,.sw.swi::after{transition:none!important}
+@media (prefers-reduced-motion:reduce){.sw::after{transition-timing-function:ease}}
 .fixp{padding:6px 0 12px;border-top:1px solid var(--line)}.fixp .f1{display:grid;gap:4px;font-weight:600;margin-top:8px}
 .fxd{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;margin:6px 0}
 .fxd label{display:flex;align-items:center;gap:8px;font-weight:500}.fxd input[type=checkbox]{width:22px;height:22px;min-height:22px}
@@ -770,8 +773,17 @@ sp.classList.add("spa","hold");document.addEventListener("DOMContentLoaded",func
 <datalist id="kdl"></datalist>
 
 <script>
+/* Interruptores: cuando al tocar uno la pantalla se vuelve a dibujar (Notificaciones, Aviso de fin de turno...),
+   el interruptor nuevo arranca en la posición anterior y se anima igual, en vez de aparecer ya cambiado. */
+(()=>{let L=null;const key=e=>e.id||e.dataset.k||e.dataset.fw||"";
+  document.addEventListener("change",e=>{const t=e.target;L=t.classList&&t.classList.contains("sw")&&key(t)?{k:key(t),c:t.checked,t:performance.now()}:null},true);
+  new MutationObserver(ms=>{if(!L)return;if(performance.now()-L.t>400){L=null;return}
+    for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;
+      for(const el of n.matches(".sw")?[n]:n.querySelectorAll(".sw"))if(key(el)===L.k&&el.checked===L.c){const c=L.c;L=null;
+        el.classList.add("swi");el.checked=!c;getComputedStyle(el,"::after").transform;getComputedStyle(el).backgroundColor;el.classList.remove("swi");el.checked=c;return}}
+  }).observe(document.documentElement,{childList:true,subtree:true})})();
 {
-const APPV="3.0.7";
+const APPV="3.0.8";
 /* Turnito: logo del pin con reloj. Navidad sola del 1 al 31 de diciembre; con la temática de Boca, azul y amarillo */
 const LOGOS=window.__LOGOS,logoKind=window.__logoKind;
 const LOGO=()=>LOGOS[logoKind()];
@@ -2469,7 +2481,8 @@ const NEWS304=["Cuenta regresiva desplegable en Hoy."];
 const NEWS305=["Sonidos en el juego."];
 const NEWS306=["Animación al cerrar las notificaciones."];
 const NEWS307=["Arreglamos los sonidos."];
-function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS307.concat(sv==="3.0.6"?[]:NEWS306,sv==="3.0.5"||sv==="3.0.6"?[]:NEWS305,sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"?[]:NEWS304,sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"?[]:NEWS303,sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"?[]:NEWS302,sv==="3.0.1"||sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"?[]:NEWS301,sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
+const NEWS308=["Animación en los interruptores."];
+function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS308.concat(sv==="3.0.7"?[]:NEWS307,sv==="3.0.6"||sv==="3.0.7"?[]:NEWS306,sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS305,sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS304,sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS303,sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS302,sv==="3.0.1"||sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS301,sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
 /* --- actualizaciones (solo Android) --- */
 const CANUPD=!!(AND&&AND.checkUpdate&&AND.downloadUpdate&&AND.versionCode);let updManual=false,updBusy=false;
 function checkUpd(manual){if(!CANUPD||updBusy)return;updManual=!!manual;if(manual)toast("Buscando actualizaciones…");try{AND.checkUpdate()}catch(e){}}
