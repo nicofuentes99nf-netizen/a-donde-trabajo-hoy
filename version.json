@@ -1,8 +1,10 @@
 {
-  "version": "3.0.7",
-  "code": 29,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.0.7.apk",
+  "version": "3.0.8",
+  "code": 30,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.0.8.apk",
   "notes": [
-    "Arreglamos los sonidos."
+    "Animaciones nuevas en toda la app.",
+    "Reiniciar el juego pide confirmación.",
+    "Confirmar entrada y salida en Hoy."
   ]
 }
