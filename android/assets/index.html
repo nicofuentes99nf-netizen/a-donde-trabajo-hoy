@@ -229,7 +229,7 @@ nav.tabs a.on{color:var(--tint)}
 .modal.on{display:flex}html.mlock,html.mlock body{overflow:hidden}.modal{overscroll-behavior:contain;touch-action:none}.sheet{overscroll-behavior:contain;touch-action:pan-y}.seenall{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 12px}.seenall svg{width:20px;height:20px}
 .sheet{background:var(--bg);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
 .sheet h3{font-size:28px;margin-bottom:12px}
-.f{display:grid;gap:12px}.f label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.f{display:grid;gap:12px}.f label{display:grid;gap:4px;font-weight:600;font-size:15px}.f label.opt{display:flex;gap:12px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .sheet .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .sheet .acts .btn{flex:1}
@@ -657,6 +657,7 @@ nav.tabs.six a svg{width:22px;height:22px}
 .adb.vos{background:var(--red);color:#fff}
 .btn.back{min-height:40px;padding:0 14px;margin:2px 0 14px}
 .fhd{display:flex;align-items:center;gap:14px;margin-bottom:14px}.fhd h1{font-size:28px;font-weight:800;line-height:1.1}.fhd small{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.anote.sm{font-size:14px;padding:10px 14px}.anote.sm b{font-size:16px}
 .anote{background:var(--card);box-shadow:inset 0 0 0 2px var(--tint);border-radius:16px;padding:12px 14px;margin-bottom:14px;font-size:15px;color:var(--mut)}.anote b{display:block;color:var(--ink);font-size:17px}
 .sign.afc{margin-bottom:16px}.sign.afc .kname{font-size:clamp(40px,11vw,64px)}.sign .hrs.sm{font-size:24px;margin-top:4px}
 .sign .cd.sm{display:inline-flex;align-items:baseline;gap:8px;padding:8px 12px}.sign .cd.sm span{display:inline}.sign .cd.sm b{font-size:26px}
@@ -904,6 +905,8 @@ const addM=(ym,d)=>{let[y,m]=ym.split("-").map(Number);m+=d;while(m<1){m+=12;y--
 /* --- datos --- */
 const LS="adt.shifts.v1",SK="adt.settings.v1",NK="adt.notes.v1";
 let shifts=[];try{shifts=JSON.parse(LS_(LS)||"[]")}catch(e){}
+/* días del horario fijo que borró un admin (no se vuelven a generar) */
+let ASKIP=[];try{ASKIP=JSON.parse(LS_("adt.askip")||"[]")}catch(e){}
 const DEF=()=>({name:"",legajo:"",vib:true,offDays:[],notif:true,alarm:false,lead:1,zone:-1,autoDone:false,autoSince:0,fixed:{on:false,kiosk:"",since:"",days:{},skip:[]},
   finish:true,av:{on:false,how:"wa",to:"one",wa:null,sms:[],msg:""},nearOn:true,qnN:true,closeOn:true,closeLead:2,close15:true,trash:true,sounds:true,closeK:{},theme:"",unlocked:[],ach:null,flags:{},gameBest:0});
 const mergeS=o=>{const d=DEF();o=o||{};return{...d,...o,fixed:{...d.fixed,...(o.fixed||{}),days:{...((o.fixed||{}).days||{})}},closeK:{...(o.closeK||{})},av:{...d.av,...(o.av||{}),sms:Array.isArray((o.av||{}).sms)?o.av.sms.slice(0,3):[]},flags:{...(o.flags||{})},unlocked:Array.isArray(o.unlocked)?o.unlocked.slice():[]}};
@@ -937,7 +940,7 @@ function genFixed(){const f=S.fixed,t=todayStr(),puts=[],dels=[];
   if(!f.on||!kio(f.kiosk)){shifts.filter(s=>s.fx&&s.date>=t&&!s.done).forEach(s=>dels.push(s.id))}
   else{let d=f.since&&f.since>addDays(t,-62)?f.since:addDays(t,-62);if(f.since&&d<f.since)d=f.since;const end=addDays(t,56);
     for(;d<=end;d=addDays(d,1)){const c=f.days[pd(d).getUTCDay()];const id="fx-"+d;const ex=shifts.find(s=>s.id===id);
-      const other=(by[d]||[]).some(s=>!s.fx&&!s.extra)||(f.skip||[]).includes(d)||!!ABS[d]||(S.offDays||[]).includes(pd(d).getUTCDay());
+      const other=(by[d]||[]).some(s=>!s.fx&&!s.extra)||(f.skip||[]).includes(d)||ASKIP.includes(d)||!!ABS[d]||(S.offDays||[]).includes(pd(d).getUTCDay());
       if(c&&c.on&&c.start&&c.end&&!other){const w={id,date:d,kiosk:kio(f.kiosk).n,start:c.start,end:c.end,fx:true};
         if(!ex)puts.push(w);else if(d>=t&&!ex.done&&(ex.kiosk!==w.kiosk||ex.start!==w.start||ex.end!==w.end))puts.push({...ex,...w})}
       else if(ex&&d>=t&&!ex.done)dels.push(id)}}
@@ -1172,7 +1175,7 @@ $("slist").addEventListener("click",e=>{
   const abb=e.target.closest("[data-ab]");if(abb){openAbs(abb.dataset.ab);return}
   const b=e.target.closest("[data-e]");if(b)openForm(shifts.find(s=>s.id===b.dataset.e))});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;e.preventDefault();e.stopPropagation();const s=shifts.find(x=>x.id===b.dataset.q);if(!s)return;
-  sheet.innerHTML=`<h3>Este turno cambió</h3><p>${s.asg?"Un admin te asignó este turno y reemplazó lo que tenías cargado ese día.":"Cuando cargaste el último Excel, este día cambió respecto de lo que tenías."}</p><div class="cmp"><div><small>Antes</small><b>${esc(s.chg)}</b></div><div><small>Ahora</small><b>${esc(s.kiosk+" "+hrs(s))}</b></div></div><div class="acts"><button class="btn r" id="qok">Entendido</button></div>`;
+  sheet.innerHTML=`<h3>Este turno cambió</h3><p>${s.asg?"Un admin cambió lo que tenías ese día.":"Cuando cargaste el último Excel, este día cambió respecto de lo que tenías."}</p><div class="cmp"><div><small>Antes</small><b>${esc(s.chg)}</b></div><div><small>Ahora</small><b>${esc(s.kiosk+" "+hrs(s))}</b></div></div><div class="acts"><button class="btn r" id="qok">Entendido</button></div>`;
   modal.classList.add("on");$("qok").onclick=()=>{const L=shifts.filter(x=>x.date===s.date&&x.chg);applyBatch(L.map(x=>({...x,chg:""})),[]);close()}},true);
 $("bX").addEventListener("click",()=>openForm(null,true));
 $("bAdd").addEventListener("click",()=>addMenu());
@@ -1660,6 +1663,8 @@ function cloudApp(n,o){if(CL)queue(()=>cloudWrite(CL.aRef,{[n]:JSON.stringify(o)
 function shiftsFrom(D){const T=D.t||{},A=D.a||{},O=D.ao||{};
   return Object.keys(T).map(id=>({...T[id],id,asg:false})).concat(Object.keys(A).map(id=>{const o=O[id]||{},a=A[id];
     return{...a,id,asg:true,done:o.done!=null?!!o.done:!!a.done,auto:o.auto!=null?!!o.auto:!!a.auto,cl:o.cl!=null?o.cl:(a.cl||""),chg:o.q?"":(a.chg||""),fe:+o.fe||0,fs:+o.fs||0}})).filter(s=>s.date&&s.start&&s.end)}
+/* marcas de "borrado por un admin" en a (sin horario, así no se ven como turno): días del horario fijo que no se regeneran */
+const skipFrom=D=>Object.values(D.a||{}).filter(x=>x&&x.del&&x.date).map(x=>x.date).sort();
 /* lo que asigna un admin reemplaza lo que la persona tenía cargado ese día (sin hacer) */
 function asgView(L){const ad=new Set(L.filter(s=>s.asg&&!s.extra).map(s=>s.date));return L.filter(s=>s.asg||s.extra||s.done||!ad.has(s.date))}
 const GLOGO='<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
@@ -1727,7 +1732,7 @@ function gateConfirm(fb,u,n,l){
       gateUpload(fb,u)}
     catch(e){console.warn(e);gateLegajo(fb,u,e.code==="permission-denied"?"El legajo "+l+" ya lo usa otra cuenta. Si es el tuyo, avisale a un administrador.":"No se pudo guardar. Revisá tu internet y probá de nuevo.",{n,l})}}}
 /* Pasa a la cuenta lo que ya estaba guardado en este celu (solo la primera vez que se entra en este celu) */
-const LOCAL_KEYS=[LS,SK,NK,QK,AK,"adt.flete.v1",ME_K,OWN_K,PEND_K,"adt.adm","adt.admAt","adt.asgSeen","adt.rkUp","adt.admK","adt.agw","adt.agw2","adt.dir","adt.meAt"];
+const LOCAL_KEYS=[LS,SK,NK,QK,AK,"adt.flete.v1",ME_K,OWN_K,PEND_K,"adt.adm","adt.admAt","adt.asgSeen","adt.rkUp","adt.admK","adt.agw","adt.agw2","adt.dir","adt.meAt","adt.askip"];
 function wipeLocal(){LOCAL_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});try{Object.keys(localStorage).filter(k=>k.startsWith("adt.rk.")).forEach(k=>localStorage.removeItem(k))}catch(e){}LS_("adt.welcomed","")}
 async function gateUpload(fb,u){
   const own=LS_(OWN_K);
@@ -1766,6 +1771,7 @@ function startSync(fb,uid){
   Z.onSnapshot(CL.tRef,{includeMetadataChanges:true},snap=>{
     if(snap.metadata.fromCache)return;
     const D=snap.exists()?snap.data():{},P=pendGet(),up={t:{},ao:{}},ks=[];let L=shiftsFrom(D);
+    {const sk=JSON.stringify(skipFrom(D));if(sk!==JSON.stringify(ASKIP)){ASKIP=JSON.parse(sk);LS_("adt.askip",sk)}}
     /* primera vez con esta cuenta en este formato: se sube lo que hay en el celu */
     if(first&&!snap.exists()&&LS_(OWN_K)===uid)shifts.filter(s=>!s.asg).forEach(s=>{up.t[s.id]=F({...s,asg:false});ks.push("T:"+s.id);L.push(clean({...s,asg:false}))});
     for(const k of Object.keys(P)){const id=k.slice(2);
@@ -1873,7 +1879,7 @@ document.addEventListener("click",e=>{const ok=e.target.closest("[data-asgok]");
   if(e.target.closest("[data-asgv]")){asgAck();location.hash="#horarios"}});
 
 /* --- Admin --- */
-var USERS=null,ADMS=new Set(),admQ="",admF="all",admSel=null,TG=null,tgUnsub=null,usersAt=0,admY=0;
+var USERS=null,ADMS=new Set(),admQ="",admF="all",admSel=null,TG=null,TGD={},tgUnsub=null,usersAt=0,admY=0;
 function admTab(){const a=document.querySelector('nav.tabs a[data-v="admin"]');const on=!!(ADM&&ME);if(a)a.hidden=!on;document.querySelector("nav.tabs").classList.toggle("six",on);
   const i=ORD.indexOf("admin");if(on&&i<0)ORD.push("admin");if(!on&&i>=0){ORD.splice(i,1);if(location.hash==="#admin")location.hash="#hoy"}}
 const isAdmU=u=>ADMS.has(String(u.email||"").trim().toLowerCase());
@@ -1914,7 +1920,7 @@ function renderAdmList(){const now=Date.now(),U=USERS||[];$("admNow").textConten
     return`<li><button type="button" class="urow" data-u="${esc(u.uid)}">${avHTML(u)}<span class="ui"><span class="un"><b>${esc(u.nombre)}</b> <small>· ${esc(u.legajo)}</small>${ad?`<em class="adb">Admin</em>`:""}${u.uid===ME.uid?`<em class="adb vos">Vos</em>`:""}</span><span class="ue">${esc(u.email||"")}</span><span class="us">${line}</span></span><svg class="car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button></li>`}).join(""):`<li class="empty">${q?"No hay usuarios que coincidan.":"No hay usuarios en esta lista."}</li>`}
 /* ficha de un usuario */
 function openFicha(uid){admY=window.scrollY;admSel=uid;TG=null;if(tgUnsub)tgUnsub();tgUnsub=null;const Z=FBX.F;
-  tgUnsub=Z.onSnapshot(Z.doc(FBX.db,"usuarios",uid,"datos","turnos"),s=>{TG=asgView(shiftsFrom(s.exists()?s.data():{})).map(s=>({...s,...absT(s)})).sort((a,b)=>a.st-b.st);if(admSel===uid)renderFicha(true)},e=>{console.warn(e);TG=[];if(admSel===uid)renderFicha(true)});
+  tgUnsub=Z.onSnapshot(Z.doc(FBX.db,"usuarios",uid,"datos","turnos"),s=>{TGD=s.exists()?s.data().a||{}:{};TG=asgView(shiftsFrom(s.exists()?s.data():{})).map(s=>({...s,...absT(s)})).sort((a,b)=>a.st-b.st);if(admSel===uid)renderFicha(true)},e=>{console.warn(e);TG=[];if(admSel===uid)renderFicha(true)});
   renderAdmin();window.scrollTo(0,0)}
 function closeFicha(){admSel=null;if(tgUnsub)tgUnsub();tgUnsub=null;TG=null;renderAdmin();window.scrollTo(0,admY)}
 const selU=()=>(USERS||[]).find(u=>u.uid===admSel);
@@ -1933,19 +1939,50 @@ function renderFicha(){const v=$("v-admin"),u=selU();if(!u){closeFicha();return}
     <div class="aacts"><button type="button" class="btn r" id="afA" ${ok?"":"disabled"}>+ Asignar horarios</button>${ok?`<button type="button" class="btn o" id="afX">${XLS} Excel</button>`:""}</div>
     ${up.length?`<h2 class="sh2">Sus próximos turnos</h2><ul class="next">${up.map(s=>admRow(s,ok)).join("")}</ul>`:TG?`<p class="empty">No tiene turnos próximos cargados.</p>`:""}`;
   $("afB").onclick=closeFicha;if(ok){$("afA").onclick=()=>openAsg(u,"one");$("afX").onclick=()=>openAsg(u,"xls")}
-  v.querySelectorAll("[data-adel]").forEach(b=>b.onclick=()=>asgDelAsk(u,b.dataset.adel))}
+  v.querySelectorAll("[data-aed]").forEach(b=>b.onclick=()=>admEdit(u,b.dataset.aed))}
 function admRow(s,ok){const k=kio(s.kiosk),d=pd(s.date),t=todayStr();
-  return`<li class="row${s.date===t?" today":""}${s.asg?" asg":""}"><div class="d"><small>${DIAS[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b><small>${MES[d.getUTCMonth()]}</small></div><div class="m"><b>${esc(k?k.n:s.kiosk)}${s.asg?`<span class="tag asg">Asignado</span>`:""}${s.extra?`<span class="tag">Extra</span>`:""}</b><span>${esc(hrs(s))}</span></div>${ok&&s.asg?`<button class="iconb" type="button" data-adel="${esc(s.id)}" aria-label="Quitar este turno">${TRASH}</button>`:""}</li>`}
-function asgDelAsk(u,id){const s=(TG||[]).find(x=>x.id===id);if(!s)return;
-  openSheet(`<h3>¿Quitar este turno?</h3><p>${esc(rel(s.date))}, ${esc(kn(s))} ${esc(hrs(s))}. Se le borra a ${esc(fname(u.nombre))} de su app.</p><div class="acts"><button class="btn o" id="nc" type="button">Cancelar</button><button class="btn danger" id="ny" type="button">Quitar turno</button></div>`);
+  return`<li class="row${s.date===t?" today":""}${s.asg?" asg":""}"><div class="d"><small>${DIAS[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b><small>${MES[d.getUTCMonth()]}</small></div><div class="m"><b>${esc(k?k.n:s.kiosk)}${s.asg?`<span class="tag asg">Asignado</span>`:""}${s.extra?`<span class="tag">Extra</span>`:""}</b><span>${esc(hrs(s))}</span></div>${ok?`<button class="iconb ed" type="button" data-aed="${esc(s.id)}" aria-label="Editar este turno">${PEN}</button>`:""}</li>`}
+/* el admin edita o borra cualquier turno próximo de un usuario común (asignado o cargado por la persona) */
+function admEdit(u,id){const s=(TG||[]).find(x=>x.id===id);if(!s)return;const t=todayStr(),own=!s.asg,nm=fname(u.nombre),k0=kio(s.kiosk);
+  const o={date:s.date,kiosk:k0?k0.n:s.kiosk,start:s.start,end:s.end,extra:!!s.extra};
+  const rd=()=>{o.date=$("aeD").value;o.kiosk=$("asK").value;o.start=$("asS").value;o.end=$("asE").value;o.extra=$("asX").checked};
+  const paint=()=>{const oth=(TG||[]).filter(x=>x.id!==s.id&&x.date===o.date&&!x.extra&&!x.done);
+    sheet.innerHTML=`<h3>${o.extra?"Editar horas extra":"Editar turno"}</h3><p class="sub">De <b>${esc(u.nombre)} · ${esc(u.legajo)}</b></p>
+    ${own?`<div class="anote sm"><b>Lo cargó ${esc(nm)}</b>Si lo cambiás, le queda como asignado y le avisamos del cambio.</div>`:""}
+    <form class="f" id="aeF"><label>Día<input type="date" id="aeD" required min="${addDays(t,-1)}" value="${esc(o.date)}"></label><label>Kiosco${kioSel("asK",o.kiosk)}</label>
+    <div class="two"><label>Desde<input type="time" id="asS" required value="${esc(o.start)}"></label><label>Hasta<input type="time" id="asE" required value="${esc(o.end)}"></label></div>
+    <div class="chips pre">${PRESETS.map(([a,b])=>`<button type="button" data-pr="${a}-${b}" class="chip${o.start===a&&o.end===b?" on":""}">${esc(a.slice(0,2)+" a "+b.slice(0,2))}</button>`).join("")}</div>
+    <label class="opt" style="min-height:0;padding:4px 0;border:0"><span class="t">Turno extra<small>Se cuenta como horas extra</small></span><input type="checkbox" class="sw" id="asX" ${o.extra?"checked":""}></label>
+    ${oth.length&&!o.extra?`<div class="awarn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></svg><span>Ese día ya tiene ${esc(descL(oth))}. Lo que guardás lo reemplaza.</span></div>`:""}
+    <div class="acts"><button type="button" class="btn danger" id="aeDel">Borrar</button><button type="button" class="btn o" id="aeC">Cancelar</button><button class="btn r" id="aeGo">Guardar</button></div></form>`;
+    $("aeC").onclick=close;$("aeDel").onclick=()=>admDelAsk(u,s.id);
+    $("aeD").onchange=()=>{rd();paint()};$("asX").onchange=()=>{rd();paint()};$("asS").onchange=()=>{rd();paint()};$("asE").onchange=()=>{rd();paint()};
+    sheet.querySelector(".pre").onclick=e=>{const b=e.target.closest("[data-pr]");if(!b)return;rd();[o.start,o.end]=b.dataset.pr.split("-");paint()};
+    $("aeF").onsubmit=async e=>{e.preventDefault();rd();if(!o.date||!o.start||!o.end){toast("Completá el día y el horario");return}if(o.date<addDays(t,-1)){toast("Elegí un día de hoy en adelante");return}
+      if(o.date===s.date&&o.kiosk===kn(s)&&o.start===s.start&&o.end===s.end&&o.extra===!!s.extra){close();return}
+      const b=$("aeGo");b.disabled=true;b.textContent="Guardando…";
+      try{await admSave(u,s,o);close();buzz();toast("Turno de "+nm+" actualizado")}catch(err){console.warn(err);b.disabled=false;b.textContent="Probar de nuevo";toast(asgErr(err))}}};
+  openSheet("");paint()}
+/* guarda el cambio: sale el turno viejo y entra uno asignado nuevo (con el aviso de qué tenía antes) */
+async function admSave(u,s,o){const Z=FBX.F,d=FBX.db,L=TG||[],rm=new Set([s.id]),up={a:{}};
+  if(s.asg)up.a[s.id]=Z.deleteField();else up.t={[s.id]:Z.deleteField()};admSkip(up.a,s);
+  if(!o.extra)L.filter(x=>x.id!==s.id&&x.date===o.date&&x.asg&&!x.extra&&!x.done).forEach(x=>{up.a[x.id]=Z.deleteField();rm.add(x.id)});
+  const id="a"+newId().slice(1)+Math.random().toString(36).slice(2,4),k=kio(o.kiosk),ns={id,date:o.date,kiosk:k?k.n:o.kiosk,start:o.start,end:o.end,extra:!!o.extra,done:false,auto:false,fx:false,cl:"",chg:o.extra?"":descL([s]),asg:true};
+  up.a[id]=F(ns);const bt=Z.writeBatch(d);bt.set(Z.doc(d,"usuarios",u.uid,"datos","turnos"),up,{merge:true});
+  agAdmin(bt,u,L.filter(x=>!rm.has(x.id)).concat([ns]),[s.date,o.date],L);await withTO(bt.commit(),20000)}
+/* si sale un turno de su horario fijo, queda una marca para que su app no lo vuelva a generar ese día; de paso se limpian las marcas viejas */
+function admSkip(A,s){const lim=addDays(todayStr(),-70);for(const k in TGD){const x=TGD[k];if(x&&x.del&&!(x.date>=lim))A[k]=FBX.F.deleteField()}if(s.fx&&!s.asg)A["b-"+s.date]={date:s.date,del:true}}
+function admDelAsk(u,id){const s=(TG||[]).find(x=>x.id===id);if(!s)return;
+  openSheet(`<h3>¿Borrar este turno?</h3><p>${esc(rel(s.date))}, ${esc(kn(s))} ${esc(hrs(s))}. ${s.asg?"Se le borra a "+esc(fname(u.nombre))+" de su app.":"Lo cargó "+esc(fname(u.nombre))+", pero se le borra igual de su app."}</p><div class="acts"><button class="btn o" id="nc" type="button">Cancelar</button><button class="btn danger" id="ny" type="button">Borrar turno</button></div>`);
   $("nc").onclick=close;$("ny").onclick=async()=>{const b=$("ny");b.disabled=true;const Z=FBX.F,d=FBX.db;
-    try{const bt=Z.writeBatch(d);bt.set(Z.doc(d,"usuarios",u.uid,"datos","turnos"),{a:{[id]:Z.deleteField()}},{merge:true});
-      agAdmin(bt,u,(TG||[]).filter(x=>x.id!==id),[s.date],TG||[]);await withTO(bt.commit());close();toast("Turno quitado")}
+    try{const bt=Z.writeBatch(d);const up={a:{}};if(s.asg)up.a[id]=Z.deleteField();else up.t={[id]:Z.deleteField()};admSkip(up.a,s);if(!Object.keys(up.a).length)delete up.a;
+      bt.set(Z.doc(d,"usuarios",u.uid,"datos","turnos"),up,{merge:true});
+      agAdmin(bt,u,(TG||[]).filter(x=>x.id!==id),[s.date],TG||[]);await withTO(bt.commit());close();toast("Turno borrado")}
     catch(e){console.warn(e);b.disabled=false;toast(asgErr(e))}}}
 const withTO=(p,ms)=>Promise.race([p,new Promise((_,ko)=>setTimeout(()=>ko({code:"timeout"}),ms||12000))]);
 const asgErr=e=>e&&e.code==="permission-denied"?"No tenés permiso para cambiar los turnos de esta persona.":e&&(e.code==="timeout"||e.code==="unavailable")?"No hay conexión. Revisá tu internet y probá de nuevo.":"No se pudo guardar. Probá de nuevo.";
 /* asignar: un turno, varios días o Excel */
-function kioSel(id,val){return`<select id="${id}">${KIOS.map(k=>`<option value="${esc(k.n)}"${k.n===val?" selected":""}>${esc(k.n)}</option>`).join("")}</select>`}
+function kioSel(id,val){return`<select id="${id}">${val&&!kio(val)?`<option selected>${esc(val)}</option>`:""}${KIOS.map(k=>`<option value="${esc(k.n)}"${k.n===val?" selected":""}>${esc(k.n)}</option>`).join("")}</select>`}
 const PRESETS=[["09:00","15:00"],["14:00","22:00"],["15:00","23:00"],["17:00","23:00"]];
 function openAsg(u,mode){const t=todayStr(),lt=(TG||[]).filter(s=>kio(s.kiosk)).pop(),lk=lt?lt.kiosk:LS_("adt.admK"),K0=kio(lk)?kio(lk).n:KIOS[0].n;
   const st={mode,one:{date:t,kiosk:K0,start:"09:00",end:"15:00",extra:false},many:{sel:new Set(),m:t.slice(0,7),kiosk:K0,start:"09:00",end:"15:00"},xls:null};

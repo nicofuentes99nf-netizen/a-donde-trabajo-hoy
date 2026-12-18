@@ -35,13 +35,20 @@ service cloud.firestore {
 
       // Datos de cada uno, en dos documentos (pocas lecturas aunque sean miles de usuarios):
       //  - datos/turnos: t = turnos propios, a = turnos asignados por un admin, ao = lo que el dueño
-      //    marca en un asignado (realizado, cierro yo). El dueño no toca "a"; el admin solo toca "a".
+      //    marca en un asignado (realizado, cierro yo). El dueño no toca "a"; el admin toca "a" y en "t"
+      //    solo puede borrar (para editar un turno propio lo borra y lo vuelve a poner como asignado).
       //  - datos/app: ajustes, notas, francos y notas rápidas. Solo el dueño.
+      // En "t" el admin solo saca turnos: no agrega ni cambia ninguno.
+      function soloBorraPropios() {
+        return !('t' in changed()) || (resource != null && request.resource.data.t is map
+          && request.resource.data.t.diff(resource.data.get('t', {})).addedKeys().size() == 0
+          && request.resource.data.t.diff(resource.data.get('t', {})).changedKeys().size() == 0);
+      }
       match /datos/{nombre} {
         allow read: if isMe(uid) || (nombre == 'turnos' && isAdmin());
         allow create, update: if (isMe(uid) && nombre in ['turnos', 'app']
             && !changed().hasAny(['a']))
-          || (nombre == 'turnos' && adminOver(uid) && changed().hasOnly(['a']));
+          || (nombre == 'turnos' && adminOver(uid) && changed().hasOnly(['a', 't']) && soloBorraPropios());
         allow delete: if isMe(uid);
       }
     }
