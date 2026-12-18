@@ -2413,13 +2413,13 @@ function drawTileRaw(k,x,y,s){const im=BG[k],w=im.width/(DPR*SC*SS)*(s/.45);g.dr
 let rankMsg="",gameN=0;
 let outs=[],nextG=null,resetT=0;
 /* 3.0.9: animaciones del juego (explosión, anillos, rayo de la golosina brillante, cartel de combo, temblor, puntaje que salta) */
-let rings=[],beams=[],banner=null,shakeT=0,shakeA=0,bumpT=0,GL=null;
+let rings=[],beams=[],bombs=[],banner=null,shakeT=0,shakeA=0,bumpT=0,GL=null,spPair=null;
 const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches,KC=["#ef4444","#ec4899","#8b5a2b","#b45309","#2563eb","#22c55e"];
 let grid=[],score=0,best=0,moves=24,combo=0,sel=null,t=0,parts=[],pops=[],floatT=[],busy=false,phase="idle",pending=null,dispScore=0,over=false,hint=null,hintT=0,newBest=false;
 function newTile(k,c,r,fromY){return{k,c,r,x:BX+c*CS+CS/2,y:fromY!=null?fromY:BY+r*CS+CS/2,s:1,a:1,sp:0}}
 const at=(c,r)=>grid[r]&&grid[r][c];
 function init(){grid=[...Array(R)].map(()=>Array(C).fill(null));for(let r=0;r<R;r++)for(let c=0;c<C;c++){let k;do{k=Math.floor(rnd()*6)}while((c>1&&grid[r][c-1].k===k&&grid[r][c-2].k===k)||(r>1&&grid[r-1][c].k===k&&grid[r-2][c].k===k));grid[r][c]=newTile(k,c,r)}
-  if(!findHint())init();rankMsg="";outs=[];nextG=null;rings=[];beams=[];banner=null;shakeT=0;bumpT=0;cv.style.transform="";gameN++;score=0;dispScore=0;moves=24;combo=0;sel=null;parts=[];pops=[];floatT=[];busy=false;phase="idle";over=false;hint=null;newBest=false}
+  if(!findHint())init();rankMsg="";outs=[];nextG=null;rings=[];beams=[];bombs=[];spPair=null;banner=null;shakeT=0;bumpT=0;cv.style.transform="";gameN++;score=0;dispScore=0;moves=24;combo=0;sel=null;parts=[];pops=[];floatT=[];busy=false;phase="idle";over=false;hint=null;newBest=false}
 function findMatches(){const m=new Set();for(let r=0;r<R;r++){let run=1;for(let c=1;c<=C;c++){if(c<C&&at(c,r)&&at(c-1,r)&&at(c,r).k===at(c-1,r).k)run++;else{if(run>=3)for(let i=1;i<=run;i++)m.add(grid[r][c-i]);run=1}}}
   for(let c=0;c<C;c++){let run=1;for(let r=1;r<=R;r++){if(r<R&&at(c,r)&&at(c,r-1)&&at(c,r).k===at(c,r-1).k)run++;else{if(run>=3)for(let i=1;i<=run;i++)m.add(grid[r-i][c]);run=1}}}return[...m]}
 function swapCells(a,b){const ta=grid[a.r][a.c],tb=grid[b.r][b.c];grid[a.r][a.c]=tb;grid[b.r][b.c]=ta;tb.c=a.c;tb.r=a.r;ta.c=b.c;ta.r=b.r}
@@ -2432,21 +2432,29 @@ function refillKind(c,r){if(rnd()<(combo<3?.3:.1)){const kk=(cc,rr)=>{const tl=a
     if(ok.length)return ok[Math.floor(rnd()*ok.length)]}return Math.floor(rnd()*6)}
 function findRuns(){const out=[];for(let r=0;r<R;r++){let run=1;for(let c=1;c<=C;c++){if(c<C&&at(c,r)&&at(c-1,r)&&at(c,r).k===at(c-1,r).k)run++;else{if(run>=3)out.push([...Array(run)].map((_,i)=>grid[r][c-1-i]));run=1}}}
   for(let c=0;c<C;c++){let run=1;for(let r=1;r<=R;r++){if(r<R&&at(c,r)&&at(c,r-1)&&at(c,r).k===at(c,r-1).k)run++;else{if(run>=3)out.push([...Array(run)].map((_,i)=>grid[r-1-i][c]));run=1}}}return out}
-/* 3.0.9: 4 o más en línea dejan una golosina brillante; cuando explota, se lleva toda su fila */
-function resolve(){const runs=findRuns();if(!runs.length){combo=0;return false}combo++;
+/* 3.0.9: 4 o más en línea dejan una golosina brillante. Sola, se lleva su fila. Dos juntas (en la misma línea o
+   intercambiándolas entre sí) explotan en cruz: fila y columna. Tres o más juntas hacen una explosión de 5x5. */
+function resolve(){const runs=findRuns(),pair=spPair;spPair=null;if(!runs.length&&!pair){combo=0;return false}combo++;
   const m=new Set(),keep=new Set(),isP=tl=>pending&&combo===1&&((tl.c===pending.a.c&&tl.r===pending.a.r)||(tl.c===pending.b.c&&tl.r===pending.b.r));runs.forEach(u=>u.forEach(tl=>m.add(tl)));
   runs.forEach(u=>{if(u.length<4)return;let kp=u.find(isP)||u[u.length>>1];if(kp.sp||keep.has(kp))kp=u.find(tl=>!tl.sp&&!keep.has(tl));if(kp)keep.add(kp)});
-  const q=[...m].filter(tl=>tl.sp),rows=new Set();while(q.length){const s=q.pop();if(rows.has(s.r))continue;rows.add(s.r);beams.push({y:BY+s.r*CS+CS/2,x:s.x,l:.5});for(let c=0;c<C;c++){const tl=grid[s.r][c];if(tl&&!m.has(tl)){m.add(tl);if(tl.sp)q.push(tl)}}}
+  const q=[],done=new Set();let boom=0,fired=0;
+  const area=(c0,r0,c1,r1)=>{for(let r=Math.max(0,r0);r<=Math.min(R-1,r1);r++)for(let c=Math.max(0,c0);c<=Math.min(C-1,c1);c++){const tl=grid[r][c];if(tl&&!m.has(tl)){m.add(tl);if(tl.sp)q.push(tl)}}};
+  const fire=(s,n)=>{done.add(s);fired++;const y=BY+s.r*CS+CS/2,x=BX+s.c*CS+CS/2;
+    if(n>=3){boom++;bombs.push({x,y,l:.6});area(s.c-2,s.r-2,s.c+2,s.r+2)}
+    else{beams.push({y,l:.5});area(0,s.r,C-1,s.r);if(n===2){beams.push({x,v:1,l:.5});area(s.c,0,s.c,R-1)}}};
+  if(pair){pair.forEach(tl=>{m.add(tl);done.add(tl)});fire(pair[1],2)}
+  runs.forEach(u=>{const ss=u.filter(tl=>tl.sp&&!done.has(tl));if(ss.length>=2){ss.forEach(tl=>done.add(tl));fire(ss[ss.length>>1],ss.length)}});
+  m.forEach(tl=>{if(tl.sp&&!done.has(tl))q.push(tl)});while(q.length){const s=q.pop();if(!done.has(s))fire(s,1)}
   keep.forEach(tl=>{m.delete(tl);tl.sp=1;rings.push({x:tl.x,y:tl.y,l:.5,big:1,c:T.main})});
-  const big=combo>=3||rows.size>0,pts=m.size*10*combo;score+=pts;let cx=0,cy=0;
+  const big=combo>=3||fired>0,pts=m.size*10*combo;score+=pts;let cx=0,cy=0;
   m.forEach(tl=>{cx+=tl.x;cy+=tl.y;for(let i=0;i<8;i++){const a=rnd()*7,v=110+rnd()*(big?260:190);parts.push({x:tl.x,y:tl.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-70,l:.55+rnd()*.25,c:i%3===0?"#ffffff":i%3===1?T.glow:KC[tl.k]})}
     rings.push({x:tl.x,y:tl.y,l:.35,c:KC[tl.k]});pops.push({x:tl.x,y:tl.y,k:tl.k,l:.25});grid[tl.r][tl.c]=null});
-  floatT.push({x:cx/m.size,y:cy/m.size,txt:"+"+pts,l:1});if(combo>1)banner={txt:combo>=4?"¡Combazo x"+combo+"!":"¡Combo x"+combo+"!",l:1.1,n:combo};bumpT=.3;
-  if(big&&!RM()){shakeT=.35;shakeA=Math.min(9,rows.size?7:2+combo*1.5)}
+  floatT.push({x:cx/m.size,y:cy/m.size,txt:"+"+pts,l:1});if(boom)banner={txt:"¡BUM!",l:1.1,n:5};else if(combo>1)banner={txt:combo>=4?"¡Combazo x"+combo+"!":"¡Combo x"+combo+"!",l:1.1,n:combo};bumpT=.3;
+  if(big&&!RM()){shakeT=.35;shakeA=boom?12:Math.min(9,fired?7:2+combo*1.5)}
   gameSnd("match",combo);if(S.vib!==false)try{AND&&AND.vibrate?AND.vibrate(big?35:15):navigator.vibrate&&navigator.vibrate(big?35:15)}catch(e){}
   const tops=[];for(let c=0;c<C;c++){let w=R-1;for(let r=R-1;r>=0;r--){if(grid[r][c]){const tl=grid[r][c];grid[r][c]=null;grid[w][c]=tl;tl.r=w;w--}}tops.push(w)}
   for(let c=0;c<C;c++){let n=0;for(let r=tops[c];r>=0;r--){n++;grid[r][c]=newTile(refillKind(c,r),c,r,BY-n*CS+CS/2)}}return true}
-function findHint(){for(let r=0;r<R;r++)for(let c=0;c<C;c++)for(const[dc,dr] of [[1,0],[0,1]]){const b={c:c+dc,r:r+dr};if(b.c>=C||b.r>=R)continue;swapCells({c,r},b);const ok=findMatches().length>0;swapCells({c,r},b);if(ok)return[{c,r},b]}return null}
+function findHint(){for(let r=0;r<R;r++)for(let c=0;c<C;c++)for(const[dc,dr] of [[1,0],[0,1]]){const b={c:c+dc,r:r+dr};if(b.c>=C||b.r>=R)continue;let ok=at(c,r).sp&&at(b.c,b.r).sp;if(!ok){swapCells({c,r},b);ok=findMatches().length>0;swapCells({c,r},b)}if(ok)return[{c,r},b]}return null}
 function shuffle(){const ks=[];grid.forEach(row=>row.forEach(tl=>ks.push(tl.k)));do{for(let i=ks.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]]}let n=0;grid.forEach(row=>row.forEach(tl=>{tl.k=ks[n++]}))}while(findMatches().length||!findHint())}
 function endGame(){over=true;if(score>best){best=score;newBest=score>0}gameSnd("end",newBest);S.gameBest=Math.max(+S.gameBest||0,score);S.flags={...(S.flags||{}),played:1};saveSq();achSoon();
   rankMsg="";if(ME&&score>0){const g0n=++gameN;rankAfter(score).then(m=>{if(g0n===gameN&&over)rankMsg=m})}}
@@ -2521,7 +2529,12 @@ function board(force){const sk=(sel?sel.c+","+sel.r:"")+(hint&&hintT>0?"h":"");c
   if(pops.length){g.save();rr(BX-10,BY-10,CS*C+20,CS*R+20,20);g.clip();pops.forEach(p=>drawTile(p.k,p.x,p.y,(1+(.25-p.l)*3)*.86,Math.max(0,p.l*4)));g.restore()}if(T.webs)web(BX-10,BY-10,70,"#fff",.35)}
 function footer(){const y=btnY(),b=bw(),L=ME?["💡 Pista","🏆 Ranking","↻ Reiniciar"]:["💡 Pista","↻ Reiniciar"];L.map((l,i)=>[l,BX+i*(b+12)]).forEach(([l,x],i)=>{g.fillStyle=T.panel;g.strokeStyle=(i&&T.hInk)?T.hInk:T.main;g.lineWidth=2;rr(x,y,b,46,14);if(!i)g.fill();g.stroke();g.fillStyle=(i&&T.hInk)?T.hInk:T.main;if(!i&&T.main==="#ffd200")g.fillStyle=T.main;g.font=ME?"700 15px Barlow,sans-serif":"700 17px Barlow,sans-serif";g.textAlign="center";g.fillText(l,x+b/2,y+29,b-8)});
   g.fillStyle=T.hMut||T.mut;g.font="600 13px Barlow,sans-serif";g.textAlign="center";g.fillText("Combos en cadena multiplican los puntos",W/2,y+72)}
-function fx(){beams.forEach(b=>{const q=b.l/.5,h=CS*(.25+.55*q),x0=BX-10,w=CS*C+20;g.globalAlpha=Math.min(1,q*1.6)*.55;g.fillStyle=T.glow;g.fillRect(x0,b.y-h/2,w,h);g.globalAlpha=Math.min(1,q*1.6);g.fillStyle="#fff";g.fillRect(x0,b.y-h/6,w,h/3);P(prev,x0,b.y-h/2,w,h)});
+function fx(){beams.forEach(b=>{const q=b.l/.5,h=CS*(.25+.55*q),a=Math.min(1,q*1.6);
+    if(b.v){const y0=BY-10,hh=CS*R+20;g.globalAlpha=a*.55;g.fillStyle=T.glow;g.fillRect(b.x-h/2,y0,h,hh);g.globalAlpha=a;g.fillStyle="#fff";g.fillRect(b.x-h/6,y0,h/3,hh);P(prev,b.x-h/2,y0,h,hh)}
+    else{const x0=BX-10,w=CS*C+20;g.globalAlpha=a*.55;g.fillStyle=T.glow;g.fillRect(x0,b.y-h/2,w,h);g.globalAlpha=a;g.fillStyle="#fff";g.fillRect(x0,b.y-h/6,w,h/3);P(prev,x0,b.y-h/2,w,h)}});
+  bombs.forEach(b=>{const q=1-b.l/.6,rad=CS*(.4+q*2.4),x0=BX-10,y0=BY-10;g.save();rr(x0,y0,CS*C+20,CS*R+20,20);g.clip();
+    g.globalAlpha=Math.max(0,1-q*1.4)*.85;g.fillStyle="#fff";g.beginPath();g.arc(b.x,b.y,rad*.8,0,7);g.fill();g.globalAlpha=Math.max(0,1-q)*.6;g.fillStyle=T.glow;g.beginPath();g.arc(b.x,b.y,rad,0,7);g.fill();
+    g.globalAlpha=Math.max(0,1-q);g.strokeStyle=T.main;g.lineWidth=8*(1-q)+2;g.beginPath();g.arc(b.x,b.y,rad,0,7);g.stroke();g.restore();P(prev,b.x-rad-8,b.y-rad-8,2*rad+16,2*rad+16)});
   rings.forEach(p=>{const d=p.big?.5:.35,q=1-p.l/d,rad=CS*(.2+q*(p.big?1:.55));g.globalAlpha=Math.max(0,1-q)*.9;g.strokeStyle=p.c;g.lineWidth=(p.big?6:4)*(1-q)+1;g.beginPath();g.arc(p.x,p.y,rad,0,7);g.stroke();P(prev,p.x-rad-5,p.y-rad-5,2*rad+10,2*rad+10)});g.globalAlpha=1;
   parts.forEach(p=>{g.globalAlpha=Math.min(1,Math.max(0,p.l/.6));g.fillStyle=p.c;star5(p.x,p.y,4,1.8);g.fill();P(prev,p.x-5,p.y-5,10,10)});g.globalAlpha=1;
   floatT.forEach(f=>{const a=1-f.l,k=a<.1?.4+a/.1*.95:a<.22?1.35-(a-.1)/.12*.35:1;g.globalAlpha=Math.min(1,f.l*2);g.fillStyle=T.ink;g.strokeStyle=T.panel;g.lineWidth=4;g.font="800 26px 'Barlow Condensed',sans-serif";g.textAlign="center";const y=f.y-(1-f.l)*44;
@@ -2542,13 +2555,13 @@ function step(dt){t+=dt;if(hintT>0)hintT-=dt;
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){const tl=grid[r][c];if(!tl)continue;const tx=BX+c*CS+CS/2,ty=BY+r*CS+CS/2;if(tl.x===tx&&tl.y===ty)continue;moved=true;
     tl.x+=(tx-tl.x)*Math.min(1,dt*14);const vy=Math.max(260,Math.abs(ty-tl.y)*10);tl.y=ty>tl.y?Math.min(ty,tl.y+vy*dt):tl.y+(ty-tl.y)*Math.min(1,dt*14);if(Math.abs(tl.x-tx)<.05)tl.x=tx;if(Math.abs(tl.y-ty)<.05)tl.y=ty}
   pops.forEach(p=>p.l-=dt);pops=pops.filter(p=>p.l>0);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt});parts=parts.filter(p=>p.l>0);floatT.forEach(f=>f.l-=dt*.8);floatT=floatT.filter(f=>f.l>0);
-  rings.forEach(p=>p.l-=dt);rings=rings.filter(p=>p.l>0);beams.forEach(b=>b.l-=dt);beams=beams.filter(b=>b.l>0);if(banner&&(banner.l-=dt)<=0)banner=null;if(bumpT>0)bumpT=Math.max(0,bumpT-dt);
+  rings.forEach(p=>p.l-=dt);rings=rings.filter(p=>p.l>0);beams.forEach(b=>b.l-=dt);beams=beams.filter(b=>b.l>0);bombs.forEach(b=>b.l-=dt);bombs=bombs.filter(b=>b.l>0);if(banner&&(banner.l-=dt)<=0)banner=null;if(bumpT>0)bumpT=Math.max(0,bumpT-dt);
   if(shakeT>0){shakeT-=dt;const k=Math.max(0,shakeT/.35)*shakeA;cv.style.transform=shakeT>0?`translate(${(Math.sin(t*97)*k).toFixed(1)}px,${(Math.cos(t*83)*k).toFixed(1)}px)`:""}
   snow.forEach(s=>{s.y+=s.s*dt*.1;if(s.y>1)s.y=0});dispScore+=(score-dispScore)*Math.min(1,dt*8);
   if(outs.length){resetT+=dt;outs=outs.filter(o=>resetT<o.d+.3)}
   if(phase==="reset"&&resetT>.42){grid=nextG;nextG=null;for(let r=0;r<R;r++)for(let c=0;c<C;c++){const tl=grid[r][c];tl.y=BY+r*CS+CS/2-(R*CS+30)-c*CS*.55}phase="drop";moved=true}
   else if(phase==="drop"&&settled()&&!outs.length){phase="idle";busy=false}
-  if(phase==="swap"&&settled()){if(findMatches().length){moves--;phase="cascade"}else{swapCells(pending.a,pending.b);phase="back"}}
+  if(phase==="swap"&&settled()){const A=at(pending.a.c,pending.a.r),B=at(pending.b.c,pending.b.r);spPair=A&&B&&A.sp&&B.sp?[A,B]:null;if(spPair||findMatches().length){moves--;phase="cascade"}else{swapCells(pending.a,pending.b);phase="back"}}
   else if(phase==="back"&&settled()){phase="idle";busy=false}
   else if(phase==="cascade"&&settled()&&!pops.length){if(!resolve()){phase="idle";busy=false;if(moves<=0)endGame();else if(!findHint())shuffle()}}}
 function glowSprite(){const n=Math.ceil(CS*1.4*SC*DPR),c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d"),gr=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2),gc=parseInt(T.panel.slice(1,3),16)>160?"#fbbf24":T.glow;
