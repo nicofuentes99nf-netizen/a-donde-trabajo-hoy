@@ -1,8 +1,8 @@
 {
-  "version": "3.0.6",
-  "code": 28,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.0.6.apk",
+  "version": "3.0.7",
+  "code": 29,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.0.7.apk",
   "notes": [
-    "Animación al cerrar las notificaciones."
+    "Arreglamos los sonidos."
   ]
 }
