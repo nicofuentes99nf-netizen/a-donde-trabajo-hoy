@@ -93,7 +93,7 @@ const TD=async uid=>{const d=await get('usuarios/'+uid+'/datos/turnos');const f=
  check(await E.p.evaluate(()=>document.querySelectorAll('#slist .tag.asg').length)===4,'en Horarios dicen "Asignado"');
  check(await E.p.evaluate(()=>document.querySelectorAll('#slist [data-lk]').length)===4,'con candado en vez de lápiz');
  await E.p.screenshot({path:'/tmp/rt/a6-horarios.png',fullPage:true});
- check(await E.p.evaluate(()=>document.querySelectorAll('#slist .q, #slist .qb').length)>0,'el turno reemplazado tiene el "!"');await E.p.click('#slist [data-asgok]');check(!(await E.p.$('#slist .asgb')),'el cartel se cierra');
+ check(await E.p.evaluate(()=>document.querySelectorAll('#slist .q, #slist .qb').length)>0,'el turno reemplazado tiene el "!"');await E.p.click('#slist [data-asgok]');await E.p.waitForTimeout(800);check(!(await E.p.$('#slist .asgb')),'el cartel se cierra');
  await E.p.waitForTimeout(1500);check(await E.p.evaluate(()=>!__adtT.shifts.some(s=>s.chg)),'al cerrar el cartel se va el "!"');
  await E.p.reload();await E.p.waitForTimeout(4000);check(await E.p.evaluate(()=>!__adtT.shifts.some(s=>s.chg)&&__adtT.shifts.filter(s=>s.asg).length===4),'y no vuelve al abrir de nuevo la app');
  // el empleado marca uno como realizado (permitido) e intenta cambiar el kiosco (no se guarda en la nube)
@@ -119,6 +119,39 @@ const TD=async uid=>{const d=await get('usuarios/'+uid+'/datos/turnos');const f=
  const rows=await E.p.evaluate(()=>[...document.querySelectorAll('#rkL li')].map(x=>x.innerText.replace(/\n/g,' ')));check(rows.length===2&&/VOS/.test(rows[0]),'ranking: '+JSON.stringify(rows));
  await E.p.screenshot({path:'/tmp/rt/r2-ranking.png'});
  await E.p.click('[data-rk="mes"]');await E.p.waitForTimeout(1200);await E.p.screenshot({path:'/tmp/rt/r3-mes.png'});
+ // el admin edita y borra turnos: uno que cargó él, uno asignado y uno del horario fijo
+ const d5=plus(5),d6=plus(6),wd6=new Date(d6+'T12:00:00Z').getUTCDay();
+ await E.p.evaluate(([d5,d6,wd])=>{__adtT.putShift({id:"e5",date:d5,kiosk:"Peatonal",start:"09:00",end:"15:00"});__adtT.S.fixed={on:true,kiosk:"Loteria",since:d6,days:{[wd]:{on:true,start:"10:00",end:"16:00"}},skip:[]};__adtResume()},[d5,d6,wd6]);
+ await E.p.waitForTimeout(3000);
+ et=await TD(eu);check('e5' in et.t&&('fx-'+d6) in et.t,'el empleado tiene un turno propio y uno de horario fijo en la nube');
+ await A.p.waitForTimeout(500);
+ check(await A.p.evaluate(()=>document.querySelectorAll('#v-admin [data-aed]').length)>=6,'en la ficha todos los turnos tienen lápiz');
+ await A.p.click('[data-aed="e5"]');await A.p.waitForTimeout(500);
+ check(/Lo cargó Nahuel/.test(await A.p.textContent('#sheet')),'editar un turno propio avisa que lo cargó él');
+ await A.p.screenshot({path:'/tmp/rt/a14-editar-propio.png'});
+ await A.p.click('#sheet [data-pr="14:00-22:00"]');await A.p.click('#aeGo');await A.p.waitForTimeout(3000);
+ et=await TD(eu);check(!('e5' in et.t),'el turno propio sale de la nube');
+ {const ne=Object.values(et.a).map(F).find(x=>x.date&&x.date.stringValue===d5);check(ne&&ne.start.stringValue==='14:00'&&ne.chg.stringValue.includes('Peatonal'),'y vuelve como asignado, con lo que tenía antes')}
+ await E.p.waitForTimeout(1500);check(await E.p.evaluate(d=>{const s=__adtT.shifts.filter(x=>x.date===d);return s.length===1&&s[0].asg&&s[0].start==='14:00'&&!!s[0].chg},d5),'el empleado lo ve cambiado, asignado y con el "!"');
+ // un asignado: cambia el kiosco y se actualiza la agenda
+ const aid=Object.keys(et.a).find(k=>F(et.a[k]).date&&F(et.a[k]).date.stringValue===plus(1));
+ await A.p.click(`[data-aed="${aid}"]`);await A.p.waitForTimeout(500);await A.p.selectOption('#asK','Hermitage');await A.p.click('#aeGo');await A.p.waitForTimeout(3000);
+ et=await TD(eu);check(!(aid in et.a)&&Object.values(et.a).map(F).some(x=>x.date&&x.date.stringValue===plus(1)&&x.kiosk.stringValue==='Hermitage'),'el asignado cambia de kiosco');
+ ag=await agE();check(ag.some(x=>x.uid===eu&&x.d===plus(1)&&x.k==='Hermitage')&&!ag.some(x=>x.uid===eu&&x.d===plus(1)&&x.k!=='Hermitage'),'y la agenda de ese día también');
+ // borrar uno del horario fijo: no se vuelve a generar
+ await A.p.click(`[data-aed="fx-${d6}"]`);await A.p.waitForTimeout(500);await A.p.click('#aeDel');await A.p.waitForTimeout(500);
+ check(/se le borra igual/.test(await A.p.textContent('#sheet')),'al borrar uno propio avisa que se le borra igual');
+ await A.p.click('#ny');await A.p.waitForTimeout(3000);
+ et=await TD(eu);check(!(('fx-'+d6) in et.t)&&F(et.a['b-'+d6]).del&&F(et.a['b-'+d6]).del.booleanValue,'borrar uno del horario fijo deja la marca');
+ await E.p.waitForTimeout(1500);await E.p.evaluate(()=>__adtResume());await E.p.waitForTimeout(2500);
+ check(await E.p.evaluate(d=>!__adtT.shifts.some(x=>x.date===d),d6),'y su app no lo vuelve a generar');
+ et=await TD(eu);check(!(('fx-'+d6) in et.t),'ni lo sube de nuevo a la nube');
+ check(await A.p.evaluate(d=>!document.querySelector(`#v-admin [data-aed="fx-${d}"]`),d6),'en la ficha ya no aparece');
+ // borrar un asignado
+ const aid2=Object.keys(et.a).find(k=>F(et.a[k]).date&&F(et.a[k]).date.stringValue===plus(2));
+ await A.p.click(`[data-aed="${aid2}"]`);await A.p.waitForTimeout(500);await A.p.click('#aeDel');await A.p.waitForTimeout(500);await A.p.click('#ny');await A.p.waitForTimeout(2500);
+ et=await TD(eu);check(!(aid2 in et.a),'borrar un asignado');
+ await E.p.waitForTimeout(1500);check(await E.p.evaluate(d=>!__adtT.shifts.some(x=>x.date===d),plus(2)),'y el empleado ya no lo tiene');
  // admin a admin
  await put('admins/nahuel@test.com',{desde:{stringValue:'test'}});
  await A.p.click('#afB');await A.p.evaluate(()=>{location.hash="#hoy"});await A.p.waitForTimeout(300);await A.p.evaluate(()=>{location.hash="#admin"});await A.p.waitForTimeout(500);

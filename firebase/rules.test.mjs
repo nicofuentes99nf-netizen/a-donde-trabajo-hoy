@@ -45,8 +45,12 @@ const CT=doc(C,"usuarios/caro/datos/turnos"),BT=doc(B,"usuarios/caro/datos/turno
 await t("Caro guarda sus turnos", ok(setDoc(CT,{t:{s1:T}},{merge:true})));
 await t("Caro no puede crear un turno asignado", no(setDoc(CT,{a:{x1:{...T,asg:true}}},{merge:true})));
 await t("Beto (admin) asigna un turno a Caro", ok(setDoc(BT,{a:{a1:{...T,asg:true}}},{merge:true})));
-await t("Beto (admin) no toca los turnos propios de Caro", no(setDoc(BT,{t:{s1:deleteField()}},{merge:true})));
+await t("Beto (admin) no cambia un turno propio de Caro", no(setDoc(BT,{t:{s1:{...T,start:"10:00"}}},{merge:true})));
+await t("Beto (admin) no agrega turnos propios a Caro", no(setDoc(BT,{t:{s9:T}},{merge:true})));
 await t("Beto (admin) no toca lo que marcó Caro", no(setDoc(BT,{ao:{a1:{done:true}}},{merge:true})));
+await setDoc(CT,{t:{s2:T,s3:T}},{merge:true});
+await t("Beto (admin) borra un turno propio de Caro", ok(setDoc(BT,{t:{s2:deleteField()}},{merge:true})));
+await t("Beto (admin) edita un turno propio de Caro (lo saca y lo asigna)", ok(setDoc(BT,{t:{s3:deleteField()},a:{a5:{...T,start:"10:00",asg:true},"b-2026-12-20":{date:"2026-12-20",del:true}}},{merge:true})));
 await t("Caro no puede cambiar el asignado", no(setDoc(CT,{a:{a1:{start:"10:00"}}},{merge:true})));
 await t("Caro no puede borrar el asignado", no(setDoc(CT,{a:{a1:deleteField()}},{merge:true})));
 await t("Caro marca el asignado como realizado", ok(setDoc(CT,{ao:{a1:{done:true,auto:true,cl:""}}},{merge:true})));
