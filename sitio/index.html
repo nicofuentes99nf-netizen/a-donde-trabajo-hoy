@@ -771,7 +771,7 @@ sp.classList.add("spa","hold");document.addEventListener("DOMContentLoaded",func
 
 <script>
 {
-const APPV="3.0.6";
+const APPV="3.0.7";
 /* Turnito: logo del pin con reloj. Navidad sola del 1 al 31 de diciembre; con la temática de Boca, azul y amarillo */
 const LOGOS=window.__LOGOS,logoKind=window.__logoKind;
 const LOGO=()=>LOGOS[logoKind()];
@@ -1484,7 +1484,7 @@ function cfgNotif(re){
   <h4 class="sh4">Notas rápidas</h4><div class="grp">${sw("qnN","Avisos de tus notas","Llegan a la hora que elegiste en cada nota")}</div>
   <h4 class="sh4">Cierre del kiosco</h4><div class="grp">${sw("closeOn","Empezar el cierre","Solo los días que cerrás vos")}${S.closeOn?sel("closeLead","¿Cuánto antes del final?",[[0.5,"30 minutos antes"],[1,"1 hora antes"],[1.5,"1 hora y media antes"],[2,"2 horas antes"],[3,"3 horas antes"]],"in"):""}${sw("close15","Fichar y llevar las carpetas","15 minutos antes del final")}</div>
   <h4 class="sh4">Basura</h4><div class="grp">${sw("trash","Sacar la basura","A las 19 h, solo si estás de turno.")}</div>
-  <h4 class="sh4">Sonido y vibración</h4><div class="grp">${sw("sounds","Sonidos","Respeta el modo silencio del celular")}${sw("vib","Vibrar al marcar realizado","Un toque cuando marcás un turno como hecho")}</div>
+  <h4 class="sh4">Sonido y vibración</h4><div class="grp">${sw("sounds","Sonidos","Usan el volumen multimedia del celular")}${sw("vib","Vibrar al marcar realizado","Un toque cuando marcás un turno como hecho")}</div>
   <p class="note" id="sNote"></p><div class="acts"><button class="btn r" id="ntC">Cerrar</button></div>`;
   const top=re?sheet.scrollTop:0;if(re)sheet.innerHTML=html;else openSheet(html);sheet.scrollTop=top;noteAvisos();$("ntC").onclick=close;
   sheet.querySelectorAll("[data-k]").forEach(c=>c.onchange=()=>{const k=c.dataset.k;S[k]=c.checked;saveS();renderAj();
@@ -2220,13 +2220,13 @@ const KALIMBA="data:audio/mpeg;base64,SUQzBAAAAAAtTVRTU0UAAAAPAAADTGF2ZjYwLjE2Lj
 let actx=null,abuf=null;function unlockSnd(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!actx){actx=new AC();try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){}
     const bin=atob(KALIMBA.split(",")[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);actx.decodeAudioData(u.buffer,b=>{abuf=b},()=>{})}if(actx.state==="suspended")actx.resume()}catch(e){}}
 ["pointerdown","touchend","keydown"].forEach(ev=>document.addEventListener(ev,unlockSnd,{capture:true,passive:true}));
-let sndA=null;function playSnd(){if(S.sounds===false)return;try{if(AND&&AND.silent&&AND.silent())return}catch(e){}
+let sndA=null;function playSnd(){if(S.sounds===false)return;
+  try{if(actx&&abuf&&actx.state!=="running"&&actx.state!=="closed"){actx.resume().then(()=>{const src=actx.createBufferSource(),gn=actx.createGain();gn.gain.value=.8;src.buffer=abuf;src.connect(gn).connect(actx.destination);src.start()},()=>{});return}}catch(e){}
   try{if(actx&&abuf&&actx.state==="running"){const src=actx.createBufferSource(),gn=actx.createGain();gn.gain.value=.8;src.buffer=abuf;src.connect(gn).connect(actx.destination);src.start();return}}catch(e){}
   try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){}
   try{if(!sndA)sndA=new Audio(KALIMBA);sndA.currentTime=0;sndA.volume=.7;const p=sndA.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-/* sonidos del juego: se arman en el momento con Web Audio (sin archivos). Usan el mismo interruptor "Sonidos" y se callan con el celu en silencio o en vibrar */
-let gsMute=false,gsMuteT=0;
-function gameMuted(){if(S.sounds===false)return true;const n=Date.now();if(n-gsMuteT>2000){gsMuteT=n;gsMute=false;try{gsMute=!!(AND&&AND.silent&&AND.silent())}catch(e){}}return gsMute}
+/* sonidos del juego: se arman en el momento con Web Audio (sin archivos). Usan el mismo interruptor "Sonidos" y el volumen multimedia del celular, como cualquier juego
+   (3.0.7: ya no se callan con el celu en vibrar o en silencio; con eso en muchos celus no sonaban nunca) */
 const GSND=(()=>{
   const pl=(c,o,t,f,d,v)=>{const a=c.createOscillator(),b=c.createOscillator(),gb=c.createGain(),e=c.createGain();a.type="sine";b.type="triangle";a.frequency.value=f;b.frequency.value=f*2;gb.gain.value=.25;
     e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.006);e.gain.exponentialRampToValueAtTime(.0001,t+d);a.connect(e);b.connect(gb).connect(e);e.connect(o);a.start(t);b.start(t);a.stop(t+d+.02);b.stop(t+d+.02)};
@@ -2239,8 +2239,9 @@ const GSND=(()=>{
     /* fin de partida: un cierre tranquilo; con récord nuevo, un festejo */
     end(c,o,t,rec){t+=.25;if(rec){[523.25,659.25,783.99,1046.5].forEach((f,i)=>pl(c,o,t+i*.09,f,.3,.32));[1046.5,1318.51,1567.98].forEach(f=>pl(c,o,t+.38,f,1.2,.2));[2093,2637,3136].forEach((f,i)=>pl(c,o,t+.55+i*.12,f,.25,.08))}
       else{[392,523.25,659.25].forEach((f,i)=>pl(c,o,t+i*.13,f,.32,.26));[523.25,659.25].forEach(f=>pl(c,o,t+.42,f,.9,.18))}}}})();
-function gameSnd(n,x){if(gameMuted())return;try{if(!actx||actx.state!=="running")unlockSnd();if(!actx||actx.state!=="running")return;
-  const o=actx.createGain();o.gain.value=.55;o.connect(actx.destination);GSND[n](actx,o,actx.currentTime+.01,x);setTimeout(()=>{try{o.disconnect()}catch(e){}},3000)}catch(e){}}
+function gameSnd(n,x){if(S.sounds===false)return;try{if(!actx)unlockSnd();if(!actx||actx.state==="closed")return;
+  const go=()=>{const o=actx.createGain();o.gain.value=.55;o.connect(actx.destination);GSND[n](actx,o,actx.currentTime+.01,x);setTimeout(()=>{try{o.disconnect()}catch(e){}},3000)};
+  if(actx.state==="running")go();else actx.resume().then(go,()=>{})}catch(e){}}
 function vibe(){if(S.vib===false)return;try{if(AND&&AND.vibrate){AND.vibrate(60);setTimeout(()=>AND.vibrate(90),180);return}}catch(e){}try{navigator.vibrate&&navigator.vibrate([60,120,90])}catch(e){}}
 const CQ=[];let cOn=false,cRaf=0;
 function celebrate(x){CQ.push(x);if(!cOn)nextCel()}
@@ -2467,7 +2468,8 @@ const NEWS303=["Correcciones menores."];
 const NEWS304=["Cuenta regresiva desplegable en Hoy."];
 const NEWS305=["Sonidos en el juego."];
 const NEWS306=["Animación al cerrar las notificaciones."];
-function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS306.concat(sv==="3.0.5"?[]:NEWS305,sv==="3.0.4"||sv==="3.0.5"?[]:NEWS304,sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"?[]:NEWS303,sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"?[]:NEWS302,sv==="3.0.1"||sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"?[]:NEWS301,sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
+const NEWS307=["Arreglamos los sonidos."];
+function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS307.concat(sv==="3.0.6"?[]:NEWS306,sv==="3.0.5"||sv==="3.0.6"?[]:NEWS305,sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"?[]:NEWS304,sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"?[]:NEWS303,sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"?[]:NEWS302,sv==="3.0.1"||sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"?[]:NEWS301,sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
 /* --- actualizaciones (solo Android) --- */
 const CANUPD=!!(AND&&AND.checkUpdate&&AND.downloadUpdate&&AND.versionCode);let updManual=false,updBusy=false;
 function checkUpd(manual){if(!CANUPD||updBusy)return;updManual=!!manual;if(manual)toast("Buscando actualizaciones…");try{AND.checkUpdate()}catch(e){}}
