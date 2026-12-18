@@ -2411,7 +2411,7 @@ function tapUI(px,py){const x=px/SC,y=py/SC;
 function askRestart(){if(phase==="reset"||phase==="drop")return;if(over||(score===0&&moves===24)){restart();return}
   let o=$("rankO");if(!o){o=document.createElement("div");o.id="rankO";o.setAttribute("role","dialog");$("game").appendChild(o)}
   o.setAttribute("aria-label","Reiniciar la partida");o.hidden=false;
-  o.innerHTML=`<div class="rkc"><div class="rkh"><span class="tr">🔄</span><h3>¿Reiniciar la partida?</h3></div><p class="sub" style="font-size:15px;margin:8px 0 14px">Llevás ${fmtP(score)} ${score===1?"punto":"puntos"} y te quedan ${moves} ${moves===1?"movimiento":"movimientos"}. Si reiniciás, empezás de cero.${score>best?" Tu récord se guarda igual.":""}</p><div class="rk2"><button type="button" class="btn o" id="rsN">Seguir jugando</button><button type="button" class="btn r" id="rsY">Reiniciar</button></div></div>`;
+  o.innerHTML=`<div class="rkc"><div class="rkh"><h3>¿Reiniciar la partida?</h3></div><p class="sub" style="font-size:15px;margin:8px 0 14px">Llevás ${fmtP(score)} ${score===1?"punto":"puntos"} y te quedan ${moves} ${moves===1?"movimiento":"movimientos"}. Si reiniciás, empezás de cero.${score>best?" Tu récord se guarda igual.":""}</p><div class="rk2"><button type="button" class="btn o" id="rsN">Seguir jugando</button><button type="button" class="btn r" id="rsY">Reiniciar</button></div></div>`;
   $("rsN").onclick=rankClose;$("rsY").onclick=()=>{rankClose();restart()};o.onclick=e=>{if(e.target===o)rankClose()}}
 /* 3.0.8: al reiniciar, las golosinas se van en ola y caen las nuevas, columna por columna */
 function restart(){if(score>(+S.gameBest||0)){S.gameBest=score;best=Math.max(best,score);S.flags={...(S.flags||{}),played:1};saveSq();achSoon()}
