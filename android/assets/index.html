@@ -229,7 +229,7 @@ nav.tabs a.on{color:var(--tint)}
 .modal.on{display:flex}html.mlock,html.mlock body{overflow:hidden}.modal{overscroll-behavior:contain;touch-action:none}.sheet{overscroll-behavior:contain;touch-action:pan-y}.seenall{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 12px}.seenall svg{width:20px;height:20px}
 .sheet{background:var(--bg);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
 .sheet h3{font-size:28px;margin-bottom:12px}
-.f{display:grid;gap:12px}.f label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.f{display:grid;gap:12px}.f label{display:grid;gap:4px;font-weight:600;font-size:15px}.f label.opt{display:flex;gap:12px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .sheet .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .sheet .acts .btn{flex:1}
@@ -657,6 +657,7 @@ nav.tabs.six a svg{width:22px;height:22px}
 .adb.vos{background:var(--red);color:#fff}
 .btn.back{min-height:40px;padding:0 14px;margin:2px 0 14px}
 .fhd{display:flex;align-items:center;gap:14px;margin-bottom:14px}.fhd h1{font-size:28px;font-weight:800;line-height:1.1}.fhd small{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.anote.sm{font-size:14px;padding:10px 14px}.anote.sm b{font-size:16px}
 .anote{background:var(--card);box-shadow:inset 0 0 0 2px var(--tint);border-radius:16px;padding:12px 14px;margin-bottom:14px;font-size:15px;color:var(--mut)}.anote b{display:block;color:var(--ink);font-size:17px}
 .sign.afc{margin-bottom:16px}.sign.afc .kname{font-size:clamp(40px,11vw,64px)}.sign .hrs.sm{font-size:24px;margin-top:4px}
 .sign .cd.sm{display:inline-flex;align-items:baseline;gap:8px;padding:8px 12px}.sign .cd.sm span{display:inline}.sign .cd.sm b{font-size:26px}
@@ -1933,19 +1934,47 @@ function renderFicha(){const v=$("v-admin"),u=selU();if(!u){closeFicha();return}
     <div class="aacts"><button type="button" class="btn r" id="afA" ${ok?"":"disabled"}>+ Asignar horarios</button>${ok?`<button type="button" class="btn o" id="afX">${XLS} Excel</button>`:""}</div>
     ${up.length?`<h2 class="sh2">Sus próximos turnos</h2><ul class="next">${up.map(s=>admRow(s,ok)).join("")}</ul>`:TG?`<p class="empty">No tiene turnos próximos cargados.</p>`:""}`;
   $("afB").onclick=closeFicha;if(ok){$("afA").onclick=()=>openAsg(u,"one");$("afX").onclick=()=>openAsg(u,"xls")}
-  v.querySelectorAll("[data-adel]").forEach(b=>b.onclick=()=>asgDelAsk(u,b.dataset.adel))}
+  v.querySelectorAll("[data-aed]").forEach(b=>b.onclick=()=>admEdit(u,b.dataset.aed))}
 function admRow(s,ok){const k=kio(s.kiosk),d=pd(s.date),t=todayStr();
-  return`<li class="row${s.date===t?" today":""}${s.asg?" asg":""}"><div class="d"><small>${DIAS[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b><small>${MES[d.getUTCMonth()]}</small></div><div class="m"><b>${esc(k?k.n:s.kiosk)}${s.asg?`<span class="tag asg">Asignado</span>`:""}${s.extra?`<span class="tag">Extra</span>`:""}</b><span>${esc(hrs(s))}</span></div>${ok&&s.asg?`<button class="iconb" type="button" data-adel="${esc(s.id)}" aria-label="Quitar este turno">${TRASH}</button>`:""}</li>`}
-function asgDelAsk(u,id){const s=(TG||[]).find(x=>x.id===id);if(!s)return;
-  openSheet(`<h3>¿Quitar este turno?</h3><p>${esc(rel(s.date))}, ${esc(kn(s))} ${esc(hrs(s))}. Se le borra a ${esc(fname(u.nombre))} de su app.</p><div class="acts"><button class="btn o" id="nc" type="button">Cancelar</button><button class="btn danger" id="ny" type="button">Quitar turno</button></div>`);
+  return`<li class="row${s.date===t?" today":""}${s.asg?" asg":""}"><div class="d"><small>${DIAS[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b><small>${MES[d.getUTCMonth()]}</small></div><div class="m"><b>${esc(k?k.n:s.kiosk)}${s.asg?`<span class="tag asg">Asignado</span>`:""}${s.extra?`<span class="tag">Extra</span>`:""}</b><span>${esc(hrs(s))}</span></div>${ok?`<button class="iconb ed" type="button" data-aed="${esc(s.id)}" aria-label="Editar este turno">${PEN}</button>`:""}</li>`}
+/* el admin edita o borra cualquier turno próximo de un usuario común (asignado o cargado por la persona) */
+function admEdit(u,id){const s=(TG||[]).find(x=>x.id===id);if(!s)return;const t=todayStr(),own=!s.asg,nm=fname(u.nombre),k0=kio(s.kiosk);
+  const o={date:s.date,kiosk:k0?k0.n:s.kiosk,start:s.start,end:s.end,extra:!!s.extra};
+  const rd=()=>{o.date=$("aeD").value;o.kiosk=$("asK").value;o.start=$("asS").value;o.end=$("asE").value;o.extra=$("asX").checked};
+  const paint=()=>{const oth=(TG||[]).filter(x=>x.id!==s.id&&x.date===o.date&&!x.extra&&!x.done);
+    sheet.innerHTML=`<h3>${o.extra?"Editar horas extra":"Editar turno"}</h3><p class="sub">De <b>${esc(u.nombre)} · ${esc(u.legajo)}</b></p>
+    ${own?`<div class="anote sm"><b>Lo cargó ${esc(nm)}</b>Si lo cambiás, le queda como asignado y le avisamos del cambio.</div>`:""}
+    <form class="f" id="aeF"><label>Día<input type="date" id="aeD" required min="${addDays(t,-1)}" value="${esc(o.date)}"></label><label>Kiosco${kioSel("asK",o.kiosk)}</label>
+    <div class="two"><label>Desde<input type="time" id="asS" required value="${esc(o.start)}"></label><label>Hasta<input type="time" id="asE" required value="${esc(o.end)}"></label></div>
+    <div class="chips pre">${PRESETS.map(([a,b])=>`<button type="button" data-pr="${a}-${b}" class="chip${o.start===a&&o.end===b?" on":""}">${esc(a.slice(0,2)+" a "+b.slice(0,2))}</button>`).join("")}</div>
+    <label class="opt" style="min-height:0;padding:4px 0;border:0"><span class="t">Turno extra<small>Se cuenta como horas extra</small></span><input type="checkbox" class="sw" id="asX" ${o.extra?"checked":""}></label>
+    ${oth.length&&!o.extra?`<div class="awarn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></svg><span>Ese día ya tiene ${esc(descL(oth))}. Lo que guardás lo reemplaza.</span></div>`:""}
+    <div class="acts"><button type="button" class="btn danger" id="aeDel">Borrar</button><button type="button" class="btn o" id="aeC">Cancelar</button><button class="btn r" id="aeGo">Guardar</button></div></form>`;
+    $("aeC").onclick=close;$("aeDel").onclick=()=>admDelAsk(u,s.id);
+    $("aeD").onchange=()=>{rd();paint()};$("asX").onchange=()=>{rd();paint()};$("asS").onchange=()=>{rd();paint()};$("asE").onchange=()=>{rd();paint()};
+    sheet.querySelector(".pre").onclick=e=>{const b=e.target.closest("[data-pr]");if(!b)return;rd();[o.start,o.end]=b.dataset.pr.split("-");paint()};
+    $("aeF").onsubmit=async e=>{e.preventDefault();rd();if(!o.date||!o.start||!o.end){toast("Completá el día y el horario");return}if(o.date<addDays(t,-1)){toast("Elegí un día de hoy en adelante");return}
+      if(o.date===s.date&&o.kiosk===kn(s)&&o.start===s.start&&o.end===s.end&&o.extra===!!s.extra){close();return}
+      const b=$("aeGo");b.disabled=true;b.textContent="Guardando…";
+      try{await admSave(u,s,o);close();buzz();toast("Turno de "+nm+" actualizado")}catch(err){console.warn(err);b.disabled=false;b.textContent="Probar de nuevo";toast(asgErr(err))}}};
+  openSheet("");paint()}
+/* guarda el cambio: sale el turno viejo y entra uno asignado nuevo (con el aviso de qué tenía antes) */
+async function admSave(u,s,o){const Z=FBX.F,d=FBX.db,L=TG||[],rm=new Set([s.id]),up={a:{}};
+  if(s.asg)up.a[s.id]=Z.deleteField();else up.t={[s.id]:Z.deleteField()};
+  if(!o.extra)L.filter(x=>x.id!==s.id&&x.date===o.date&&x.asg&&!x.extra&&!x.done).forEach(x=>{up.a[x.id]=Z.deleteField();rm.add(x.id)});
+  const id="a"+newId().slice(1)+Math.random().toString(36).slice(2,4),k=kio(o.kiosk),ns={id,date:o.date,kiosk:k?k.n:o.kiosk,start:o.start,end:o.end,extra:!!o.extra,done:false,auto:false,fx:false,cl:"",chg:o.extra?"":descL([s]),asg:true};
+  up.a[id]=F(ns);const bt=Z.writeBatch(d);bt.set(Z.doc(d,"usuarios",u.uid,"datos","turnos"),up,{merge:true});
+  agAdmin(bt,u,L.filter(x=>!rm.has(x.id)).concat([ns]),[s.date,o.date],L);await withTO(bt.commit(),20000)}
+function admDelAsk(u,id){const s=(TG||[]).find(x=>x.id===id);if(!s)return;
+  openSheet(`<h3>¿Borrar este turno?</h3><p>${esc(rel(s.date))}, ${esc(kn(s))} ${esc(hrs(s))}. ${s.asg?"Se le borra a "+esc(fname(u.nombre))+" de su app.":"Lo cargó "+esc(fname(u.nombre))+", pero se le borra igual de su app."}</p><div class="acts"><button class="btn o" id="nc" type="button">Cancelar</button><button class="btn danger" id="ny" type="button">Borrar turno</button></div>`);
   $("nc").onclick=close;$("ny").onclick=async()=>{const b=$("ny");b.disabled=true;const Z=FBX.F,d=FBX.db;
-    try{const bt=Z.writeBatch(d);bt.set(Z.doc(d,"usuarios",u.uid,"datos","turnos"),{a:{[id]:Z.deleteField()}},{merge:true});
-      agAdmin(bt,u,(TG||[]).filter(x=>x.id!==id),[s.date],TG||[]);await withTO(bt.commit());close();toast("Turno quitado")}
+    try{const bt=Z.writeBatch(d);bt.set(Z.doc(d,"usuarios",u.uid,"datos","turnos"),s.asg?{a:{[id]:Z.deleteField()}}:{t:{[id]:Z.deleteField()}},{merge:true});
+      agAdmin(bt,u,(TG||[]).filter(x=>x.id!==id),[s.date],TG||[]);await withTO(bt.commit());close();toast("Turno borrado")}
     catch(e){console.warn(e);b.disabled=false;toast(asgErr(e))}}}
 const withTO=(p,ms)=>Promise.race([p,new Promise((_,ko)=>setTimeout(()=>ko({code:"timeout"}),ms||12000))]);
 const asgErr=e=>e&&e.code==="permission-denied"?"No tenés permiso para cambiar los turnos de esta persona.":e&&(e.code==="timeout"||e.code==="unavailable")?"No hay conexión. Revisá tu internet y probá de nuevo.":"No se pudo guardar. Probá de nuevo.";
 /* asignar: un turno, varios días o Excel */
-function kioSel(id,val){return`<select id="${id}">${KIOS.map(k=>`<option value="${esc(k.n)}"${k.n===val?" selected":""}>${esc(k.n)}</option>`).join("")}</select>`}
+function kioSel(id,val){return`<select id="${id}">${val&&!kio(val)?`<option selected>${esc(val)}</option>`:""}${KIOS.map(k=>`<option value="${esc(k.n)}"${k.n===val?" selected":""}>${esc(k.n)}</option>`).join("")}</select>`}
 const PRESETS=[["09:00","15:00"],["14:00","22:00"],["15:00","23:00"],["17:00","23:00"]];
 function openAsg(u,mode){const t=todayStr(),lt=(TG||[]).filter(s=>kio(s.kiosk)).pop(),lk=lt?lt.kiosk:LS_("adt.admK"),K0=kio(lk)?kio(lk).n:KIOS[0].n;
   const st={mode,one:{date:t,kiosk:K0,start:"09:00",end:"15:00",extra:false},many:{sel:new Set(),m:t.slice(0,7),kiosk:K0,start:"09:00",end:"15:00"},xls:null};
