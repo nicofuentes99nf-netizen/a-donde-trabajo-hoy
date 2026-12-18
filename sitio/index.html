@@ -180,6 +180,19 @@ main{max-width:640px;margin:0 auto;padding:16px;overflow-x:hidden;overflow-x:cli
 @media (prefers-reduced-motion:reduce){.sign .cd,.cdw,.cdh i svg{transition:none}}
 .sign .cd b{font-family:"Barlow Condensed",sans-serif;font-size:clamp(40px,12vw,60px);font-weight:800;color:var(--yel);font-variant-numeric:tabular-nums;line-height:1.05;white-space:nowrap}
 .sign .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.fch{position:relative;margin-top:14px;background:#fff;color:#1d1730;border-radius:16px;padding:14px;box-shadow:0 0 0 4px rgba(255,255,255,.3),0 8px 18px rgba(20,0,60,.25)}
+.dark .fch{background:#f4f0ff}
+.fch-r{display:flex;align-items:center;gap:12px}
+.fch-i{flex:none;width:46px;height:46px;border-radius:13px;background:color-mix(in srgb,var(--red) 13%,#fff);color:var(--red);display:grid;place-items:center}
+.fch-i svg{width:28px;height:28px}
+.fch-t{flex:1;min-width:0;line-height:1.2}.fch-t b{display:block;font:700 19px Barlow,sans-serif}.fch-t small{font-size:14px;color:#6b6480}
+.sign .fch-b{width:100%;margin-top:12px;min-height:50px;font-size:18px;box-shadow:0 4px 0 var(--redd)}
+.fch-b svg{width:20px;height:20px}
+.fch.late{padding-top:18px;box-shadow:0 0 0 4px #fbbf24,0 8px 18px rgba(20,0,60,.25)}.fch.late .fch-t small{color:#a15c00;font-weight:600}
+.fch-k{position:absolute;top:-11px;left:14px;font:800 12px Barlow,sans-serif;letter-spacing:.8px;background:#facc15;color:#1d1730;padding:2px 9px;border-radius:99px}
+.fes{display:flex;gap:6px;margin-top:7px}
+.fes i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 13px Barlow,sans-serif;color:var(--mut);box-shadow:inset 0 0 0 2px var(--line)}
+.fes i.on{background:#16a34a;color:#fff;box-shadow:none}.dark .fes i.on{background:#22c55e;color:#0b2414}
 .sign .extra{margin-top:12px;font-size:15px;background:rgba(255,255,255,.14);border-radius:12px;padding:8px 12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:0;font:600 16px Barlow,sans-serif;cursor:pointer;text-decoration:none;background:var(--card);color:var(--ink)}
 .btn.w{background:#fff;color:#5b21b6}.btn.wo{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6)}.btn.r{background:var(--red);color:#fff}.btn.o{background:transparent;border:2px solid var(--line)}
@@ -905,7 +918,7 @@ const absOf=d=>ABS[d]?{t:ABS[d],fixed:false}:((S.offDays||[]).includes(pd(d).get
 var CL=null;
 const cache=()=>LS_(LS,JSON.stringify(shifts.map(s=>({id:s.id,...F(s)}))));
 const sorted=()=>shifts.map(s=>({...s,...absT(s)})).sort((a,b)=>a.st-b.st);
-const F=s=>({date:s.date,kiosk:s.kiosk,start:s.start,end:s.end,done:!!s.done,extra:!!s.extra,fx:!!s.fx,auto:!!s.auto,chg:s.chg||"",cl:s.cl==="y"||s.cl==="n"?s.cl:"",asg:!!s.asg});
+const F=s=>({date:s.date,kiosk:s.kiosk,start:s.start,end:s.end,done:!!s.done,extra:!!s.extra,fx:!!s.fx,auto:!!s.auto,chg:s.chg||"",cl:s.cl==="y"||s.cl==="n"?s.cl:"",asg:!!s.asg,...(s.fe?{fe:+s.fe}:{}),...(s.fs?{fs:+s.fs}:{})});
 const clean=s=>({id:s.id,...F(s)});
 const newId=()=>"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let q=Promise.resolve();
@@ -988,6 +1001,23 @@ const qBtn=s=>s.chg?`<button class="q" data-q="${esc(s.id)}" aria-label="Este tu
 function tmHTML(s){const now=Date.now();if(!(S.av&&S.av.on)||s.extra||s.st>now||now>=s.en||now<s.en-30*6e4)return"";
   if(s.done)return`<button class="btn w tmb" type="button" disabled>${CHK} Turno terminado</button><div class="avl">Turno marcado como realizado · ${esc(fmtH(dur(s)))} sumadas</div>`;
   return`<button class="btn w tmb" type="button" data-tm="${esc(s.id)}">${CHK} Terminé mi turno</button><div class="avl">${avReady()?`➤ Le avisa a ${esc(avNames())} por ${S.av.how==="sms"?"SMS":"WhatsApp"}`:"Falta elegir a quién avisarle en Configuración"}</div>`}
+/* 3.0.8: confirmar que fichaste la entrada y la salida. Es aparte de marcar el turno como realizado.
+   fe/fs = cuándo lo confirmó. Los turnos de antes de tener esta versión no muestran nada. */
+const FCH_K="adt.fchSince";if(!LS_(FCH_K))LS_(FCH_K,String(Date.now()));
+const FCH0=+LS_(FCH_K)||0,FCHL=10*6e4,FCHP=12*36e5;
+const fchOk=s=>!s.extra&&(s.fe||s.fs||s.en>=FCH0);
+const FPI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>';
+/* turno que ya terminó y no confirmó la salida: el cartel de Hoy se queda en él (hasta 12 h, o hasta que se acerque el próximo) */
+function fchPend(all,now){const L=all.filter(s=>!s.extra&&!s.fs&&s.en<=now&&now-s.en<FCHP&&s.en>=FCH0);if(!L.length)return null;const p=L[L.length-1];
+  const nx=all.find(s=>s.st>p.st&&s.id!==p.id&&!s.extra);return nx&&now>=nx.st-FCHL?null:p}
+const fchBox=(s,k,f,sub,late)=>`<div class="fch${late?" late":""}">${late?`<span class="fch-k">FALTA CONFIRMAR</span>`:""}<div class="fch-r"><div class="fch-i">${FPI}</div><div class="fch-t"><b>¿Fichaste la ${k}?</b><small>${esc(sub)}</small></div></div><button type="button" class="btn r fch-b" data-fch="${f}|${esc(s.id)}">${CHK} Sí, ya fiché la ${k}</button></div>`;
+function fchHTML(s,now){if(s.extra||s.en<FCH0)return"";let h="";
+  if(!s.fe&&now>=s.st-FCHL&&now<s.en)h+=fchBox(s,"entrada","fe",now<s.st?"Entrás a las "+hhmm(s.st):"Entraste a las "+hhmm(s.st),now>=s.st);
+  if(!s.fs&&now>=s.en-FCHL)h+=fchBox(s,"salida","fs",now<s.en?"Salís a las "+hhmm(s.en):"Te queda acá hasta que la confirmes",now>=s.en);
+  return h}
+const fchKey=()=>{const now=Date.now();return sorted().filter(s=>!s.extra&&s.en>=FCH0&&now>=s.st-FCHL&&now-s.en<FCHP).map(s=>s.id+(s.fe?1:0)+(s.fs?1:0)+(now>=s.st?1:0)+(now>=s.en-FCHL?1:0)+(now>=s.en?1:0)).join()};
+let fchK="";
+const fesHTML=s=>fchOk(s)?`<span class="fes"><i class="${s.fe?"on":""}" title="Entrada ${s.fe?"confirmada":"sin confirmar"}">E</i><i class="${s.fs?"on":""}" title="Salida ${s.fs?"confirmada":"sin confirmar"}">S</i></span>`:"";
 function signHTML(){
   const all=sorted(),now=Date.now(),t=todayStr();
   if(!all.length)return`<div class="sign"><div class="lbl">Todavía no cargaste horarios</div><div class="kname" style="font-size:clamp(40px,11vw,64px)">Cargá tus turnos</div><div class="addr">Importá tu Excel o agregalos a mano en Horarios.</div><div class="acts"><a class="btn w" href="#horarios">Ir a Horarios</a></div></div>`;
@@ -995,12 +1025,14 @@ function signHTML(){
   const todays=all.filter(s=>s.date===t);
   const nxt=all.find(s=>s.st>now);
   let main=null,lbl,cdl,target;
+  const fp=cur?null:fchPend(all,now);
   if(cur){main=cur;lbl="Ahora estás trabajando en";cdl="Salís en";target=cur.en}
+  else if(fp){main=fp;lbl="Tu turno terminó a las "+hhmm(fp.en);cdl="";target=0}
   else{const nt=todays.find(s=>s.st>now);if(nt){main=nt;lbl="Hoy te toca en";cdl="Entrás en";target=nt.st}}
   const kcard=(s,l,c,tg,extra)=>{const k=kio(s.kiosk),nm=k?k.n:s.kiosk,nt=NOTES[nm],cl=closes(s),ct=closeT(s),qs=QN[s.id]||[];
     const cbox=cl?`<div class="closebox"><b>Cerrás vos.</b> ${S.closeOn&&S.close15?`A las ${hhmm(ct.a)} te avisamos para empezar el cierre y a las ${hhmm(ct.b)} para fichar la salida y llevar las carpetas.`:S.closeOn?`A las ${hhmm(ct.a)} te avisamos para empezar el cierre.`:S.close15?`A las ${hhmm(ct.b)} te avisamos para fichar la salida y llevar las carpetas.`:"Los avisos del cierre están apagados en Configuración."} <button type="button" class="lk" data-cln="${esc(s.id)}">¿Al final cierra otro? Desmarcar</button></div>`:"";
     const qh=qs.length?`<div class="qns">${qs.map(n=>`<div class="qn"><span data-qne="${esc(s.id)}|${esc(n.id)}">📝 ${esc(n.t)}${n.at?` <small>· aviso ${esc(n.at)}</small>`:""}</span><button type="button" data-qnd="${esc(s.id)}|${esc(n.id)}" aria-label="Borrar nota">×</button></div>`).join("")}</div>`:"";
-    return`<div class="sign"><div class="lbl">${esc(l)}${s.chg?` <button class="q w" data-q="${esc(s.id)}" aria-label="Este turno cambió">!</button>`:""}</div><div class="kname" style="${fitName(nm)}">${esc(nm)}</div><div class="addr">${k?esc(k.a):"Dirección no encontrada en el listado"}</div>${nt?`<div class="knote"><b>Nota:</b> ${esc(nt)}</div>`:""}${qh}<div class="hrs">${esc(hrs(s))} <small>(${esc(fmtH(dur(s)))})</small></div><div class="cd${CDH?" off":""}" data-l="${esc(c)}"><button type="button" class="cdh" data-cdt aria-expanded="${CDH?"false":"true"}"><span>${CDH?"Cuenta regresiva":esc(c)}</span><i>${CDCAR}</i></button><div class="cdw"><div><b data-t="${tg}">${fmtCd(tg-now)}</b></div></div></div>${shareHTML(s)}${cbox}${extra||""}<div class="acts">${tmHTML(s)}${k?`<a class="btn w" href="${esc(mapsUrl(k.a))}" target="_blank" rel="noopener">${PIN} Cómo llegar</a>`:""}${cl?`<button class="btn w" data-cl="${esc(s.id)}">${CHK} Sí, cierro yo</button>`:`<button class="btn wo" data-cl="${esc(s.id)}">${LOCK} ¿Cerrás hoy?</button>`}${s.st-S.lead*36e5>now?`<button class="btn wo" data-al="${esc(s.id)}">${BELL} Alarma ${S.lead} h antes</button>`:""}<button class="btn wo" data-qn="${esc(s.id)}">${NOTE} Nota</button><a class="btn wo" href="${esc(waUrl(s,s.st<=now))}" target="_blank" rel="noopener">${WA} Compartir</a></div></div>`};
+    return`<div class="sign"><div class="lbl">${esc(l)}${s.chg?` <button class="q w" data-q="${esc(s.id)}" aria-label="Este turno cambió">!</button>`:""}</div><div class="kname" style="${fitName(nm)}">${esc(nm)}</div><div class="addr">${k?esc(k.a):"Dirección no encontrada en el listado"}</div>${nt?`<div class="knote"><b>Nota:</b> ${esc(nt)}</div>`:""}${qh}<div class="hrs">${esc(hrs(s))} <small>(${esc(fmtH(dur(s)))})</small></div>${tg?`<div class="cd${CDH?" off":""}" data-l="${esc(c)}"><button type="button" class="cdh" data-cdt aria-expanded="${CDH?"false":"true"}"><span>${CDH?"Cuenta regresiva":esc(c)}</span><i>${CDCAR}</i></button><div class="cdw"><div><b data-t="${tg}">${fmtCd(tg-now)}</b></div></div></div>`:""}${fchHTML(s,now)}${shareHTML(s)}${cbox}${extra||""}<div class="acts">${tmHTML(s)}${k?`<a class="btn w" href="${esc(mapsUrl(k.a))}" target="_blank" rel="noopener">${PIN} Cómo llegar</a>`:""}${cl?`<button class="btn w" data-cl="${esc(s.id)}">${CHK} Sí, cierro yo</button>`:`<button class="btn wo" data-cl="${esc(s.id)}">${LOCK} ¿Cerrás hoy?</button>`}${s.st-S.lead*36e5>now?`<button class="btn wo" data-al="${esc(s.id)}">${BELL} Alarma ${S.lead} h antes</button>`:""}<button class="btn wo" data-qn="${esc(s.id)}">${NOTE} Nota</button><a class="btn wo" href="${esc(waUrl(s,s.st<=now))}" target="_blank" rel="noopener">${WA} Compartir</a></div></div>`};
   if(main){
     const after=all.find(s=>s.st>main.st&&s.st<now+864e5&&s.id!==main.id&&(s.date===t||s.date===main.date));
     const extra=after?`<div class="extra">Después: <b>${esc(after.kiosk)}</b> · ${esc(hrs(after))}</div>`:"";
@@ -1010,7 +1042,7 @@ function signHTML(){
   return kcard(nxt,head+" · próximo turno "+rel(nxt.date).toLowerCase(),"Entrás en",nxt.st);
 }
 function rowHTML(s,edit){const k=kio(s.kiosk),t=todayStr(),past=s.en<Date.now();const d=pd(s.date);
-  return`<li class="row${s.date===t?" today":""}${past?" past":""}${s.done?" done":""}"><div class="d"><small>${DIAS[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b><small>${MES[d.getUTCMonth()]}</small></div><div class="m"><b>${esc(k?k.n:s.kiosk)}${s.asg?`<span class="tag asg">Asignado</span>`:""}${s.extra?`<span class="tag">Extra</span>`:""}${s.fx?`<span class="tag fx">Fijo</span>`:""}${qBtn(s)}</b><span>${esc(hrs(s))}</span>${k?`<br><span>${esc(k.a)}</span>`:""}</div>${edit?(past?`<button class="chk${s.done?" on":""}" data-c="${esc(s.id)}" aria-pressed="${s.done?"true":"false"}" aria-label="Marcar como realizado">${CHK}</button>`:"")+(s.asg?`<button class="iconb ed lkd" data-lk="1" aria-label="Turno asignado por un admin">${LOCK}</button>`:`<button class="iconb ed" data-e="${esc(s.id)}" aria-label="Editar turno">${PEN}</button>`):(k?`<a class="go" href="${esc(mapsUrl(k.a))}" target="_blank" rel="noopener" aria-label="Cómo llegar a ${esc(k.n)}">${PIN}</a>`:"")}</li>`}
+  return`<li class="row${s.date===t?" today":""}${past?" past":""}${s.done?" done":""}"><div class="d"><small>${DIAS[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b><small>${MES[d.getUTCMonth()]}</small></div><div class="m"><b>${esc(k?k.n:s.kiosk)}${s.asg?`<span class="tag asg">Asignado</span>`:""}${s.extra?`<span class="tag">Extra</span>`:""}${s.fx?`<span class="tag fx">Fijo</span>`:""}${qBtn(s)}</b><span>${esc(hrs(s))}</span>${k?`<br><span>${esc(k.a)}</span>`:""}${past||s.fe||s.fs?fesHTML(s):""}</div>${edit?(past?`<button class="chk${s.done?" on":""}" data-c="${esc(s.id)}" aria-pressed="${s.done?"true":"false"}" aria-label="Marcar como realizado">${CHK}</button>`:"")+(s.asg?`<button class="iconb ed lkd" data-lk="1" aria-label="Turno asignado por un admin">${LOCK}</button>`:`<button class="iconb ed" data-e="${esc(s.id)}" aria-label="Editar turno">${PEN}</button>`):(k?`<a class="go" href="${esc(mapsUrl(k.a))}" target="_blank" rel="noopener" aria-label="Cómo llegar a ${esc(k.n)}">${PIN}</a>`:"")}</li>`}
 let remindKey="",bansKey="";
 /* 3.0.4: cuenta regresiva desplegable, recuerda si la dejaste guardada */
 const CDCAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 15l6-6 6 6"/></svg>';
@@ -1050,7 +1082,7 @@ function renderHoy(){
   $("hello").textContent=S.name?sal+", "+S.name.split(" ")[0]:"";$("hello").hidden=!S.name;
   const r=remindHTML();remindKey=r;$("remind").innerHTML=r;
   const bh=bansHTML();bansKey=bh;$("bans").innerHTML=bh;
-  $("sign").innerHTML=signHTML();
+  $("sign").innerHTML=signHTML();fchK=fchKey();
   const cd=francoLine();$("cdl").textContent=cd;$("cdl").hidden=!cd;
   const now=Date.now(),lim=now+7*864e5;
   const up=sorted().filter(s=>s.en>now&&s.st<lim);
@@ -1058,11 +1090,13 @@ function renderHoy(){
 }
 let tick=0;
 setInterval(()=>{const now=Date.now();let redo=false;document.querySelectorAll("b[data-t]").forEach(b=>{const t=+b.dataset.t;if(t<=now)redo=true;b.textContent=fmtCd(t-now)});
-  if(++tick%30===0){autoMark();if(remindHTML()!==remindKey||bansHTML()!==bansKey)redo=true}if(redo)renderHoy()},1000);
+  if(++tick%30===0){autoMark();if(remindHTML()!==remindKey||bansHTML()!==bansKey||fchKey()!==fchK)redo=true}if(redo)renderHoy()},1000);
 /* acciones del cartel de Hoy y avisos */
 document.addEventListener("click",e=>{
   const x=e.target.closest("[data-bx]");if(x){banOut(x.closest(".ban"),()=>dism(x.dataset.bx));return}
   const ct=e.target.closest("[data-cdt]");if(ct){CDH=!CDH;LS_("adt.cdh",CDH?"1":"0");const cd=ct.closest(".cd");cd.classList.toggle("off",CDH);ct.setAttribute("aria-expanded",CDH?"false":"true");const lb=ct.querySelector("span");lb.textContent=CDH?"Cuenta regresiva":(cd.dataset.l||lb.textContent);return}
+  const fc=e.target.closest("[data-fch]");if(fc){const i=fc.dataset.fch.indexOf("|"),f=fc.dataset.fch.slice(0,i),s=shifts.find(z=>z.id===fc.dataset.fch.slice(i+1));
+    if(s&&(f==="fe"||f==="fs")){putShift({...s,[f]:Date.now()});buzz();toast(f==="fe"?"Entrada confirmada":"Salida confirmada")}return}
   const fi=e.target.closest("[data-fin]");if(fi){const s=shifts.find(z=>z.id===fi.dataset.fin);if(s){putShift({...s,done:true,auto:true});buzz();toast("Turno realizado: +"+fmtH(dur(s)));if(avReady())setTimeout(()=>sendAviso(s),700)}return}
   const tm=e.target.closest("[data-tm]");if(tm){const s=shifts.find(z=>z.id===tm.dataset.tm);if(s){putShift({...s,done:true});buzz();if(avReady())sendAviso(s);else{toast("Turno realizado: +"+fmtH(dur(s)));setTimeout(()=>{location.hash="#ajustes";setTimeout(()=>cfgAviso(),350)},900)}}return}
   const cl=e.target.closest("[data-cl]");if(cl){const s=shifts.find(z=>z.id===cl.dataset.cl);if(!s)return;const nm=kn(s);
@@ -1276,7 +1310,7 @@ function renderHoras(){
   $("hfix").innerHTML=fk?`<div class="fixb"><span>Kiosco fijo</span><b>${esc(fk.n)}</b><small>${esc(fk.a)}</small></div>`:"";
   $("hsum").innerHTML=`<div class="tot"><span>Total de horas trabajadas</span><div class="bigr"><div class="big">${fmtH(hr+hx)}</div>${showEst?`<div class="est" title="Si marcás todos los turnos del mes"><b>≈ ${fmtH(est)}</b><small>a fin de mes</small></div>`:""}</div><div class="split"><div>Turnos<b>${fmtH(hr)}</b></div><div class="x">Horas extra<b>${fmtH(hx)}</b></div><div>Realizados<b>${done.length}</b></div></div></div>${pend.length?`<div class="pend">Tenés <b>${pend.length}</b> turno${pend.length>1?"s":""} de ${hm0===cur?"este":"ese"} mes que ya pasaron y no marcaste como realizados. <a href="#horarios" style="color:var(--tint);font-weight:600">Marcarlos en Horarios</a></div>`:""}`;
   const ac=absCount(hm0);$("hsum").insertAdjacentHTML("beforeend",`<div class="abch"><span class="ab-franco">Francos <b>${ac.franco}</b></span><span class="ab-enfermedad">Enfermedad <b>${ac.enfermedad}</b></span><span class="ab-vacaciones">Vacaciones <b>${ac.vacaciones}</b></span></div>`);
-  $("cDone").textContent=done.length?done.length+(done.length>1?" turnos":" turno"):"";$("hlist").innerHTML=done.length?done.map(s=>{const d=pd(s.date);return`<li class="row"><div class="d"><small>${DIAS[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b><small>${MES[d.getUTCMonth()]}</small></div><div class="m"><b>${esc(s.kiosk)}${s.extra?`<span class="tag">Extra</span>`:""}</b><span>${esc(hrs(s))}</span></div><b style="white-space:nowrap">${fmtH(dur(s))}</b></li>`}).join(""):`<li class="empty">No hay turnos marcados como realizados en este mes.</li>`;
+  $("cDone").textContent=done.length?done.length+(done.length>1?" turnos":" turno"):"";$("hlist").innerHTML=done.length?done.map(s=>{const d=pd(s.date);return`<li class="row"><div class="d"><small>${DIAS[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b><small>${MES[d.getUTCMonth()]}</small></div><div class="m"><b>${esc(s.kiosk)}${s.extra?`<span class="tag">Extra</span>`:""}</b><span>${esc(hrs(s))}</span>${fesHTML(s)}</div><b style="white-space:nowrap">${fmtH(dur(s))}</b></li>`}).join(""):`<li class="empty">No hay turnos marcados como realizados en este mes.</li>`;
 }
 function absCount(ym){const c={franco:0,enfermedad:0,vacaciones:0};const[y,m]=ym.split("-").map(Number);const nd=new Date(Date.UTC(y,m,0)).getUTCDate();
   for(let i=1;i<=nd;i++){const a=absOf(ym+"-"+String(i).padStart(2,"0"));if(a)c[a.t]++}return c}
@@ -1620,14 +1654,14 @@ const pendSet=(p,on)=>{const P=pendGet();if(on)P[p]=1;else delete P[p];LS_(PEND_
    (merge), así dos celus no se pisan, y se anota lo que falta subir por si se cierra la app sin internet. */
 function cloudWrite(ref,obj,keys){keys.forEach(k=>pendSet(k,1));return CL.fb.F.setDoc(ref,obj,{merge:true}).then(()=>keys.forEach(k=>pendSet(k,0)))}
 function cloudShifts(puts,dels){const Z=CL.fb.F,T={},O={},ks=[];
-  puts.forEach(s=>{if(s.asg){O[s.id]={done:!!s.done,auto:!!s.auto,cl:s.cl||"",q:!s.chg};ks.push("O:"+s.id)}else{T[s.id]=F({...s,asg:false});ks.push("T:"+s.id)}});
+  puts.forEach(s=>{if(s.asg){O[s.id]={done:!!s.done,auto:!!s.auto,cl:s.cl||"",q:!s.chg,fe:+s.fe||0,fs:+s.fs||0};ks.push("O:"+s.id)}else{T[s.id]=F({...s,asg:false});ks.push("T:"+s.id)}});
   dels.forEach(id=>{T[id]=Z.deleteField();ks.push("T:"+id)});if(!ks.length)return;
   const up={};if(Object.keys(T).length)up.t=T;if(Object.keys(O).length)up.ao=O;queue(()=>cloudWrite(CL.tRef,up,ks))}
 function cloudApp(n,o){if(CL)queue(()=>cloudWrite(CL.aRef,{[n]:JSON.stringify(o)},["A:"+n]))}
 /* turnos propios + asignados (con lo que marcó el dueño en cada asignado) */
 function shiftsFrom(D){const T=D.t||{},A=D.a||{},O=D.ao||{};
   return Object.keys(T).map(id=>({...T[id],id,asg:false})).concat(Object.keys(A).map(id=>{const o=O[id]||{},a=A[id];
-    return{...a,id,asg:true,done:o.done!=null?!!o.done:!!a.done,auto:o.auto!=null?!!o.auto:!!a.auto,cl:o.cl!=null?o.cl:(a.cl||""),chg:o.q?"":(a.chg||"")}})).filter(s=>s.date&&s.start&&s.end)}
+    return{...a,id,asg:true,done:o.done!=null?!!o.done:!!a.done,auto:o.auto!=null?!!o.auto:!!a.auto,cl:o.cl!=null?o.cl:(a.cl||""),chg:o.q?"":(a.chg||""),fe:+o.fe||0,fs:+o.fs||0}})).filter(s=>s.date&&s.start&&s.end)}
 /* lo que asigna un admin reemplaza lo que la persona tenía cargado ese día (sin hacer) */
 function asgView(L){const ad=new Set(L.filter(s=>s.asg&&!s.extra).map(s=>s.date));return L.filter(s=>s.asg||s.extra||s.done||!ad.has(s.date))}
 const GLOGO='<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
@@ -1740,7 +1774,7 @@ function startSync(fb,uid){
       if(k.startsWith("T:")){const loc=shifts.find(s=>s.id===id&&!s.asg);L=L.filter(s=>s.asg||s.id!==id);if(loc)L.push(clean({...loc,asg:false}));
         if(first&&!ks.includes(k)){up.t[id]=loc?F({...loc,asg:false}):Z.deleteField();ks.push(k)}}
       else if(k.startsWith("O:")){const loc=shifts.find(s=>s.id===id&&s.asg),a=L.find(s=>s.id===id&&s.asg);if(!a){pendSet(k,0);continue}
-        if(loc){a.done=!!loc.done;a.auto=!!loc.auto;a.cl=loc.cl||""}if(first&&loc){up.ao[id]={done:a.done,auto:a.auto,cl:a.cl};ks.push(k)}}}
+        if(loc){a.done=!!loc.done;a.auto=!!loc.auto;a.cl=loc.cl||"";a.fe=+loc.fe||0;a.fs=+loc.fs||0}if(first&&loc){up.ao[id]={done:a.done,auto:a.auto,cl:a.cl,fe:a.fe,fs:a.fs};ks.push(k)}}}
     if(ks.length){const o={};if(Object.keys(up.t).length)o.t=up.t;if(Object.keys(up.ao).length)o.ao=up.ao;queue(()=>cloudWrite(CL.tRef,o,ks))}
     const was=first;if(first){first=false;const e=$("sync");if(e)e.textContent="Sincronizado con tu cuenta"}
     const nx=L.map(clean),key=a=>JSON.stringify(a.map(clean).sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0));
@@ -2570,7 +2604,7 @@ const NEWS304=["Cuenta regresiva desplegable en Hoy."];
 const NEWS305=["Sonidos en el juego."];
 const NEWS306=["Animación al cerrar las notificaciones."];
 const NEWS307=["Arreglamos los sonidos."];
-const NEWS308=["Animaciones nuevas en toda la app.","Reiniciar el juego pide confirmación."];
+const NEWS308=["Animaciones nuevas en toda la app.","Reiniciar el juego pide confirmación.","Confirmar entrada y salida en Hoy."];
 function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS308.concat(sv==="3.0.7"?[]:NEWS307,sv==="3.0.6"||sv==="3.0.7"?[]:NEWS306,sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS305,sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS304,sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS303,sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS302,sv==="3.0.1"||sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS301,sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
 /* --- actualizaciones (solo Android) --- */
 const CANUPD=!!(AND&&AND.checkUpdate&&AND.downloadUpdate&&AND.versionCode);let updManual=false,updBusy=false;
