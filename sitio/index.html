@@ -2725,7 +2725,8 @@ function tour(i){const L=AND?TOUR:TOUR.concat([TOUR_WEB]);i=i||0;const s=L[i],n=
   sheet.innerHTML=`<div class="tour"><div class="tsk"><b>${i+1} de ${n}</b><button type="button" id="tSkip">Saltar</button></div><div class="ill">${s.ill}</div><h3>${s.h}</h3><p>${s.p}</p><div class="dots">${L.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div><div class="acts">${i>0?`<button class="btn o" id="tBack">Atrás</button>`:""}<button class="btn r" id="tNext">${i===n-1?"¡Empezar!":"Siguiente"}</button></div></div>`;
   modal.classList.add("on");const end=()=>{LS_("adt.tour","1");delete modal.dataset.lock;close()};
   $("tSkip").onclick=end;$("tNext").onclick=()=>i===n-1?end():tour(i+1);if(i>0)$("tBack").onclick=()=>tour(i-1)}
-setTimeout(()=>{acctStart().then(()=>{$("splash").classList.add("out");startFlow()})},1600);
+/* arranca apenas carga, sin espera de más */
+setTimeout(()=>{acctStart().then(()=>{$("splash").classList.add("out");startFlow()})},0);
 function welcome(){modal.dataset.lock="1";
   sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>¡Bienvenido!</h3><p>Antes de empezar, contanos quién sos. Lo podés cambiar después en Configuración.</p></div><form class="f" id="wf"><label>Tu nombre<input id="wn" required maxlength="40" placeholder="Ej: Martin" autocomplete="name"></label><label>Número de legajo<input id="wl" required maxlength="12" inputmode="numeric" placeholder="Ej: 2611"></label><div class="acts"><button class="btn r">Continuar</button></div></form>`;
   modal.classList.add("on");setTimeout(()=>$("wn").focus(),100);
