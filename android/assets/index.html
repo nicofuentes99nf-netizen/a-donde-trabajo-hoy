@@ -177,7 +177,8 @@ main{max-width:640px;margin:0 auto;padding:16px;overflow-x:hidden;overflow-x:cli
 .cd.off .cdw{grid-template-rows:0fr;opacity:0}
 @media (prefers-reduced-motion:reduce){.sign .cd,.cdw,.cdh i svg{transition:none}}
 .sign .cd b{font-family:"Barlow Condensed",sans-serif;font-size:clamp(40px,12vw,60px);font-weight:800;color:var(--yel);font-variant-numeric:tabular-nums;line-height:1.05;white-space:nowrap}
-.sign .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+/* botones de Hoy en dos columnas parejas; si queda uno solo (la alarma), va abajo a todo el ancho */
+.sign .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.sign .acts>.btn{min-width:0;padding:0 10px;white-space:nowrap}.sign .acts>.tmb,.sign .acts>.avl,.sign .acts>.btn:last-child:nth-child(odd){grid-column:1/-1}
 .fch{position:relative;margin-top:14px;background:#fff;color:#1d1730;border-radius:16px;padding:14px;box-shadow:0 0 0 4px rgba(255,255,255,.3),0 8px 18px rgba(20,0,60,.25)}
 .dark .fch{background:#f4f0ff}
 .fch-r{display:flex;align-items:center;gap:12px}
@@ -229,7 +230,7 @@ nav.tabs a.on{color:var(--tint)}
 .modal.on{display:flex}html.mlock,html.mlock body{overflow:hidden}.modal{overscroll-behavior:contain;touch-action:none}.sheet{overscroll-behavior:contain;touch-action:pan-y}.seenall{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 12px}.seenall svg{width:20px;height:20px}
 .sheet{background:var(--bg);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
 .sheet h3{font-size:28px;margin-bottom:12px}
-.f{display:grid;gap:12px}.f label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.f{display:grid;gap:12px}.f label{display:grid;gap:4px;font-weight:600;font-size:15px}.f label.opt{display:flex;gap:12px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .sheet .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .sheet .acts .btn{flex:1}
@@ -657,6 +658,7 @@ nav.tabs.six a svg{width:22px;height:22px}
 .adb.vos{background:var(--red);color:#fff}
 .btn.back{min-height:40px;padding:0 14px;margin:2px 0 14px}
 .fhd{display:flex;align-items:center;gap:14px;margin-bottom:14px}.fhd h1{font-size:28px;font-weight:800;line-height:1.1}.fhd small{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.anote.sm{font-size:14px;padding:10px 14px}.anote.sm b{font-size:16px}
 .anote{background:var(--card);box-shadow:inset 0 0 0 2px var(--tint);border-radius:16px;padding:12px 14px;margin-bottom:14px;font-size:15px;color:var(--mut)}.anote b{display:block;color:var(--ink);font-size:17px}
 .sign.afc{margin-bottom:16px}.sign.afc .kname{font-size:clamp(40px,11vw,64px)}.sign .hrs.sm{font-size:24px;margin-top:4px}
 .sign .cd.sm{display:inline-flex;align-items:baseline;gap:8px;padding:8px 12px}.sign .cd.sm span{display:inline}.sign .cd.sm b{font-size:26px}
@@ -695,6 +697,52 @@ nav.tabs.six a svg{width:22px;height:22px}
 #rankO .nm em{font:700 11px Barlow,sans-serif;font-style:normal;background:#6d28d9;color:#fff;border-radius:99px;padding:1px 7px;vertical-align:2px}
 #rankO .pt{font:800 24px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}#rankO li.me .pt{color:#6d28d9}.dark #rankO li.me .pt{color:#c4a5ff}
 #rankO .rkn{text-align:center;font-size:13px;color:#6b6480;margin:10px 0}#rankO .btn{width:100%}
+/* 3.1: rutas de flete asignadas */
+.rutb{align-items:center}.rutb .btn{flex:none;margin-top:0}.ban.v.rutb .bi{background:var(--red);color:#fff}
+.btn.rtw{position:relative;width:100%;margin:-8px 0 18px;background:var(--card);background:color-mix(in srgb,var(--tint) 16%,var(--bg));color:var(--tint)}
+.btn.rtw svg{width:20px;height:20px}
+.btn.rtw .nb{top:-8px;right:-4px}
+.rby{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin:-4px 0 10px}
+.rby svg{width:14px;height:14px;flex:none}
+.rnote{background:var(--card);background:color-mix(in srgb,var(--tint) 12%,var(--bg));color:var(--ink);border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:10px;white-space:pre-line}
+.rprog{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:13px;color:var(--mut)}
+.rprog .bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.rprog .bar i{display:block;height:100%;background:#16a34a;border-radius:99px;transition:width .4s}
+.rprog span{flex:none}
+.rfin{display:flex;gap:10px;align-items:center;background:#dcfce7;color:#14532d;border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.dark .rfin{background:rgba(22,163,74,.22);color:#bbf7d0}
+.rfin svg{width:24px;height:24px;flex:none}
+.rfin b{display:block;font-size:16px}.rfin span{font-size:13px}
+.stops.rs li{align-items:center;border-radius:12px;padding:4px 0}
+.stops.rs li.cur{background:var(--card);margin:0 -8px;padding:8px}
+.stops.rs li.hd div{opacity:.55}
+.stops.rs li.hd b{text-decoration:line-through}
+.num.ok{background:#16a34a;border-color:#16a34a;color:#fff}
+.num.ok svg{width:16px;height:16px}
+.nxt{display:block;font:800 11px/1.2 Barlow,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--tint)}
+.btn.hecha{flex:none;min-height:38px;padding:0 12px;background:#16a34a;color:#fff;font-size:14px}
+.btn.hecha svg{width:16px;height:16px}
+.rtime{flex:none;background:none;border:0;color:var(--mut);font:600 13px Barlow,sans-serif;padding:6px 4px;cursor:pointer}
+.segrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.rtk{background:var(--card);box-shadow:inset 0 0 0 2px var(--tint);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.rtk.fin{box-shadow:inset 0 0 0 2px #16a34a}
+.rtk .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rtk .t b{font:800 24px "Barlow Condensed",sans-serif}
+.rtk>small{display:block;color:var(--mut);font-size:14px;margin:2px 0 8px}
+.rst{display:inline-flex;align-items:center;gap:6px;font:700 13px Barlow,sans-serif;color:var(--mut);white-space:nowrap}
+.rst.g{color:#16a34a}.rst.g i{width:8px;height:8px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 4px rgba(22,163,74,.2)}
+.rst.f{color:#16a34a}.rst.f svg{width:15px;height:15px}
+.rwait{font-size:14px;color:var(--mut);margin:0 0 6px}
+.rwait b{color:var(--ink)}
+.rln{display:flex;gap:8px;align-items:center;font-size:14px;padding:5px 0;border-top:1px solid var(--line)}
+.rprog+.rln,.rwait+.rln{border-top:0}
+.rln .c{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 13px "Barlow Condensed",sans-serif;border:2px solid var(--line);color:var(--mut)}
+.rln .c.ok{background:#16a34a;border-color:#16a34a;color:#fff}.rln .c.ok svg{width:13px;height:13px}
+.rln .c.n{background:var(--red);border-color:var(--red);color:#fff}
+.rln b{flex:1;font-weight:600;min-width:0}
+.rln.hd b{color:var(--mut)}
+.rln em{font-style:normal;font-size:13px;color:var(--mut);flex:none}
+.rtk .acts{margin-top:10px}.rtk .acts .btn{flex:1;min-height:40px}
 </style>
 <script>
 (function(){var r=document.documentElement;try{var sb=window.Android&&Android.statusBarHeight?Android.statusBarHeight():0;if(sb>0)r.style.setProperty("--sbh",sb+"px")}catch(e){}function g(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
@@ -845,7 +893,7 @@ function rowOut(els,done){els=[...els].filter(x=>x&&x.isConnected&&x.offsetHeigh
     const b=el.animate([{height:h+"px",marginTop:cs.marginTop,marginBottom:cs.marginBottom,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom},{height:"0px",marginTop:"0px",marginBottom:"0px",paddingTop:"0px",paddingBottom:"0px"}],{delay:170,duration:240,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
     return Promise.all([a.finished,b.finished])})).then(done,done)}
 {
-const APPV="3.0.8";
+const APPV="3.1";
 /* Turnito: logo del pin con reloj. Navidad sola del 1 al 31 de diciembre; con la temática de Boca, azul y amarillo */
 const LOGOS=window.__LOGOS,logoKind=window.__logoKind;
 const LOGO=()=>LOGOS[logoKind()];
@@ -904,6 +952,8 @@ const addM=(ym,d)=>{let[y,m]=ym.split("-").map(Number);m+=d;while(m<1){m+=12;y--
 /* --- datos --- */
 const LS="adt.shifts.v1",SK="adt.settings.v1",NK="adt.notes.v1";
 let shifts=[];try{shifts=JSON.parse(LS_(LS)||"[]")}catch(e){}
+/* días del horario fijo que borró un admin (no se vuelven a generar) */
+let ASKIP=[];try{ASKIP=JSON.parse(LS_("adt.askip")||"[]")}catch(e){}
 const DEF=()=>({name:"",legajo:"",vib:true,offDays:[],notif:true,alarm:false,lead:1,zone:-1,autoDone:false,autoSince:0,fixed:{on:false,kiosk:"",since:"",days:{},skip:[]},
   finish:true,av:{on:false,how:"wa",to:"one",wa:null,sms:[],msg:""},nearOn:true,qnN:true,closeOn:true,closeLead:2,close15:true,trash:true,sounds:true,closeK:{},theme:"",unlocked:[],ach:null,flags:{},gameBest:0});
 const mergeS=o=>{const d=DEF();o=o||{};return{...d,...o,fixed:{...d.fixed,...(o.fixed||{}),days:{...((o.fixed||{}).days||{})}},closeK:{...(o.closeK||{})},av:{...d.av,...(o.av||{}),sms:Array.isArray((o.av||{}).sms)?o.av.sms.slice(0,3):[]},flags:{...(o.flags||{})},unlocked:Array.isArray(o.unlocked)?o.unlocked.slice():[]}};
@@ -937,7 +987,7 @@ function genFixed(){const f=S.fixed,t=todayStr(),puts=[],dels=[];
   if(!f.on||!kio(f.kiosk)){shifts.filter(s=>s.fx&&s.date>=t&&!s.done).forEach(s=>dels.push(s.id))}
   else{let d=f.since&&f.since>addDays(t,-62)?f.since:addDays(t,-62);if(f.since&&d<f.since)d=f.since;const end=addDays(t,56);
     for(;d<=end;d=addDays(d,1)){const c=f.days[pd(d).getUTCDay()];const id="fx-"+d;const ex=shifts.find(s=>s.id===id);
-      const other=(by[d]||[]).some(s=>!s.fx&&!s.extra)||(f.skip||[]).includes(d)||!!ABS[d]||(S.offDays||[]).includes(pd(d).getUTCDay());
+      const other=(by[d]||[]).some(s=>!s.fx&&!s.extra)||(f.skip||[]).includes(d)||ASKIP.includes(d)||!!ABS[d]||(S.offDays||[]).includes(pd(d).getUTCDay());
       if(c&&c.on&&c.start&&c.end&&!other){const w={id,date:d,kiosk:kio(f.kiosk).n,start:c.start,end:c.end,fx:true};
         if(!ex)puts.push(w);else if(d>=t&&!ex.done&&(ex.kiosk!==w.kiosk||ex.start!==w.start||ex.end!==w.end))puts.push({...ex,...w})}
       else if(ex&&d>=t&&!ex.done)dels.push(id)}}
@@ -1030,7 +1080,7 @@ function signHTML(){
   const kcard=(s,l,c,tg,extra)=>{const k=kio(s.kiosk),nm=k?k.n:s.kiosk,nt=NOTES[nm],cl=closes(s),ct=closeT(s),qs=QN[s.id]||[];
     const cbox=cl?`<div class="closebox"><b>Cerrás vos.</b> ${S.closeOn&&S.close15?`A las ${hhmm(ct.a)} te avisamos para empezar el cierre y a las ${hhmm(ct.b)} para fichar la salida y llevar las carpetas.`:S.closeOn?`A las ${hhmm(ct.a)} te avisamos para empezar el cierre.`:S.close15?`A las ${hhmm(ct.b)} te avisamos para fichar la salida y llevar las carpetas.`:"Los avisos del cierre están apagados en Configuración."} <button type="button" class="lk" data-cln="${esc(s.id)}">¿Al final cierra otro? Desmarcar</button></div>`:"";
     const qh=qs.length?`<div class="qns">${qs.map(n=>`<div class="qn"><span data-qne="${esc(s.id)}|${esc(n.id)}">📝 ${esc(n.t)}${n.at?` <small>· aviso ${esc(n.at)}</small>`:""}</span><button type="button" data-qnd="${esc(s.id)}|${esc(n.id)}" aria-label="Borrar nota">×</button></div>`).join("")}</div>`:"";
-    return`<div class="sign"><div class="lbl">${esc(l)}${s.chg?` <button class="q w" data-q="${esc(s.id)}" aria-label="Este turno cambió">!</button>`:""}</div><div class="kname" style="${fitName(nm)}">${esc(nm)}</div><div class="addr">${k?esc(k.a):"Dirección no encontrada en el listado"}</div>${nt?`<div class="knote"><b>Nota:</b> ${esc(nt)}</div>`:""}${qh}<div class="hrs">${esc(hrs(s))} <small>(${esc(fmtH(dur(s)))})</small></div>${tg?`<div class="cd${CDH?" off":""}" data-l="${esc(c)}"><button type="button" class="cdh" data-cdt aria-expanded="${CDH?"false":"true"}"><span>${CDH?"Cuenta regresiva":esc(c)}</span><i>${CDCAR}</i></button><div class="cdw"><div><b data-t="${tg}">${fmtCd(tg-now)}</b></div></div></div>`:""}${fchHTML(s,now)}${shareHTML(s)}${cbox}${extra||""}<div class="acts">${tmHTML(s)}${k?`<a class="btn w" href="${esc(mapsUrl(k.a))}" target="_blank" rel="noopener">${PIN} Cómo llegar</a>`:""}${cl?`<button class="btn w" data-cl="${esc(s.id)}">${CHK} Sí, cierro yo</button>`:`<button class="btn wo" data-cl="${esc(s.id)}">${LOCK} ¿Cerrás hoy?</button>`}${s.st-S.lead*36e5>now?`<button class="btn wo" data-al="${esc(s.id)}">${BELL} Alarma ${S.lead} h antes</button>`:""}<button class="btn wo" data-qn="${esc(s.id)}">${NOTE} Nota</button><a class="btn wo" href="${esc(waUrl(s,s.st<=now))}" target="_blank" rel="noopener">${WA} Compartir</a></div></div>`};
+    return`<div class="sign"><div class="lbl">${esc(l)}${s.chg?` <button class="q w" data-q="${esc(s.id)}" aria-label="Este turno cambió">!</button>`:""}</div><div class="kname" style="${fitName(nm)}">${esc(nm)}</div><div class="addr">${k?esc(k.a):"Dirección no encontrada en el listado"}</div>${nt?`<div class="knote"><b>Nota:</b> ${esc(nt)}</div>`:""}${qh}<div class="hrs">${esc(hrs(s))} <small>(${esc(fmtH(dur(s)))})</small></div>${tg?`<div class="cd${CDH?" off":""}" data-l="${esc(c)}"><button type="button" class="cdh" data-cdt aria-expanded="${CDH?"false":"true"}"><span>${CDH?"Cuenta regresiva":esc(c)}</span><i>${CDCAR}</i></button><div class="cdw"><div><b data-t="${tg}">${fmtCd(tg-now)}</b></div></div></div>`:""}${fchHTML(s,now)}${shareHTML(s)}${cbox}${extra||""}<div class="acts">${tmHTML(s)}${k?`<a class="btn w" href="${esc(mapsUrl(k.a))}" target="_blank" rel="noopener">${PIN} Cómo llegar</a>`:""}${cl?`<button class="btn w" data-cl="${esc(s.id)}">${CHK} Sí, cierro yo</button>`:`<button class="btn wo" data-cl="${esc(s.id)}">${LOCK} ¿Cerrás hoy?</button>`}<button class="btn wo" data-qn="${esc(s.id)}">${NOTE} Nota</button><a class="btn wo" href="${esc(waUrl(s,s.st<=now))}" target="_blank" rel="noopener">${WA} Compartir</a>${s.st-S.lead*36e5>now?`<button class="btn wo" data-al="${esc(s.id)}">${BELL} Alarma ${S.lead} h antes</button>`:""}</div></div>`};
   if(main){
     const after=all.find(s=>s.st>main.st&&s.st<now+864e5&&s.id!==main.id&&(s.date===t||s.date===main.date));
     const extra=after?`<div class="extra">Después: <b>${esc(after.kiosk)}</b> · ${esc(hrs(after))}</div>`:"";
@@ -1067,7 +1117,7 @@ function bansHTML(){const now=Date.now(),t=todayStr(),out=[];const all=sorted();
   if(S.trash){const tr=trashAt(t);if(tr&&now>=tr.at&&now<Math.max(tr.s.en,tr.at+3*36e5))B("b:"+t,"g",TRASH,"Recordá sacar la basura: bolsa "+tr.bag,`Hoy pasa a las ${BASURA_H} h.${BASURA_EJEMPLO?" <i>(día de ejemplo)</i>":""}`)}
   for(const s of all){for(const n of (QN[s.id]||[])){const at=qnAt(s,n.at);if(at&&now>=at&&now<Math.max(s.en,at+2*36e5))B("n:"+n.id,"n",NOTE,n.t,`Nota de tu turno en ${esc(kn(s))}`)}}
   if(S.finish&&!S.autoDone){const f=all.filter(s=>!s.extra&&!s.done&&s.en<=now&&s.en>now-12*36e5).pop();if(f)B("f:"+f.id,"v",CHK,`¿Terminaste tu turno en ${kn(f)}?`,esc(hrs(f))+". Marcalo y se suman las horas.",`<br><button class="btn r" data-fin="${esc(f.id)}">${CHK} Marcar realizado</button>`)}
-  return asgBanHTML(true)+out.join("")}
+  return rutBanHTML()+asgBanHTML(true)+out.join("")}
 function francoLine(){const t=todayStr();for(let i=1;i<=60;i++){const d=addDays(t,i),a=absOf(d);if(!a||(a.t!=="franco"&&a.t!=="vacaciones"))continue;
     if(a.t==="vacaciones"){const p=absOf(addDays(d,-1));if(p&&p.t==="vacaciones")continue}
     const v=a.t==="vacaciones";if(i===1)return v?"🌴 Mañana empiezan tus vacaciones":"🙌 Mañana tenés franco";
@@ -1172,7 +1222,7 @@ $("slist").addEventListener("click",e=>{
   const abb=e.target.closest("[data-ab]");if(abb){openAbs(abb.dataset.ab);return}
   const b=e.target.closest("[data-e]");if(b)openForm(shifts.find(s=>s.id===b.dataset.e))});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;e.preventDefault();e.stopPropagation();const s=shifts.find(x=>x.id===b.dataset.q);if(!s)return;
-  sheet.innerHTML=`<h3>Este turno cambió</h3><p>${s.asg?"Un admin te asignó este turno y reemplazó lo que tenías cargado ese día.":"Cuando cargaste el último Excel, este día cambió respecto de lo que tenías."}</p><div class="cmp"><div><small>Antes</small><b>${esc(s.chg)}</b></div><div><small>Ahora</small><b>${esc(s.kiosk+" "+hrs(s))}</b></div></div><div class="acts"><button class="btn r" id="qok">Entendido</button></div>`;
+  sheet.innerHTML=`<h3>Este turno cambió</h3><p>${s.asg?"Un admin cambió lo que tenías ese día.":"Cuando cargaste el último Excel, este día cambió respecto de lo que tenías."}</p><div class="cmp"><div><small>Antes</small><b>${esc(s.chg)}</b></div><div><small>Ahora</small><b>${esc(s.kiosk+" "+hrs(s))}</b></div></div><div class="acts"><button class="btn r" id="qok">Entendido</button></div>`;
   modal.classList.add("on");$("qok").onclick=()=>{const L=shifts.filter(x=>x.date===s.date&&x.chg);applyBatch(L.map(x=>({...x,chg:""})),[]);close()}},true);
 $("bX").addEventListener("click",()=>openForm(null,true));
 $("bAdd").addEventListener("click",()=>addMenu());
@@ -1434,8 +1484,9 @@ function fromForm(){sheet.innerHTML=`<h3>¿Desde dónde salís?</h3><p class="su
   $("fMe").onclick=()=>{FL.from="";FL.opened=[];saveFL();rutaList()};$("fC").onclick=()=>rutaList();kPickBind("fK",k=>{if(k){FL.from=k.n;FL.opened=[];saveFL();rutaList()}})}
 /* Ordena las paradas para hacer el menor recorrido, siempre buscando antes de entregar.
    Hasta 9 viajes prueba todas las combinaciones posibles; con más, arma una buena y la va mejorando. */
-function planRuta(start){const T0=FL.trips.map(t=>({a:kio(t.a),b:kio(t.b),t})).filter(x=>x.a&&x.b&&x.a.lat!=null&&x.b.lat!=null),n=T0.length;
-  const pt=i=>i<0?start:(i%2?T0[i>>1].b:T0[i>>1].a),D=(i,j)=>{const a=pt(i),b=pt(j);return distM(a.lat,a.lng,b.lat,b.lng)};
+function planRuta(start,trips){const T0=(trips||FL.trips).map(t=>({a:kio(t.a),b:kio(t.b),t})).filter(x=>x.a&&x.b&&x.a.lat!=null&&x.b.lat!=null),n=T0.length;
+  /* sin punto de salida (start null), la ruta arranca en la parada que más convenga */
+  const pt=i=>i<0?start:(i%2?T0[i>>1].b:T0[i>>1].a),D=(i,j)=>{const a=pt(i),b=pt(j);if(!a||!b)return 0;return distM(a.lat,a.lng,b.lat,b.lng)};
   let order=[];
   if(n<=9){const P3=[1];for(let i=1;i<=n;i++)P3[i]=P3[i-1]*3;const NS=P3[n],M=2*n,dp=new Float64Array(NS*M).fill(1/0),par=new Int32Array(NS*M).fill(-1);
     for(let i=0;i<n;i++){dp[P3[i]*M+2*i]=D(-1,2*i)}
@@ -1447,7 +1498,7 @@ function planRuta(start){const T0=FL.trips.map(t=>({a:kio(t.a),b:kio(t.b),t})).f
     let best=cost(order),imp=true,it=0;while(imp&&it++<60){imp=false;for(let a=0;a<order.length;a++)for(let b=0;b<order.length;b++){if(a===b)continue;const o=order.slice(),[x]=o.splice(a,1);o.splice(b,0,x);if(!ok(o))continue;const c=cost(o);if(c<best-.5){best=c;order=o;imp=true}}}}
   /* paradas: se juntan las seguidas en el mismo kiosco */
   const stops=[];for(const i of order){const tr=T0[i>>1],k=pt(i),act={d:i%2===1,t:tr.t};const L=stops[stops.length-1];if(L&&L.k===k)L.acts.push(act);else stops.push({k,acts:[act]})}
-  let dist=0,prev=start;for(const s of stops){dist+=distM(prev.lat,prev.lng,s.k.lat,s.k.lng);prev=s.k}dist*=1.3;
+  let dist=0,prev=start||(stops[0]&&stops[0].k);for(const s of stops){dist+=distM(prev.lat,prev.lng,s.k.lat,s.k.lng);prev=s.k}dist*=1.3;
   return{stops,dist,walk:Math.round(dist/80),car:Math.round(dist/330)+stops.length}}
 let rWait=null;
 function rutaView(){const fk=FL.from&&kio(FL.from);let start=fk;
@@ -1456,7 +1507,7 @@ function rutaView(){const fk=FL.from&&kio(FL.from);let start=fk;
       $("rwK").onclick=fromForm;clearTimeout(rWait);
       const cb=st=>{LOC.cbs.delete(cb);clearTimeout(rWait);if(!modal.classList.contains("on")||!$("rwK"))return;if(st==="ok")rutaView();else{toast("No tengo tu ubicación: elegí de qué kiosco salís");fromForm()}};
       LOC.cbs.add(cb);rWait=setTimeout(()=>cb(LOC.pos?"ok":"no"),15000);if(LOC.on&&AND&&AND.locStart){try{AND.locStart()}catch(e){}}else locStart();return}}
-  const P=planRuta(start),S2=P.stops,nt=Math.ceil(S2.length/PER_TRAMO),car=FL.mode==="car";
+  const P=planRuta(start,FL.trips),S2=P.stops,nt=Math.ceil(S2.length/PER_TRAMO),car=FL.mode==="car";
   const act=a=>`<div class="sa"><span class="tg ${a.d?"d":"p"}">${a.d?"Entregar":"Buscar"}</span>${a.d?"de "+esc(kn({kiosk:a.t.a})):"para "+esc(kn({kiosk:a.t.b}))}${a.t.w?` · ${esc(a.t.w)}`:""}</div>`;
   const stopsH=S2.map((s,i)=>`<li><span class="num${s.acts.some(a=>a.d)?" f":""}">${i+1}</span><div><b>${esc(s.k.n)}</b><small>${esc(s.k.a)}</small>${s.acts.map(act).join("")}</div></li>`).join("");
   const tramos=nt>1?`<p class="pend">Google Maps acepta <b>hasta ${PER_TRAMO} paradas</b> por viaje, así que la ruta se parte en <b>${nt} tramos</b>. Hacé el primero y después abrí el siguiente.</p>`+[...Array(nt)].map((_,i)=>{const ss=S2.slice(i*PER_TRAMO,(i+1)*PER_TRAMO),op=FL.opened.includes(i),nx=!op&&[...Array(i)].every((_,j)=>FL.opened.includes(j));
@@ -1660,6 +1711,8 @@ function cloudApp(n,o){if(CL)queue(()=>cloudWrite(CL.aRef,{[n]:JSON.stringify(o)
 function shiftsFrom(D){const T=D.t||{},A=D.a||{},O=D.ao||{};
   return Object.keys(T).map(id=>({...T[id],id,asg:false})).concat(Object.keys(A).map(id=>{const o=O[id]||{},a=A[id];
     return{...a,id,asg:true,done:o.done!=null?!!o.done:!!a.done,auto:o.auto!=null?!!o.auto:!!a.auto,cl:o.cl!=null?o.cl:(a.cl||""),chg:o.q?"":(a.chg||""),fe:+o.fe||0,fs:+o.fs||0}})).filter(s=>s.date&&s.start&&s.end)}
+/* marcas de "borrado por un admin" en a (sin horario, así no se ven como turno): días del horario fijo que no se regeneran */
+const skipFrom=D=>Object.values(D.a||{}).filter(x=>x&&x.del&&x.date).map(x=>x.date).sort();
 /* lo que asigna un admin reemplaza lo que la persona tenía cargado ese día (sin hacer) */
 function asgView(L){const ad=new Set(L.filter(s=>s.asg&&!s.extra).map(s=>s.date));return L.filter(s=>s.asg||s.extra||s.done||!ad.has(s.date))}
 const GLOGO='<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
@@ -1727,7 +1780,7 @@ function gateConfirm(fb,u,n,l){
       gateUpload(fb,u)}
     catch(e){console.warn(e);gateLegajo(fb,u,e.code==="permission-denied"?"El legajo "+l+" ya lo usa otra cuenta. Si es el tuyo, avisale a un administrador.":"No se pudo guardar. Revisá tu internet y probá de nuevo.",{n,l})}}}
 /* Pasa a la cuenta lo que ya estaba guardado en este celu (solo la primera vez que se entra en este celu) */
-const LOCAL_KEYS=[LS,SK,NK,QK,AK,"adt.flete.v1",ME_K,OWN_K,PEND_K,"adt.adm","adt.admAt","adt.asgSeen","adt.rkUp","adt.admK","adt.agw","adt.agw2","adt.dir","adt.meAt"];
+const LOCAL_KEYS=[LS,SK,NK,QK,AK,"adt.flete.v1",ME_K,OWN_K,PEND_K,"adt.adm","adt.admAt","adt.asgSeen","adt.rkUp","adt.admK","adt.agw","adt.agw2","adt.dir","adt.meAt","adt.askip"];
 function wipeLocal(){LOCAL_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});try{Object.keys(localStorage).filter(k=>k.startsWith("adt.rk.")).forEach(k=>localStorage.removeItem(k))}catch(e){}LS_("adt.welcomed","")}
 async function gateUpload(fb,u){
   const own=LS_(OWN_K);
@@ -1766,6 +1819,7 @@ function startSync(fb,uid){
   Z.onSnapshot(CL.tRef,{includeMetadataChanges:true},snap=>{
     if(snap.metadata.fromCache)return;
     const D=snap.exists()?snap.data():{},P=pendGet(),up={t:{},ao:{}},ks=[];let L=shiftsFrom(D);
+    {const sk=JSON.stringify(skipFrom(D));if(sk!==JSON.stringify(ASKIP)){ASKIP=JSON.parse(sk);LS_("adt.askip",sk)}}
     /* primera vez con esta cuenta en este formato: se sube lo que hay en el celu */
     if(first&&!snap.exists()&&LS_(OWN_K)===uid)shifts.filter(s=>!s.asg).forEach(s=>{up.t[s.id]=F({...s,asg:false});ks.push("T:"+s.id);L.push(clean({...s,asg:false}))});
     for(const k of Object.keys(P)){const id=k.slice(2);
@@ -1873,7 +1927,7 @@ document.addEventListener("click",e=>{const ok=e.target.closest("[data-asgok]");
   if(e.target.closest("[data-asgv]")){asgAck();location.hash="#horarios"}});
 
 /* --- Admin --- */
-var USERS=null,ADMS=new Set(),admQ="",admF="all",admSel=null,TG=null,tgUnsub=null,usersAt=0,admY=0;
+var USERS=null,ADMS=new Set(),admQ="",admF="all",admSel=null,TG=null,TGD={},tgUnsub=null,usersAt=0,admY=0;
 function admTab(){const a=document.querySelector('nav.tabs a[data-v="admin"]');const on=!!(ADM&&ME);if(a)a.hidden=!on;document.querySelector("nav.tabs").classList.toggle("six",on);
   const i=ORD.indexOf("admin");if(on&&i<0)ORD.push("admin");if(!on&&i>=0){ORD.splice(i,1);if(location.hash==="#admin")location.hash="#hoy"}}
 const isAdmU=u=>ADMS.has(String(u.email||"").trim().toLowerCase());
@@ -1914,9 +1968,9 @@ function renderAdmList(){const now=Date.now(),U=USERS||[];$("admNow").textConten
     return`<li><button type="button" class="urow" data-u="${esc(u.uid)}">${avHTML(u)}<span class="ui"><span class="un"><b>${esc(u.nombre)}</b> <small>· ${esc(u.legajo)}</small>${ad?`<em class="adb">Admin</em>`:""}${u.uid===ME.uid?`<em class="adb vos">Vos</em>`:""}</span><span class="ue">${esc(u.email||"")}</span><span class="us">${line}</span></span><svg class="car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button></li>`}).join(""):`<li class="empty">${q?"No hay usuarios que coincidan.":"No hay usuarios en esta lista."}</li>`}
 /* ficha de un usuario */
 function openFicha(uid){admY=window.scrollY;admSel=uid;TG=null;if(tgUnsub)tgUnsub();tgUnsub=null;const Z=FBX.F;
-  tgUnsub=Z.onSnapshot(Z.doc(FBX.db,"usuarios",uid,"datos","turnos"),s=>{TG=asgView(shiftsFrom(s.exists()?s.data():{})).map(s=>({...s,...absT(s)})).sort((a,b)=>a.st-b.st);if(admSel===uid)renderFicha(true)},e=>{console.warn(e);TG=[];if(admSel===uid)renderFicha(true)});
-  renderAdmin();window.scrollTo(0,0)}
-function closeFicha(){admSel=null;if(tgUnsub)tgUnsub();tgUnsub=null;TG=null;renderAdmin();window.scrollTo(0,admY)}
+  tgUnsub=Z.onSnapshot(Z.doc(FBX.db,"usuarios",uid,"datos","turnos"),s=>{TGD=s.exists()?s.data().a||{}:{};TG=asgView(shiftsFrom(s.exists()?s.data():{})).map(s=>({...s,...absT(s)})).sort((a,b)=>a.st-b.st);if(admSel===uid)renderFicha(true)},e=>{console.warn(e);TG=[];if(admSel===uid)renderFicha(true)});
+  rutgListen(uid);renderAdmin();window.scrollTo(0,0)}
+function closeFicha(){admSel=null;if(tgUnsub)tgUnsub();tgUnsub=null;TG=null;rutgStop();renderAdmin();window.scrollTo(0,admY)}
 const selU=()=>(USERS||[]).find(u=>u.uid===admSel);
 const canAsg=u=>u&&!isAdmU(u)&&u.uid!==ME.uid;
 function renderFicha(){const v=$("v-admin"),u=selU();if(!u){closeFicha();return}const ad=isAdmU(u),me=u.uid===ME.uid,ok=canAsg(u),now=Date.now(),t=todayStr();
@@ -1931,21 +1985,55 @@ function renderFicha(){const v=$("v-admin"),u=selU();if(!u){closeFicha();return}
     ${me?`<div class="anote"><b>Sos vos</b>Tus turnos los cargás desde Horarios, como siempre.</div>`:""}
     ${hero}
     <div class="aacts"><button type="button" class="btn r" id="afA" ${ok?"":"disabled"}>+ Asignar horarios</button>${ok?`<button type="button" class="btn o" id="afX">${XLS} Excel</button>`:""}</div>
+    ${ok?`<button type="button" class="btn rtw" id="afR" data-nbk="adm-ruta">${TRUCK} Asignar ruta de flete${nbHTML("adm-ruta")}</button>`:""}
+    ${rutgHTML(ok)}
     ${up.length?`<h2 class="sh2">Sus próximos turnos</h2><ul class="next">${up.map(s=>admRow(s,ok)).join("")}</ul>`:TG?`<p class="empty">No tiene turnos próximos cargados.</p>`:""}`;
-  $("afB").onclick=closeFicha;if(ok){$("afA").onclick=()=>openAsg(u,"one");$("afX").onclick=()=>openAsg(u,"xls")}
-  v.querySelectorAll("[data-adel]").forEach(b=>b.onclick=()=>asgDelAsk(u,b.dataset.adel))}
+  $("afB").onclick=closeFicha;if(ok){$("afA").onclick=()=>openAsg(u,"one");$("afX").onclick=()=>openAsg(u,"xls");$("afR").onclick=()=>openRutAsg(u)}
+  rutgWire(u);
+  v.querySelectorAll("[data-aed]").forEach(b=>b.onclick=()=>admEdit(u,b.dataset.aed))}
 function admRow(s,ok){const k=kio(s.kiosk),d=pd(s.date),t=todayStr();
-  return`<li class="row${s.date===t?" today":""}${s.asg?" asg":""}"><div class="d"><small>${DIAS[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b><small>${MES[d.getUTCMonth()]}</small></div><div class="m"><b>${esc(k?k.n:s.kiosk)}${s.asg?`<span class="tag asg">Asignado</span>`:""}${s.extra?`<span class="tag">Extra</span>`:""}</b><span>${esc(hrs(s))}</span></div>${ok&&s.asg?`<button class="iconb" type="button" data-adel="${esc(s.id)}" aria-label="Quitar este turno">${TRASH}</button>`:""}</li>`}
-function asgDelAsk(u,id){const s=(TG||[]).find(x=>x.id===id);if(!s)return;
-  openSheet(`<h3>¿Quitar este turno?</h3><p>${esc(rel(s.date))}, ${esc(kn(s))} ${esc(hrs(s))}. Se le borra a ${esc(fname(u.nombre))} de su app.</p><div class="acts"><button class="btn o" id="nc" type="button">Cancelar</button><button class="btn danger" id="ny" type="button">Quitar turno</button></div>`);
+  return`<li class="row${s.date===t?" today":""}${s.asg?" asg":""}"><div class="d"><small>${DIAS[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b><small>${MES[d.getUTCMonth()]}</small></div><div class="m"><b>${esc(k?k.n:s.kiosk)}${s.asg?`<span class="tag asg">Asignado</span>`:""}${s.extra?`<span class="tag">Extra</span>`:""}</b><span>${esc(hrs(s))}</span></div>${ok?`<button class="iconb ed" type="button" data-aed="${esc(s.id)}" aria-label="Editar este turno">${PEN}</button>`:""}</li>`}
+/* el admin edita o borra cualquier turno próximo de un usuario común (asignado o cargado por la persona) */
+function admEdit(u,id){const s=(TG||[]).find(x=>x.id===id);if(!s)return;const t=todayStr(),own=!s.asg,nm=fname(u.nombre),k0=kio(s.kiosk);
+  const o={date:s.date,kiosk:k0?k0.n:s.kiosk,start:s.start,end:s.end,extra:!!s.extra};
+  const rd=()=>{o.date=$("aeD").value;o.kiosk=$("asK").value;o.start=$("asS").value;o.end=$("asE").value;o.extra=$("asX").checked};
+  const paint=()=>{const oth=(TG||[]).filter(x=>x.id!==s.id&&x.date===o.date&&!x.extra&&!x.done);
+    sheet.innerHTML=`<h3>${o.extra?"Editar horas extra":"Editar turno"}</h3><p class="sub">De <b>${esc(u.nombre)} · ${esc(u.legajo)}</b></p>
+    ${own?`<div class="anote sm"><b>Lo cargó ${esc(nm)}</b>Si lo cambiás, le queda como asignado y le avisamos del cambio.</div>`:""}
+    <form class="f" id="aeF"><label>Día<input type="date" id="aeD" required min="${addDays(t,-1)}" value="${esc(o.date)}"></label><label>Kiosco${kioSel("asK",o.kiosk)}</label>
+    <div class="two"><label>Desde<input type="time" id="asS" required value="${esc(o.start)}"></label><label>Hasta<input type="time" id="asE" required value="${esc(o.end)}"></label></div>
+    <div class="chips pre">${PRESETS.map(([a,b])=>`<button type="button" data-pr="${a}-${b}" class="chip${o.start===a&&o.end===b?" on":""}">${esc(a.slice(0,2)+" a "+b.slice(0,2))}</button>`).join("")}</div>
+    <label class="opt" style="min-height:0;padding:4px 0;border:0"><span class="t">Turno extra<small>Se cuenta como horas extra</small></span><input type="checkbox" class="sw" id="asX" ${o.extra?"checked":""}></label>
+    ${oth.length&&!o.extra?`<div class="awarn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></svg><span>Ese día ya tiene ${esc(descL(oth))}. Lo que guardás lo reemplaza.</span></div>`:""}
+    <div class="acts"><button type="button" class="btn danger" id="aeDel">Borrar</button><button type="button" class="btn o" id="aeC">Cancelar</button><button class="btn r" id="aeGo">Guardar</button></div></form>`;
+    $("aeC").onclick=close;$("aeDel").onclick=()=>admDelAsk(u,s.id);
+    $("aeD").onchange=()=>{rd();paint()};$("asX").onchange=()=>{rd();paint()};$("asS").onchange=()=>{rd();paint()};$("asE").onchange=()=>{rd();paint()};
+    sheet.querySelector(".pre").onclick=e=>{const b=e.target.closest("[data-pr]");if(!b)return;rd();[o.start,o.end]=b.dataset.pr.split("-");paint()};
+    $("aeF").onsubmit=async e=>{e.preventDefault();rd();if(!o.date||!o.start||!o.end){toast("Completá el día y el horario");return}if(o.date<addDays(t,-1)){toast("Elegí un día de hoy en adelante");return}
+      if(o.date===s.date&&o.kiosk===kn(s)&&o.start===s.start&&o.end===s.end&&o.extra===!!s.extra){close();return}
+      const b=$("aeGo");b.disabled=true;b.textContent="Guardando…";
+      try{await admSave(u,s,o);close();buzz();toast("Turno de "+nm+" actualizado")}catch(err){console.warn(err);b.disabled=false;b.textContent="Probar de nuevo";toast(asgErr(err))}}};
+  openSheet("");paint()}
+/* guarda el cambio: sale el turno viejo y entra uno asignado nuevo (con el aviso de qué tenía antes) */
+async function admSave(u,s,o){const Z=FBX.F,d=FBX.db,L=TG||[],rm=new Set([s.id]),up={a:{}};
+  if(s.asg)up.a[s.id]=Z.deleteField();else up.t={[s.id]:Z.deleteField()};admSkip(up.a,s);
+  if(!o.extra)L.filter(x=>x.id!==s.id&&x.date===o.date&&x.asg&&!x.extra&&!x.done).forEach(x=>{up.a[x.id]=Z.deleteField();rm.add(x.id)});
+  const id="a"+newId().slice(1)+Math.random().toString(36).slice(2,4),k=kio(o.kiosk),ns={id,date:o.date,kiosk:k?k.n:o.kiosk,start:o.start,end:o.end,extra:!!o.extra,done:false,auto:false,fx:false,cl:"",chg:o.extra?"":descL([s]),asg:true};
+  up.a[id]=F(ns);const bt=Z.writeBatch(d);bt.set(Z.doc(d,"usuarios",u.uid,"datos","turnos"),up,{merge:true});
+  agAdmin(bt,u,L.filter(x=>!rm.has(x.id)).concat([ns]),[s.date,o.date],L);await withTO(bt.commit(),20000)}
+/* si sale un turno de su horario fijo, queda una marca para que su app no lo vuelva a generar ese día; de paso se limpian las marcas viejas */
+function admSkip(A,s){const lim=addDays(todayStr(),-70);for(const k in TGD){const x=TGD[k];if(x&&x.del&&!(x.date>=lim))A[k]=FBX.F.deleteField()}if(s.fx&&!s.asg)A["b-"+s.date]={date:s.date,del:true}}
+function admDelAsk(u,id){const s=(TG||[]).find(x=>x.id===id);if(!s)return;
+  openSheet(`<h3>¿Borrar este turno?</h3><p>${esc(rel(s.date))}, ${esc(kn(s))} ${esc(hrs(s))}. ${s.asg?"Se le borra a "+esc(fname(u.nombre))+" de su app.":"Lo cargó "+esc(fname(u.nombre))+", pero se le borra igual de su app."}</p><div class="acts"><button class="btn o" id="nc" type="button">Cancelar</button><button class="btn danger" id="ny" type="button">Borrar turno</button></div>`);
   $("nc").onclick=close;$("ny").onclick=async()=>{const b=$("ny");b.disabled=true;const Z=FBX.F,d=FBX.db;
-    try{const bt=Z.writeBatch(d);bt.set(Z.doc(d,"usuarios",u.uid,"datos","turnos"),{a:{[id]:Z.deleteField()}},{merge:true});
-      agAdmin(bt,u,(TG||[]).filter(x=>x.id!==id),[s.date],TG||[]);await withTO(bt.commit());close();toast("Turno quitado")}
+    try{const bt=Z.writeBatch(d);const up={a:{}};if(s.asg)up.a[id]=Z.deleteField();else up.t={[id]:Z.deleteField()};admSkip(up.a,s);if(!Object.keys(up.a).length)delete up.a;
+      bt.set(Z.doc(d,"usuarios",u.uid,"datos","turnos"),up,{merge:true});
+      agAdmin(bt,u,(TG||[]).filter(x=>x.id!==id),[s.date],TG||[]);await withTO(bt.commit());close();toast("Turno borrado")}
     catch(e){console.warn(e);b.disabled=false;toast(asgErr(e))}}}
 const withTO=(p,ms)=>Promise.race([p,new Promise((_,ko)=>setTimeout(()=>ko({code:"timeout"}),ms||12000))]);
 const asgErr=e=>e&&e.code==="permission-denied"?"No tenés permiso para cambiar los turnos de esta persona.":e&&(e.code==="timeout"||e.code==="unavailable")?"No hay conexión. Revisá tu internet y probá de nuevo.":"No se pudo guardar. Probá de nuevo.";
 /* asignar: un turno, varios días o Excel */
-function kioSel(id,val){return`<select id="${id}">${KIOS.map(k=>`<option value="${esc(k.n)}"${k.n===val?" selected":""}>${esc(k.n)}</option>`).join("")}</select>`}
+function kioSel(id,val){return`<select id="${id}">${val&&!kio(val)?`<option selected>${esc(val)}</option>`:""}${KIOS.map(k=>`<option value="${esc(k.n)}"${k.n===val?" selected":""}>${esc(k.n)}</option>`).join("")}</select>`}
 const PRESETS=[["09:00","15:00"],["14:00","22:00"],["15:00","23:00"],["17:00","23:00"]];
 function openAsg(u,mode){const t=todayStr(),lt=(TG||[]).filter(s=>kio(s.kiosk)).pop(),lk=lt?lt.kiosk:LS_("adt.admK"),K0=kio(lk)?kio(lk).n:KIOS[0].n;
   const st={mode,one:{date:t,kiosk:K0,start:"09:00",end:"15:00",extra:false},many:{sel:new Set(),m:t.slice(0,7),kiosk:K0,start:"09:00",end:"15:00"},xls:null};
@@ -2046,10 +2134,158 @@ function openRank(w){if(!ME){toast("Entrá con tu cuenta para ver el ranking");r
 function rankClose(){const o=$("rankO");if(o){o.hidden=true;o.innerHTML=""}}
 const rankOpen=()=>{const o=$("rankO");return!!(o&&!o.hidden)};
 
+/* ====== 3.1: rutas de flete asignadas por un admin ======
+   Cada ruta es un documento en usuarios/{uid}/rutas/{id}: d (día), hr (hora), m (walk o car), n (nota),
+   t (viajes: a = de dónde, b = a dónde, w = qué lleva), by (quién la asignó), o (paradas en orden) y h (paradas hechas).
+   El admin la crea, la edita y la cancela. El celu del empleado arma el orden la primera vez que la abre
+   (desde donde esté) y después solo marca las paradas hechas. Las rutas de días que ya pasaron se borran solas. */
+var RUT={},rutUnsub=null,RUTG=null,rutgUnsub=null;
+let RUTM={};try{RUTM=JSON.parse(LS_("adt.rutm")||"{}")||{}}catch(e){}
+const rutTitle=r=>{const t=todayStr();return r.d===t?"Ruta de hoy":r.d===addDays(t,1)?"Ruta de mañana":"Ruta del "+dlabel(r.d)};
+const rutWhen=r=>rel(r.d)+" a las "+r.hr;
+const rutH=r=>r.h||{};
+const rutNHechas=r=>Object.keys(rutH(r)).filter(k=>r.o&&+k<r.o.length).length;
+const rutDone=r=>!!(r.o&&r.o.length&&rutNHechas(r)>=r.o.length);
+const rutNext=r=>{if(!r.o)return-1;for(let i=0;i<r.o.length;i++)if(!(i in rutH(r)))return i;return-1};
+const rutMode=r=>RUTM[r.id]||r.m||"walk";
+const rutSort=(a,b)=>(a.d+a.hr)<(b.d+b.hr)?-1:(a.d+a.hr)>(b.d+b.hr)?1:0;
+/* qué se hace en una parada: "Buscar", "Entregar" o "Buscar y entregar" */
+const rutVerb=s=>(s.p||[]).length&&(s.e||[]).length?"Buscar y entregar":(s.e||[]).length?"Entregar":"Buscar";
+function rutActs(r,s){const T=r.t||[],out=[];
+  for(const i of s.p||[]){const x=T[i];if(x)out.push(`<div class="sa"><span class="tg p">Buscar</span>para ${esc(kn({kiosk:x.b}))}${x.w?` · ${esc(x.w)}`:""}</div>`)}
+  for(const i of s.e||[]){const x=T[i];if(x)out.push(`<div class="sa"><span class="tg d">Entregar</span>de ${esc(kn({kiosk:x.a}))}${x.w?` · ${esc(x.w)}`:""}</div>`)}
+  return out.join("")}
+/* arma el orden (se guarda en la ruta para que el admin vea lo mismo) */
+function rutPlan(r,start){const T=r.t||[],P=planRuta(start,T),o=[],used=new Set();
+  for(const s of P.stops){const st={k:s.k.n,p:[],e:[]};for(const a of s.acts){const i=T.indexOf(a.t);used.add(i);(a.d?st.e:st.p).push(i)}o.push(st)}
+  /* los viajes con un kiosco sin ubicación van al final, en el orden en que se cargaron */
+  T.forEach((x,i)=>{if(used.has(i))return;o.push({k:kn({kiosk:x.a}),p:[i],e:[]},{k:kn({kiosk:x.b}),p:[],e:[i]})});
+  return o}
+/* distancia y tiempo de lo que falta (desde la próxima parada) */
+function rutLeft(r){const L=(r.o||[]).slice(Math.max(0,rutNext(r))).map(s=>kio(s.k)).filter(k=>k&&k.lat!=null);let d=0;
+  for(let i=1;i<L.length;i++)d+=distM(L[i-1].lat,L[i-1].lng,L[i].lat,L[i].lng);d*=1.3;
+  return{walk:Math.round(d/80),car:Math.round(d/330)+L.length,dist:d}}
+const rutRef=(uid,id)=>FBX.F.doc(FBX.db,"usuarios",uid,"rutas",id);
+
+/* --- empleado: escucha sus rutas --- */
+function rutStart(fb,uid){if(rutUnsub)return;const Z=fb.F;
+  rutUnsub=Z.onSnapshot(Z.collection(fb.db,"usuarios",uid,"rutas"),{includeMetadataChanges:false},snap=>{const R={},t=todayStr(),old=[];
+    snap.forEach(x=>{const r={id:x.id,...x.data()};if(r.d<t)old.push(x.ref);else R[x.id]=r});RUT=R;
+    /* las de días que ya pasaron se borran (si no hay internet, se intenta la próxima vez) */
+    if(old.length&&!snap.metadata.fromCache){const bt=Z.writeBatch(fb.db);old.slice(0,50).forEach(x=>bt.delete(x));bt.commit().catch(e=>console.warn(e))}
+    renderHoy();rutRefresh()},e=>console.warn(e))}
+function rutBanHTML(){const t=todayStr();return Object.values(RUT||{}).filter(r=>r.d>=t&&!rutDone(r)).sort(rutSort).map(r=>{
+    const n=r.o?r.o.length:0,hd=rutNHechas(r),hoy=r.d===t;
+    const sub=rutWhen(r)+" · "+(r.o?(hd?hd+" de "+plural(n,"parada hecha","paradas hechas"):plural(n,"parada","paradas")):plural((r.t||[]).length,"viaje","viajes"));
+    return`<div class="ban v rutb"><div class="bi">${TRUCK}</div><div><b>${hoy?(hd?"Seguí tu ruta de flete":"Tenés una ruta de flete"):"Te asignaron una ruta de flete"}</b><span>${esc(sub)}</span></div><button class="btn r" type="button" data-rutv="${esc(r.id)}">Ver ruta</button></div>`}).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-rutv]");if(b)rutOpen(b.dataset.rutv,true)});
+let rutOpenId=null,rutWaitT=null;
+function rutRefresh(){if(!rutOpenId||!modal.classList.contains("on")||sheet.dataset.rut!==rutOpenId)return;if(!RUT[rutOpenId]){close();toast("Un admin canceló esta ruta");rutOpenId=null;return}if(!RUT[rutOpenId].o){rutOpen(rutOpenId,false);return}rutView2(false)}
+function rutOpen(id,first){const r=RUT[id];if(!r){toast("Esta ruta ya no está");return}rutOpenId=id;
+  if(first)openSheet(`<h3>${esc(rutTitle(r))}</h3>`);sheet.dataset.rut=id;
+  if(r.o){rutView2(true);return}
+  /* primera vez: se ordena desde donde estás (si no hay ubicación en 15 segundos, desde la parada que más convenga) */
+  const go=pos=>{clearTimeout(rutWaitT);if(!$("v-kioscos").classList.contains("on"))locStop();const r2=RUT[id];if(!r2||sheet.dataset.rut!==id||!modal.classList.contains("on"))return;if(r2.o){rutView2(true);return}
+    const o=rutPlan(r2,pos?{lat:pos.lat,lng:pos.lng}:null);r2.o=o;
+    FBX.F.updateDoc(rutRef(ME.uid,id),{o}).catch(e=>console.warn(e));rutView2(true)};
+  if(LOC.pos&&Date.now()-LOC.pos.t<10*6e4){go(LOC.pos);return}
+  sheet.innerHTML=`<h3>${esc(rutTitle(r))}</h3><div class="near wait" style="margin:10px 0"><span class="nl">${TARGET} Ordenando la ruta desde donde estás…</span><i></i><i></i></div><p class="note">Si no encontramos tu ubicación, la ordenamos igual.</p>`;
+  const cb=st=>{LOC.cbs.delete(cb);go(st==="ok"?LOC.pos:null)};LOC.cbs.add(cb);rutWaitT=setTimeout(()=>{LOC.cbs.delete(cb);go(LOC.pos)},15000);
+  if(LOC.on&&AND&&AND.locStart){try{AND.locStart()}catch(e){}}else locStart()}
+function rutView2(top){const r=RUT[rutOpenId];if(!r||!r.o)return;const o=r.o,H=rutH(r),nx=rutNext(r),hd=rutNHechas(r),car=rutMode(r)==="car",lf=rutLeft(r),done=rutDone(r);
+  const by=r.by&&r.by.n?esc(r.by.n)+(r.by.l?" · "+esc(r.by.l):""):"un admin";
+  const st=o.map((s,i)=>{const k=kio(s.k),ok=i in H,cur=i===nx;const del=(s.e||[]).length>0;
+    return`<li class="${ok?"hd":""}${cur?" cur":""}"><span class="num${ok?" ok":del?" f":""}">${ok?CHK2:i+1}</span><div>${cur?`<span class="nxt">Próxima</span>`:""}<b>${esc(k?k.n:s.k)}</b><small>${esc(k?k.a:"")}</small>${rutActs(r,s)}</div>${ok?`<button type="button" class="rtime" data-ru="${i}" aria-label="Desmarcar">${esc(hhmm(H[i]))}</button>`:cur?`<button type="button" class="btn hecha" data-rh="${i}">${CHK2} Hecha</button>`:""}</li>`}).join("");
+  const segN=nx<0?0:Math.min(PER_TRAMO,o.length-nx);
+  sheet.innerHTML=`<div class="rh"><h3>${esc(rutTitle(r))}</h3><div class="seg" id="ruMode"><button type="button" data-m="walk" class="${car?"":"on"}">${WALK} Caminando</button><button type="button" data-m="car" class="${car?"on":""}">${CAR} En auto</button></div></div>
+    <p class="rby">${LOCKI} Asignada por ${by} · no se puede editar</p>
+    ${r.n?`<div class="rnote"><b>Nota:</b> ${esc(r.n)}</div>`:""}
+    <div class="rprog"><div class="bar"><i style="width:${o.length?hd/o.length*100:0}%"></i></div><span>${hd} de ${plural(o.length,"parada","paradas")}${done?"":` · faltan ~${fmtMin(car?lf.car:lf.walk)} ${car?"en auto":"caminando"}`}</span></div>
+    ${done?`<div class="rfin">${CHK2}<div><b>¡Terminaste la ruta!</b><span>Ya le aparece al admin. La ruta se borra sola mañana.</span></div></div>`:""}
+    <ul class="stops rs">${st}</ul>
+    ${done?"":`<button type="button" class="btn r wide" id="ruMaps">${MAPI} ${hd?"Seguir en Google Maps":"Abrir en Google Maps"}</button><p class="note" style="text-align:center">${o.length-nx>PER_TRAMO?`Maps abre las próximas ${PER_TRAMO} paradas. Cuando las hagas, tocá de nuevo para seguir.`:hd?"Maps arranca desde la próxima parada.":"Maps arranca desde donde estés."}</p>`}
+    <div class="acts"><button type="button" class="btn o" id="ruC">Cerrar</button></div>`;
+  if(top)sheet.scrollTop=0;
+  $("ruC").onclick=()=>{rutOpenId=null;close()};
+  $("ruMode").onclick=e=>{const b=e.target.closest("[data-m]");if(!b||rutMode(r)===b.dataset.m)return;RUTM[r.id]=b.dataset.m;
+    for(const k of Object.keys(RUTM))if(!RUT[k])delete RUTM[k];LS_("adt.rutm",JSON.stringify(RUTM));rutView2(false)};
+  if($("ruMaps"))$("ruMaps").onclick=()=>{const ss=o.slice(nx,nx+segN).map(s=>kio(s.k)).filter(Boolean);if(!ss.length)return;
+    const u=new URLSearchParams({api:"1"});u.set("destination",addrQ(ss[ss.length-1]));if(ss.length>1)u.set("waypoints",ss.slice(0,-1).map(addrQ).join("|"));u.set("travelmode",car?"driving":"walking");
+    openExt("https://www.google.com/maps/dir/?"+u.toString())};
+  sheet.querySelectorAll("[data-rh]").forEach(b=>b.onclick=()=>rutMark(r,+b.dataset.rh,true));
+  sheet.querySelectorAll("[data-ru]").forEach(b=>b.onclick=()=>rutMark(r,+b.dataset.ru,false))}
+function rutMark(r,i,on){const Z=FBX.F,ref=rutRef(ME.uid,r.id);r.h={...rutH(r)};
+  if(on)r.h[i]=Date.now();else delete r.h[i];
+  Z.updateDoc(ref,{["h."+i]:on?r.h[i]:Z.deleteField()}).catch(e=>{console.warn(e);toast("No se pudo guardar. Revisá tu internet.")});
+  buzz();rutView2(false);renderHoy();
+  if(on&&rutDone(r))toast("¡Terminaste la ruta!");
+  else if(on)toast("Parada hecha","Deshacer",()=>rutMark(r,i,false))}
+
+/* --- admin: rutas de un usuario en su ficha --- */
+function rutgListen(uid){rutgStop();RUTG=null;const Z=FBX.F;
+  rutgUnsub=Z.onSnapshot(Z.collection(FBX.db,"usuarios",uid,"rutas"),snap=>{const t=todayStr(),L=[],old=[];
+    snap.forEach(x=>{const r={id:x.id,...x.data()};if(r.d<t)old.push(x.ref);else L.push(r)});RUTG=L.sort(rutSort);
+    if(old.length&&!snap.metadata.fromCache){const bt=Z.writeBatch(FBX.db);old.slice(0,50).forEach(x=>bt.delete(x));bt.commit().catch(e=>console.warn(e))}
+    if(admSel===uid)renderFicha(true)},e=>{console.warn(e);RUTG=[];if(admSel===uid)renderFicha(true)})}
+function rutgStop(){if(rutgUnsub)rutgUnsub();rutgUnsub=null;RUTG=null}
+function rutgHTML(ok){if(!RUTG||!RUTG.length)return"";
+  return`<h2 class="sh2">Rutas de flete</h2>`+RUTG.map(r=>{const o=r.o,H=rutH(r),nx=rutNext(r),hd=rutNHechas(r),done=rutDone(r);
+    const est=done?`<span class="rst f">${CHK2} Terminada</span>`:hd?`<span class="rst g"><i></i>En curso</span>`:`<span class="rst">Sin empezar</span>`;
+    const body=o?`<div class="rprog"><div class="bar"><i style="width:${o.length?hd/o.length*100:0}%"></i></div><span>${hd} de ${plural(o.length,"parada","paradas")}</span></div>`+
+        o.map((s,i)=>{const ok=i in H,cur=i===nx;return`<div class="rln${ok?" hd":""}"><span class="c${ok?" ok":cur?" n":""}">${ok?CHK2:i+1}</span><b>${rutVerb(s)} en ${esc(kn({kiosk:s.k}))}</b><em>${ok?esc(hhmm(H[i])):cur?"Próxima":""}</em></div>`}).join("")
+      :`<p class="rwait">Todavía no la abrió. El orden se arma cuando la abre, desde donde esté.</p>`+(r.t||[]).map((x,i)=>`<div class="rln"><span class="c">${i+1}</span><b>${esc(kn({kiosk:x.a}))} → ${esc(kn({kiosk:x.b}))}</b><em>${esc(x.w||"")}</em></div>`).join("");
+    return`<div class="rtk${done?" fin":""}"><div class="t"><b>${esc(rutTitle(r))}</b>${est}</div><small>${esc(dlabel(r.d))} · desde las ${esc(r.hr)} · ${r.m==="car"?"en auto":"caminando"}</small>${r.n?`<p class="rwait"><b>Nota:</b> ${esc(r.n)}</p>`:""}${body}
+      ${ok?(done?`<p class="rwait" style="margin-top:8px">Se borra sola mañana.</p>`:`<div class="acts"><button type="button" class="btn o" data-rue="${esc(r.id)}">Editar ruta</button><button type="button" class="btn o" data-ruc="${esc(r.id)}">Cancelar ruta</button></div>`):""}</div>`}).join("")}
+function rutgWire(u){const v=$("v-admin");
+  v.querySelectorAll("[data-rue]").forEach(b=>b.onclick=()=>{const r=(RUTG||[]).find(x=>x.id===b.dataset.rue);if(r)openRutAsg(u,r)});
+  v.querySelectorAll("[data-ruc]").forEach(b=>b.onclick=()=>{const r=(RUTG||[]).find(x=>x.id===b.dataset.ruc);if(!r)return;
+    openSheet(`<h3>¿Cancelar la ruta?</h3><p>Se borra la ruta del ${esc(dlabel(r.d))} y a ${esc(fname(u.nombre))} le desaparece de la app.</p><div class="acts"><button type="button" class="btn o" id="nc">Volver</button><button type="button" class="btn danger" id="ny">Cancelar ruta</button></div>`);
+    $("nc").onclick=close;$("ny").onclick=async()=>{const y=$("ny");y.disabled=true;y.textContent="Cancelando…";
+      try{await withTO(FBX.F.deleteDoc(rutRef(u.uid,r.id)),20000);close();toast("Ruta cancelada")}catch(e){console.warn(e);y.disabled=false;y.textContent="Probar de nuevo";toast(asgErr(e))}}})}
+/* hoja para asignar o editar una ruta */
+function openRutAsg(u,r){const t=todayStr(),nm=fname(u.nombre);
+  const st=r?{d:r.d,hr:r.hr,m:r.m||"walk",n:r.n||"",t:(r.t||[]).map(x=>({...x}))}:{d:t,hr:"10:00",m:"walk",n:"",t:[]};
+  const t0=JSON.stringify(st.t);
+  const rd=()=>{if($("ruD"))st.d=$("ruD").value;if($("ruH"))st.hr=$("ruH").value;if($("ruN"))st.n=$("ruN").value.trim()};
+  const paint=()=>{sheet.innerHTML=`<h3>${r?"Editar ruta":"Asignar ruta"}</h3><p class="sub">A <b>${esc(u.nombre)} · ${esc(u.legajo)}</b></p>
+    <form class="f" id="ruF"><div class="two"><label>Día<input type="date" id="ruD" required min="${t}" value="${esc(st.d)}"></label><label>Desde las<input type="time" id="ruH" required value="${esc(st.hr)}"></label></div>
+    <label style="margin-bottom:-4px">Viajes</label>
+    ${st.t.length?`<ul class="trips">${st.t.map((x,i)=>`<li><span class="num">${i+1}</span><div><b>${esc(kn({kiosk:x.a}))} <span class="arr">→</span> ${esc(kn({kiosk:x.b}))}</b>${x.w?`<small>${esc(x.w)}</small>`:""}</div><button type="button" class="iconb" data-te="${i}" aria-label="Editar viaje">${PEN}</button><button type="button" class="iconb" data-td="${i}" aria-label="Borrar viaje">×</button></li>`).join("")}</ul>`:""}
+    <button type="button" class="addt" id="ruAdd" style="margin:0">+ Agregar viaje</button>
+    <div class="segrow"><span>¿Cómo va?</span><div class="seg" id="ruM"><button type="button" data-m="walk" class="${st.m==="car"?"":"on"}">${WALK} Caminando</button><button type="button" data-m="car" class="${st.m==="car"?"on":""}">${CAR} En auto</button></div></div>
+    <label><span>Nota para ${esc(nm)} <span class="opt2">(opcional)</span></span><textarea id="ruN" rows="2" maxlength="200" placeholder="Ej: las cajas están en el depósito del fondo">${esc(st.n)}</textarea></label>
+    ${r&&r.o&&rutNHechas(r)?`<p class="note" style="margin:0">Si cambiás los viajes, la ruta se vuelve a ordenar y se borran las paradas que ya marcó.</p>`:""}
+    <div class="acts"><button type="button" class="btn o" id="ruX">Cancelar</button><button class="btn r" id="ruGo">${r?"Guardar cambios":"Asignar ruta"}</button></div></form>`;sheet.scrollTop=0;
+    $("ruX").onclick=close;$("ruAdd").onclick=()=>{rd();trip()};
+    $("ruM").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;rd();st.m=b.dataset.m;paint()};
+    sheet.querySelectorAll("[data-te]").forEach(b=>b.onclick=()=>{rd();trip(+b.dataset.te)});
+    sheet.querySelectorAll("[data-td]").forEach(b=>b.onclick=()=>{rd();st.t.splice(+b.dataset.td,1);paint()});
+    $("ruF").onsubmit=e=>{e.preventDefault();rd();save()}};
+  const trip=ei=>{const x=ei!=null?st.t[ei]:null;
+    sheet.innerHTML=`<h3>${x?"Editar viaje":"Nuevo viaje"}</h3><p class="sub">Elegí de dónde saca y a dónde lo lleva.</p><form class="f" id="tf">
+    <label>Pasa a buscar en</label>${kPickHTML("tA",x&&x.a,"Buscar kiosco o calle…")}<div class="tarr">↓</div>
+    <label>Lo lleva a</label>${kPickHTML("tB",x&&x.b,"Buscar kiosco o calle…")}
+    <label><span>¿Qué lleva? <span class="opt2">(opcional)</span></span><input id="tW" maxlength="60" placeholder="Ej: 2 cajas de bebidas" value="${esc(x?x.w:"")}"></label>
+    <div class="acts"><button type="button" class="btn o" id="tC">Volver</button><button class="btn r">${x?"Guardar":"Agregar viaje"}</button></div></form>`;sheet.scrollTop=0;
+    kPickBind("tA",k=>{if(k&&!$("tB").dataset.v){const i=$("tB").querySelector("input");i&&i.focus()}});kPickBind("tB");
+    if(!x)setTimeout(()=>{const i=$("tA").querySelector("input");i&&i.focus()},80);
+    $("tC").onclick=paint;
+    $("tf").onsubmit=e=>{e.preventDefault();const a=$("tA").dataset.v,b=$("tB").dataset.v;if(!a){toast("Elegí de qué kiosco saca");return}if(!b){toast("Elegí a qué kiosco lo lleva");return}if(a===b){toast("Es el mismo kiosco: elegí otro destino");return}
+      const it={a,b,w:$("tW").value.trim()};if(x)st.t[ei]=it;else st.t.push(it);paint()}};
+  const save=async()=>{if(!st.d||!st.hr){toast("Completá el día y la hora");return}if(st.d<t){toast("Elegí un día de hoy en adelante");return}
+    if(!st.t.length){toast("Agregá al menos un viaje");return}if(st.t.length>30){toast("Como mucho 30 viajes por ruta");return}
+    const b=$("ruGo");b.disabled=true;b.textContent=r?"Guardando…":"Asignando…";const Z=FBX.F,d=FBX.db;
+    const data={d:st.d,hr:st.hr,m:st.m,n:st.n.slice(0,200),t:st.t.map(x=>({a:x.a,b:x.b,w:x.w||""})),by:{n:ME.nombre,l:ME.legajo},at:Z.serverTimestamp()};
+    try{if(r){const up={...data};if(JSON.stringify(st.t)!==t0){up.o=Z.deleteField();up.h=Z.deleteField()}await withTO(Z.updateDoc(rutRef(u.uid,r.id),up),20000)}
+      else await withTO(Z.setDoc(Z.doc(Z.collection(d,"usuarios",u.uid,"rutas")),data),20000);
+      close();buzz();toast(r?"Ruta guardada":"Listo: ruta asignada a "+fname(u.nombre))}
+    catch(e){console.warn(e);b.disabled=false;b.textContent="Probar de nuevo";toast(asgErr(e))}};
+  openSheet("");paint()}
+
 /* arranque: se llama cuando ya hay cuenta y sincronización */
 /* si sos admin se mira una vez por día; también al entrar a Configuración o a Admin (cada 2 min como mucho) */
 function admMaybe(ms){if(FBX&&Date.now()-(+LS_("adt.admAt")||0)>ms)admCheck(FBX)}
-function acctExtras(fb,uid){FBX=fb;admMaybe(864e5);admTab();dirEnsure();
+function acctExtras(fb,uid){FBX=fb;admMaybe(864e5);admTab();dirEnsure();rutStart(fb,uid);
   if(+S.gameBest>0&&LS_("adt.rkUp")!==uid)rankSubmit(+S.gameBest,true).then(()=>LS_("adt.rkUp",uid)).catch(()=>{})}
 /* directorio para la pestaña Admin: se anota una vez (y cuando cambia el nombre) */
 function dirEnsure(){try{if(!CL||!ME||!ME.email)return;const k=[ME.uid,ME.nombre,ME.legajo,ME.email].join("|");if(LS_("adt.dir")===k)return;const Z=CL.fb.F;
@@ -2089,6 +2325,7 @@ function acctDeleteAsk(){
     try{const fb=await fbLoad(),F=fb.F,d=fb.db,u=fb.auth.currentUser;if(!u)throw{code:"sin-sesion"};
       await fbReauth(fb,u);
       const base="usuarios/"+u.uid;
+      {const rs=await F.getDocs(F.collection(d,base+"/rutas"));if(!rs.empty){const bt=F.writeBatch(d);rs.forEach(x=>bt.delete(x.ref));await bt.commit()}}
       {const bt=F.writeBatch(d);bt.delete(F.doc(d,base+"/datos/turnos"));bt.delete(F.doc(d,base+"/datos/app"));
         bt.set(F.doc(d,"directorio","usuarios"),{[u.uid]:F.deleteField()},{merge:true});
         for(const id of Object.keys(AGW))bt.set(F.doc(d,"agenda",id),{d:id.split("_")[0],k:AGW[id].k,[u.uid]:F.deleteField()},{merge:true});await bt.commit()}
@@ -2412,21 +2649,49 @@ function drawTile(k,x,y,s,a,top){const im=TS[k],K=DPR*SC,w=im.width/(K*SS)*(s/.8
 function drawTileRaw(k,x,y,s){const im=BG[k],w=im.width/(DPR*SC*SS)*(s/.45);g.drawImage(im,x-w/2,y-w/2,w,w)}
 let rankMsg="",gameN=0;
 let outs=[],nextG=null,resetT=0;
+/* 3.0.9: animaciones del juego (explosión, anillos, rayo de la golosina brillante, cartel de combo, temblor, puntaje que salta) */
+let rings=[],beams=[],bombs=[],banner=null,shakeT=0,shakeA=0,bumpT=0,GL=null,spPair=null;
+const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches,KC=["#ef4444","#ec4899","#8b5a2b","#b45309","#2563eb","#22c55e"];
 let grid=[],score=0,best=0,moves=24,combo=0,sel=null,t=0,parts=[],pops=[],floatT=[],busy=false,phase="idle",pending=null,dispScore=0,over=false,hint=null,hintT=0,newBest=false;
-function newTile(k,c,r,fromY){return{k,c,r,x:BX+c*CS+CS/2,y:fromY!=null?fromY:BY+r*CS+CS/2,s:1,a:1}}
+function newTile(k,c,r,fromY){return{k,c,r,x:BX+c*CS+CS/2,y:fromY!=null?fromY:BY+r*CS+CS/2,s:1,a:1,sp:0}}
 const at=(c,r)=>grid[r]&&grid[r][c];
 function init(){grid=[...Array(R)].map(()=>Array(C).fill(null));for(let r=0;r<R;r++)for(let c=0;c<C;c++){let k;do{k=Math.floor(rnd()*6)}while((c>1&&grid[r][c-1].k===k&&grid[r][c-2].k===k)||(r>1&&grid[r-1][c].k===k&&grid[r-2][c].k===k));grid[r][c]=newTile(k,c,r)}
-  if(!findHint())init();rankMsg="";outs=[];nextG=null;gameN++;score=0;dispScore=0;moves=24;combo=0;sel=null;parts=[];pops=[];floatT=[];busy=false;phase="idle";over=false;hint=null;newBest=false}
+  if(!findHint())init();rankMsg="";outs=[];nextG=null;rings=[];beams=[];bombs=[];spPair=null;banner=null;shakeT=0;bumpT=0;cv.style.transform="";gameN++;score=0;dispScore=0;moves=24;combo=0;sel=null;parts=[];pops=[];floatT=[];busy=false;phase="idle";over=false;hint=null;newBest=false}
 function findMatches(){const m=new Set();for(let r=0;r<R;r++){let run=1;for(let c=1;c<=C;c++){if(c<C&&at(c,r)&&at(c-1,r)&&at(c,r).k===at(c-1,r).k)run++;else{if(run>=3)for(let i=1;i<=run;i++)m.add(grid[r][c-i]);run=1}}}
   for(let c=0;c<C;c++){let run=1;for(let r=1;r<=R;r++){if(r<R&&at(c,r)&&at(c,r-1)&&at(c,r).k===at(c,r-1).k)run++;else{if(run>=3)for(let i=1;i<=run;i++)m.add(grid[r-i][c]);run=1}}}return[...m]}
 function swapCells(a,b){const ta=grid[a.r][a.c],tb=grid[b.r][b.c];grid[a.r][a.c]=tb;grid[b.r][b.c]=ta;tb.c=a.c;tb.r=a.r;ta.c=b.c;ta.r=b.r}
 function tryMove(a,b){if(busy||moves<=0||over)return;busy=true;hint=null;swapCells(a,b);pending={a,b};phase="swap"}
 function settled(){for(let r=0;r<R;r++)for(let c=0;c<C;c++){const tl=grid[r][c];if(!tl)continue;if(Math.abs(tl.x-(BX+c*CS+CS/2))>.5||Math.abs(tl.y-(BY+r*CS+CS/2))>.5)return false}return true}
-function resolve(){const m=findMatches();if(!m.length){combo=0;return false}combo++;const pts=m.length*10*combo;score+=pts;let cx=0,cy=0;
-  m.forEach(tl=>{cx+=tl.x;cy+=tl.y;for(let i=0;i<6;i++)parts.push({x:tl.x,y:tl.y,vx:(rnd()-.5)*240,vy:(rnd()-.5)*240-60,l:.6,c:i%2?T.glow:"#ffffff"});pops.push({x:tl.x,y:tl.y,k:tl.k,l:.25});grid[tl.r][tl.c]=null});
-  floatT.push({x:cx/m.length,y:cy/m.length,txt:"+"+pts+(combo>1?"  ¡combo x"+combo+"!":""),l:1});gameSnd("match",combo);if(S.vib!==false)try{AND&&AND.vibrate?AND.vibrate(15):navigator.vibrate&&navigator.vibrate(15)}catch(e){}
-  for(let c=0;c<C;c++){let w=R-1;for(let r=R-1;r>=0;r--){if(grid[r][c]){const tl=grid[r][c];grid[r][c]=null;grid[w][c]=tl;tl.r=w;w--}}let n=0;for(let r=w;r>=0;r--){n++;grid[r][c]=newTile(Math.floor(rnd()*6),c,r,BY-n*CS+CS/2)}}return true}
-function findHint(){for(let r=0;r<R;r++)for(let c=0;c<C;c++)for(const[dc,dr] of [[1,0],[0,1]]){const b={c:c+dc,r:r+dr};if(b.c>=C||b.r>=R)continue;swapCells({c,r},b);const ok=findMatches().length>0;swapCells({c,r},b);if(ok)return[{c,r},b]}return null}
+/* 3.0.9: combos más seguido. Al reponer, algunas golosinas nuevas caen justo donde arman una línea con las de al lado
+   (30% de las veces en las primeras cadenas, 10% desde el combo x3, para que no sean infinitas). */
+function refillKind(c,r){if(rnd()<(combo<3?.3:.1)){const kk=(cc,rr)=>{const tl=at(cc,rr);return tl?tl.k:-1},ok=[];
+    for(let k=0;k<6;k++)if((kk(c,r+1)===k&&kk(c,r+2)===k)||(kk(c-1,r)===k&&(kk(c-2,r)===k||kk(c+1,r)===k))||(kk(c+1,r)===k&&kk(c+2,r)===k))ok.push(k);
+    if(ok.length)return ok[Math.floor(rnd()*ok.length)]}return Math.floor(rnd()*6)}
+function findRuns(){const out=[];for(let r=0;r<R;r++){let run=1;for(let c=1;c<=C;c++){if(c<C&&at(c,r)&&at(c-1,r)&&at(c,r).k===at(c-1,r).k)run++;else{if(run>=3)out.push([...Array(run)].map((_,i)=>grid[r][c-1-i]));run=1}}}
+  for(let c=0;c<C;c++){let run=1;for(let r=1;r<=R;r++){if(r<R&&at(c,r)&&at(c,r-1)&&at(c,r).k===at(c,r-1).k)run++;else{if(run>=3)out.push([...Array(run)].map((_,i)=>grid[r-1-i][c]));run=1}}}return out}
+/* 3.0.9: 4 o más en línea dejan una golosina brillante. Sola, se lleva su fila. Dos juntas (en la misma línea o
+   intercambiándolas entre sí) explotan en cruz: fila y columna. Tres o más juntas hacen una explosión de 5x5. */
+function resolve(){const runs=findRuns(),pair=spPair;spPair=null;if(!runs.length&&!pair){combo=0;return false}combo++;
+  const m=new Set(),keep=new Set(),isP=tl=>pending&&combo===1&&((tl.c===pending.a.c&&tl.r===pending.a.r)||(tl.c===pending.b.c&&tl.r===pending.b.r));runs.forEach(u=>u.forEach(tl=>m.add(tl)));
+  runs.forEach(u=>{if(u.length<4)return;let kp=u.find(isP)||u[u.length>>1];if(kp.sp||keep.has(kp))kp=u.find(tl=>!tl.sp&&!keep.has(tl));if(kp)keep.add(kp)});
+  const q=[],done=new Set();let boom=0,fired=0;
+  const area=(c0,r0,c1,r1)=>{for(let r=Math.max(0,r0);r<=Math.min(R-1,r1);r++)for(let c=Math.max(0,c0);c<=Math.min(C-1,c1);c++){const tl=grid[r][c];if(tl&&!m.has(tl)){m.add(tl);if(tl.sp)q.push(tl)}}};
+  const fire=(s,n)=>{done.add(s);fired++;const y=BY+s.r*CS+CS/2,x=BX+s.c*CS+CS/2;
+    if(n>=3){boom++;bombs.push({x,y,l:.6});area(s.c-2,s.r-2,s.c+2,s.r+2)}
+    else{beams.push({y,l:.5});area(0,s.r,C-1,s.r);if(n===2){beams.push({x,v:1,l:.5});area(s.c,0,s.c,R-1)}}};
+  if(pair){pair.forEach(tl=>{m.add(tl);done.add(tl)});fire(pair[1],2)}
+  runs.forEach(u=>{const ss=u.filter(tl=>tl.sp&&!done.has(tl));if(ss.length>=2){ss.forEach(tl=>done.add(tl));fire(ss[ss.length>>1],ss.length)}});
+  m.forEach(tl=>{if(tl.sp&&!done.has(tl))q.push(tl)});while(q.length){const s=q.pop();if(!done.has(s))fire(s,1)}
+  keep.forEach(tl=>{m.delete(tl);tl.sp=1;rings.push({x:tl.x,y:tl.y,l:.5,big:1,c:T.main})});
+  const big=combo>=3||fired>0,pts=m.size*10*combo;score+=pts;let cx=0,cy=0;
+  m.forEach(tl=>{cx+=tl.x;cy+=tl.y;for(let i=0;i<8;i++){const a=rnd()*7,v=110+rnd()*(big?260:190);parts.push({x:tl.x,y:tl.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-70,l:.55+rnd()*.25,c:i%3===0?"#ffffff":i%3===1?T.glow:KC[tl.k]})}
+    rings.push({x:tl.x,y:tl.y,l:.35,c:KC[tl.k]});pops.push({x:tl.x,y:tl.y,k:tl.k,l:.25});grid[tl.r][tl.c]=null});
+  floatT.push({x:cx/m.size,y:cy/m.size,txt:"+"+pts,l:1});if(boom)banner={txt:"¡BUM!",l:1.1,n:5};else if(combo>1)banner={txt:combo>=4?"¡Combazo x"+combo+"!":"¡Combo x"+combo+"!",l:1.1,n:combo};bumpT=.3;
+  if(big&&!RM()){shakeT=.35;shakeA=boom?12:Math.min(9,fired?7:2+combo*1.5)}
+  gameSnd("match",combo);if(S.vib!==false)try{AND&&AND.vibrate?AND.vibrate(big?35:15):navigator.vibrate&&navigator.vibrate(big?35:15)}catch(e){}
+  const tops=[];for(let c=0;c<C;c++){let w=R-1;for(let r=R-1;r>=0;r--){if(grid[r][c]){const tl=grid[r][c];grid[r][c]=null;grid[w][c]=tl;tl.r=w;w--}}tops.push(w)}
+  for(let c=0;c<C;c++){let n=0;for(let r=tops[c];r>=0;r--){n++;grid[r][c]=newTile(refillKind(c,r),c,r,BY-n*CS+CS/2)}}return true}
+function findHint(){for(let r=0;r<R;r++)for(let c=0;c<C;c++)for(const[dc,dr] of [[1,0],[0,1]]){const b={c:c+dc,r:r+dr};if(b.c>=C||b.r>=R)continue;let ok=at(c,r).sp&&at(b.c,b.r).sp;if(!ok){swapCells({c,r},b);ok=findMatches().length>0;swapCells({c,r},b)}if(ok)return[{c,r},b]}return null}
 function shuffle(){const ks=[];grid.forEach(row=>row.forEach(tl=>ks.push(tl.k)));do{for(let i=ks.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]]}let n=0;grid.forEach(row=>row.forEach(tl=>{tl.k=ks[n++]}))}while(findMatches().length||!findHint())}
 function endGame(){over=true;if(score>best){best=score;newBest=score>0}gameSnd("end",newBest);S.gameBest=Math.max(+S.gameBest||0,score);S.flags={...(S.flags||{}),played:1};saveSq();achSoon();
   rankMsg="";if(ME&&score>0){const g0n=++gameN;rankAfter(score).then(m=>{if(g0n===gameN&&over)rankMsg=m})}}
@@ -2482,25 +2747,38 @@ function headerStatic(){const{ax,aw,ay,hy,bw3}=hdrGeo(),n=9;g.fillStyle=shade(T.
 const hvRect=()=>{const{hy,bw3}=hdrGeo();return[20,hy+56,3*bw3+20,36]};
 function header(force){const{ax,aw,ay,hy,bw3}=hdrGeo();
   if(T.lights){for(let k=0;k<14;k++){g.fillStyle=["#ffd54a","#4ade80","#f87171","#7dd3fc"][k%4];g.globalAlpha=.6+.4*Math.abs(Math.sin(t*3+k));g.beginPath();g.arc(ax+8+k*(aw-16)/13,ay+34+Math.sin(k)*2,3.4,0,7);g.fill()}g.globalAlpha=1;P(prev,ax,ay+26,aw,16)}
-  const key=Math.round(dispScore)+"|"+moves+"|"+Math.max(best,score);if(!force&&key===hdrKey)return;hdrKey=key;rest(hvRect());
-  const val=(x,v,hi)=>{g.fillStyle=hi?onMain():T.ink;g.fillText(v,x+bw3/2,hy+80)};g.font="800 24px 'Barlow Condensed',sans-serif";g.textAlign="center";
+  const key=Math.round(dispScore)+"|"+moves+"|"+Math.max(best,score)+"|"+Math.ceil(bumpT*40);if(!force&&key===hdrKey)return;hdrKey=key;rest(hvRect());
+  const val=(x,v,hi)=>{g.fillStyle=hi?onMain():T.ink;if(hi&&bumpT>0){const k=1+.3*Math.sin(Math.PI*(1-bumpT/.3));g.save();g.translate(x+bw3/2,hy+72);g.scale(k,k);g.fillText(v,0,8);g.restore()}else g.fillText(v,x+bw3/2,hy+80)};g.font="800 24px 'Barlow Condensed',sans-serif";g.textAlign="center";
   val(22,Math.round(dispScore),true);val(22+bw3+8,moves);val(22+2*bw3+16,Math.max(best,score))}
 function boardStatic(){g.fillStyle=T.panel;rr(BX-10,BY-10,CS*C+20,CS*R+20,20);g.fill();if(T.gold){g.strokeStyle="#c99a2e";g.lineWidth=2;rr(BX-10,BY-10,CS*C+20,CS*R+20,20);g.stroke()}
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){g.fillStyle=(r+c)%2?T.cell:T.cell2;rr(BX+c*CS+2,BY+r*CS+2,CS-4,CS-4,10);g.fill()}}
 /* el tablero se redibuja solo si algo cambió (golosinas moviéndose, selección, pista, explosiones) */
 const bdRect=()=>[BX-12,BY-12,CS*C+24,CS*R+24];let selK="",moved=true,hadPops=false;
-function board(force){const sk=(sel?sel.c+","+sel.r:"")+(hint&&hintT>0?"h":"");if(!force&&!moved&&!pops.length&&!hadPops&&!outs.length&&!(hint&&hintT>0)&&sk===selK)return;
+function board(force){const sk=(sel?sel.c+","+sel.r:"")+(hint&&hintT>0?"h":"");const sp=grid.some(row=>row.some(tl=>tl&&tl.sp));if(!force&&!moved&&!pops.length&&!hadPops&&!outs.length&&!(hint&&hintT>0)&&sk===selK&&!(sp&&fr%2===0))return;
   selK=sk;moved=false;hadPops=pops.length>0||outs.length>0;
   rest(bdRect());
   const ring=(p,a)=>{g.strokeStyle=T.main;g.lineWidth=3;g.globalAlpha=a;rr(BX+p.c*CS+2,BY+p.r*CS+2,CS-4,CS-4,10);g.stroke();g.globalAlpha=1};
   if(sel)ring(sel,1);if(hint&&hintT>0){const a=.4+.6*Math.abs(Math.sin(t*5));ring(hint[0],a);ring(hint[1],a)}
-  for(let r=0;r<R;r++)for(let c=0;c<C;c++){const tl=grid[r][c];if(tl)drawTile(tl.k,tl.x,tl.y,tl.s*.86,tl.a,BY-10)}
+  if(sp){for(let r=0;r<R;r++)for(let c=0;c<C;c++){const tl=grid[r][c];if(tl&&tl.sp&&tl.y>BY){const p=Math.sin(t*4+c+r),w=CS*(1.3+.1*p);g.globalAlpha=.8+.2*p;g.drawImage(GL,tl.x-w/2,tl.y-w/2,w,w)}}g.globalAlpha=1}
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){const tl=grid[r][c];if(tl)drawTile(tl.k,tl.x,tl.y,tl.sp?.86*(1+.05*Math.sin(t*5+c)):tl.s*.86,tl.a,BY-10)}
+  if(sp){g.fillStyle=parseInt(T.panel.slice(1,3),16)>160?"#f59e0b":"#fff";for(let r=0;r<R;r++)for(let c=0;c<C;c++){const tl=grid[r][c];if(!tl||!tl.sp||tl.y<BY)continue;for(let i=0;i<2;i++){const a=t*2.2+i*Math.PI+c,d=CS*.34;g.globalAlpha=.55+.45*Math.abs(Math.sin(t*3+i+r));g.save();g.translate(tl.x+Math.cos(a)*d,tl.y+Math.sin(a)*d);g.rotate(t*3);star5(0,0,CS*.1,CS*.035);g.fill();g.restore()}}g.globalAlpha=1}
   if(outs.length){g.save();rr(BX-10,BY-10,CS*C+20,CS*R+20,20);g.clip();outs.forEach(o=>{const q=Math.max(0,Math.min(1,(resetT-o.d)/.3));const s=q<.3?1+.18*(q/.3):1.18*(1-(q-.3)/.7);if(s>.02)drawTile(o.k,o.x,o.y-q*10,s*.86,1-q*q)});g.restore()}
   if(pops.length){g.save();rr(BX-10,BY-10,CS*C+20,CS*R+20,20);g.clip();pops.forEach(p=>drawTile(p.k,p.x,p.y,(1+(.25-p.l)*3)*.86,Math.max(0,p.l*4)));g.restore()}if(T.webs)web(BX-10,BY-10,70,"#fff",.35)}
 function footer(){const y=btnY(),b=bw(),L=ME?["💡 Pista","🏆 Ranking","↻ Reiniciar"]:["💡 Pista","↻ Reiniciar"];L.map((l,i)=>[l,BX+i*(b+12)]).forEach(([l,x],i)=>{g.fillStyle=T.panel;g.strokeStyle=(i&&T.hInk)?T.hInk:T.main;g.lineWidth=2;rr(x,y,b,46,14);if(!i)g.fill();g.stroke();g.fillStyle=(i&&T.hInk)?T.hInk:T.main;if(!i&&T.main==="#ffd200")g.fillStyle=T.main;g.font=ME?"700 15px Barlow,sans-serif":"700 17px Barlow,sans-serif";g.textAlign="center";g.fillText(l,x+b/2,y+29,b-8)});
   g.fillStyle=T.hMut||T.mut;g.font="600 13px Barlow,sans-serif";g.textAlign="center";g.fillText("Combos en cadena multiplican los puntos",W/2,y+72)}
-function fx(){parts.forEach(p=>{g.globalAlpha=Math.max(0,p.l/.6);g.fillStyle=p.c;star5(p.x,p.y,4,1.8);g.fill();P(prev,p.x-5,p.y-5,10,10)});g.globalAlpha=1;
-  floatT.forEach(f=>{g.globalAlpha=Math.min(1,f.l*2);g.fillStyle=T.ink;g.strokeStyle=T.panel;g.lineWidth=4;g.font="800 24px 'Barlow Condensed',sans-serif";g.textAlign="center";const y=f.y-(1-f.l)*40;g.strokeText(f.txt,f.x,y);g.fillText(f.txt,f.x,y);const w=(f.w=f.w||g.measureText(f.txt).width)+8;P(prev,f.x-w/2,y-26,w,34)});g.globalAlpha=1;
+function fx(){beams.forEach(b=>{const q=b.l/.5,h=CS*(.25+.55*q),a=Math.min(1,q*1.6);
+    if(b.v){const y0=BY-10,hh=CS*R+20;g.globalAlpha=a*.55;g.fillStyle=T.glow;g.fillRect(b.x-h/2,y0,h,hh);g.globalAlpha=a;g.fillStyle="#fff";g.fillRect(b.x-h/6,y0,h/3,hh);P(prev,b.x-h/2,y0,h,hh)}
+    else{const x0=BX-10,w=CS*C+20;g.globalAlpha=a*.55;g.fillStyle=T.glow;g.fillRect(x0,b.y-h/2,w,h);g.globalAlpha=a;g.fillStyle="#fff";g.fillRect(x0,b.y-h/6,w,h/3);P(prev,x0,b.y-h/2,w,h)}});
+  bombs.forEach(b=>{const q=1-b.l/.6,rad=CS*(.4+q*2.4),x0=BX-10,y0=BY-10;g.save();rr(x0,y0,CS*C+20,CS*R+20,20);g.clip();
+    g.globalAlpha=Math.max(0,1-q*1.4)*.85;g.fillStyle="#fff";g.beginPath();g.arc(b.x,b.y,rad*.8,0,7);g.fill();g.globalAlpha=Math.max(0,1-q)*.6;g.fillStyle=T.glow;g.beginPath();g.arc(b.x,b.y,rad,0,7);g.fill();
+    g.globalAlpha=Math.max(0,1-q);g.strokeStyle=T.main;g.lineWidth=8*(1-q)+2;g.beginPath();g.arc(b.x,b.y,rad,0,7);g.stroke();g.restore();P(prev,b.x-rad-8,b.y-rad-8,2*rad+16,2*rad+16)});
+  rings.forEach(p=>{const d=p.big?.5:.35,q=1-p.l/d,rad=CS*(.2+q*(p.big?1:.55));g.globalAlpha=Math.max(0,1-q)*.9;g.strokeStyle=p.c;g.lineWidth=(p.big?6:4)*(1-q)+1;g.beginPath();g.arc(p.x,p.y,rad,0,7);g.stroke();P(prev,p.x-rad-5,p.y-rad-5,2*rad+10,2*rad+10)});g.globalAlpha=1;
+  parts.forEach(p=>{g.globalAlpha=Math.min(1,Math.max(0,p.l/.6));g.fillStyle=p.c;star5(p.x,p.y,4,1.8);g.fill();P(prev,p.x-5,p.y-5,10,10)});g.globalAlpha=1;
+  floatT.forEach(f=>{const a=1-f.l,k=a<.1?.4+a/.1*.95:a<.22?1.35-(a-.1)/.12*.35:1;g.globalAlpha=Math.min(1,f.l*2);g.fillStyle=T.ink;g.strokeStyle=T.panel;g.lineWidth=4;g.font="800 26px 'Barlow Condensed',sans-serif";g.textAlign="center";const y=f.y-(1-f.l)*44;
+    g.save();g.translate(f.x,y);g.scale(k,k);g.strokeText(f.txt,0,0);g.fillText(f.txt,0,0);g.restore();const w=((f.w=f.w||g.measureText(f.txt).width)+8)*1.4;P(prev,f.x-w/2,y-40,w,52)});g.globalAlpha=1;
+  if(banner){const b=banner,a=1.1-b.l,e=Math.min(1,a/.28),k=e<1?1+2.70158*Math.pow(e-1,3)+1.70158*Math.pow(e-1,2):1,cx=W/2,cy=BY+CS*R*.42-Math.max(0,a-.75)*40;
+    g.globalAlpha=Math.min(1,b.l/.3);g.font=`800 ${b.n>=4?54:46}px 'Barlow Condensed',sans-serif`;g.textAlign="center";g.lineJoin="round";g.save();g.translate(cx,cy);g.rotate(-.06);g.scale(k,k);
+    g.strokeStyle=T.panel;g.lineWidth=10;g.strokeText(b.txt,0,16);g.fillStyle=T.main;g.fillText(b.txt,0,16);g.restore();g.lineJoin="miter";g.globalAlpha=1;const w=((b.w=b.w||g.measureText(b.txt).width)+30)*1.25;P(prev,cx-w/2,cy-48,w,90)}
 }
 let snPrev=[];function snowDraw(){g=gN;for(const r of snPrev)g.clearRect(r[0],r[1],r[2],r[3]);snPrev=[];g.fillStyle="#fff";g.globalAlpha=.8;g.beginPath();snow.forEach(s=>{const x=s.x*W,y=s.y*H;g.moveTo(x+s.r,y);g.arc(x,y,s.r,0,7);P(snPrev,x-s.r,y-s.r,2*s.r,2*s.r)});g.fill();g.globalAlpha=1;g=g0}
 function overlay(){if(!over)return;g.fillStyle="rgba(0,0,0,.55)";g.fillRect(0,0,W,H);const o=ovG(),pw=o.pw,px=(W-pw)/2,py=o.py;g.fillStyle=T.panel;rr(px,py,pw,o.ph,24);g.fill();
@@ -2514,14 +2792,18 @@ function step(dt){t+=dt;if(hintT>0)hintT-=dt;
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){const tl=grid[r][c];if(!tl)continue;const tx=BX+c*CS+CS/2,ty=BY+r*CS+CS/2;if(tl.x===tx&&tl.y===ty)continue;moved=true;
     tl.x+=(tx-tl.x)*Math.min(1,dt*14);const vy=Math.max(260,Math.abs(ty-tl.y)*10);tl.y=ty>tl.y?Math.min(ty,tl.y+vy*dt):tl.y+(ty-tl.y)*Math.min(1,dt*14);if(Math.abs(tl.x-tx)<.05)tl.x=tx;if(Math.abs(tl.y-ty)<.05)tl.y=ty}
   pops.forEach(p=>p.l-=dt);pops=pops.filter(p=>p.l>0);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt});parts=parts.filter(p=>p.l>0);floatT.forEach(f=>f.l-=dt*.8);floatT=floatT.filter(f=>f.l>0);
+  rings.forEach(p=>p.l-=dt);rings=rings.filter(p=>p.l>0);beams.forEach(b=>b.l-=dt);beams=beams.filter(b=>b.l>0);bombs.forEach(b=>b.l-=dt);bombs=bombs.filter(b=>b.l>0);if(banner&&(banner.l-=dt)<=0)banner=null;if(bumpT>0)bumpT=Math.max(0,bumpT-dt);
+  if(shakeT>0){shakeT-=dt;const k=Math.max(0,shakeT/.35)*shakeA;cv.style.transform=shakeT>0?`translate(${(Math.sin(t*97)*k).toFixed(1)}px,${(Math.cos(t*83)*k).toFixed(1)}px)`:""}
   snow.forEach(s=>{s.y+=s.s*dt*.1;if(s.y>1)s.y=0});dispScore+=(score-dispScore)*Math.min(1,dt*8);
   if(outs.length){resetT+=dt;outs=outs.filter(o=>resetT<o.d+.3)}
   if(phase==="reset"&&resetT>.42){grid=nextG;nextG=null;for(let r=0;r<R;r++)for(let c=0;c<C;c++){const tl=grid[r][c];tl.y=BY+r*CS+CS/2-(R*CS+30)-c*CS*.55}phase="drop";moved=true}
   else if(phase==="drop"&&settled()&&!outs.length){phase="idle";busy=false}
-  if(phase==="swap"&&settled()){if(findMatches().length){moves--;phase="cascade"}else{swapCells(pending.a,pending.b);phase="back"}}
+  if(phase==="swap"&&settled()){const A=at(pending.a.c,pending.a.r),B=at(pending.b.c,pending.b.r);spPair=A&&B&&A.sp&&B.sp?[A,B]:null;if(spPair||findMatches().length){moves--;phase="cascade"}else{swapCells(pending.a,pending.b);phase="back"}}
   else if(phase==="back"&&settled()){phase="idle";busy=false}
   else if(phase==="cascade"&&settled()&&!pops.length){if(!resolve()){phase="idle";busy=false;if(moves<=0)endGame();else if(!findHint())shuffle()}}}
-function buildStatic(){dirty=false;TS=DRAW.map((_,k)=>sprite(k,.86*CS*SC*DPR*SS,14,6*SS));BG=DRAW.map((_,k)=>sprite(k,45*SC*DPR*SS,4,0));
+function glowSprite(){const n=Math.ceil(CS*1.4*SC*DPR),c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d"),gr=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2),gc=parseInt(T.panel.slice(1,3),16)>160?"#fbbf24":T.glow;
+  gr.addColorStop(0,gc);gr.addColorStop(.5,gc+"cc");gr.addColorStop(1,gc+"00");x.fillStyle=gr;x.fillRect(0,0,n,n);return c}
+function buildStatic(){dirty=false;GL=glowSprite();TS=DRAW.map((_,k)=>sprite(k,.86*CS*SC*DPR*SS,14,6*SS));BG=DRAW.map((_,k)=>sprite(k,45*SC*DPR*SS,4,0));
   $("game").style.background=`linear-gradient(${T.bg[0]},${T.bg[1]})`;
   for(const x of [g0,gB,gS,gN])x.clearRect(0,0,W,H);bgPrev=[];prev=[];snPrev=[];hdrKey="";wasOver=true;fr=0;moved=true;cn.hidden=!T.snow;
   g=gS;headerStatic();boardStatic();footer();g=g0}
@@ -2530,10 +2812,10 @@ let last=0;function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;st
   g=g0;let hit=wasOver,bh=wasOver;if(wasOver)rest([0,0,W,H]);else{const hv=hvRect(),bd=bdRect();for(const r of prev){rest(r);if(!hit&&isect(r,hv))hit=true;if(!bh&&isect(r,bd))bh=true}}
   prev=[];header(hit);board(bh);fx();overlay();if(over!==wasOver)cn.style.opacity=over?".45":"";wasOver=over;if(on)raf=requestAnimationFrame(loop)}
 const themeKey=()=>{const th=curTheme();return th==="violeta"?(document.documentElement.classList.contains("dark")?"violetaOsc":"violeta"):th==="spider"?"spider":TH[th]?th:"violeta"};
-function close(){on=false;rankClose();cancelAnimationFrame(raf);$("game").hidden=true;document.body.classList.remove("gm");TS=BG=null;for(const c of [cv,cb,cs,cn])c.width=c.height=0;cn.style.opacity="";dirty=true;removeEventListener("resize",size);if(score>0&&!over&&score>(+S.gameBest||0)){S.gameBest=score;S.flags={...(S.flags||{}),played:1};saveSq();achSoon()}}
+function close(){on=false;rankClose();cancelAnimationFrame(raf);cv.style.transform="";$("game").hidden=true;document.body.classList.remove("gm");TS=BG=GL=null;for(const c of [cv,cb,cs,cn])c.width=c.height=0;cn.style.opacity="";dirty=true;removeEventListener("resize",size);if(score>0&&!over&&score>(+S.gameBest||0)){S.gameBest=score;S.flags={...(S.flags||{}),played:1};saveSq();achSoon()}}
 $("gx").onclick=close;
 return function(){if(window.__adtT){window.__adtT.gameEnd=s=>{score=s;moves=0;endGame()};
-    window.__adtT.hint=()=>{const h=findHint();return h&&h.map(q=>({x:(BX+q.c*CS+CS/2)*SC,y:(BY+q.r*CS+CS/2)*SC}))};window.__adtT.btn=i=>({x:(BX+i*(bw()+12)+bw()/2)*SC,y:(btnY()+23)*SC})}T=TH[themeKey()];best=+S.gameBest||0;$("game").hidden=false;document.body.classList.add("gm");size();addEventListener("resize",size);init();on=true;last=performance.now();
+    window.__adtT.hint=()=>{const h=findHint();return h&&h.map(q=>({x:(BX+q.c*CS+CS/2)*SC,y:(BY+q.r*CS+CS/2)*SC}))};window.__adtT.btn=i=>({x:(BX+i*(bw()+12)+bw()/2)*SC,y:(btnY()+23)*SC});window.__adtT.board=ks=>{ks.forEach((row,r)=>row.forEach((k,c)=>{grid[r][c].k=k%10;grid[r][c].sp=k>=10?1:0}));moved=true};window.__adtT.cell=(c,r)=>({x:(BX+c*CS+CS/2)*SC,y:(BY+r*CS+CS/2)*SC})}T=TH[themeKey()];best=+S.gameBest||0;$("game").hidden=false;document.body.classList.add("gm");size();addEventListener("resize",size);init();on=true;last=performance.now();
   if(!(S.flags||{}).played){S.flags={...(S.flags||{}),played:1};saveSq();achSoon()}
   document.fonts.ready.then(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)})}})();
 
@@ -2603,7 +2885,8 @@ const NEWS305=["Sonidos en el juego."];
 const NEWS306=["Animación al cerrar las notificaciones."];
 const NEWS307=["Arreglamos los sonidos."];
 const NEWS308=["Animaciones nuevas en toda la app.","Reiniciar el juego pide confirmación.","Confirmar entrada y salida en Hoy."];
-function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS308.concat(sv==="3.0.7"?[]:NEWS307,sv==="3.0.6"||sv==="3.0.7"?[]:NEWS306,sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS305,sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS304,sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS303,sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS302,sv==="3.0.1"||sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS301,sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
+const NEWS31=["Los admins pueden editar y borrar turnos.","Los admins pueden asignar rutas de flete.","Logo de Turnito en el control de volumen.","Botones de Hoy más prolijos.","Más combos en Kiosco Match.","Golosinas brillantes y animaciones nuevas en el juego."];
+function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS31.concat(sv==="3.0.8"?[]:NEWS308.concat(sv==="3.0.7"?[]:NEWS307,sv==="3.0.6"||sv==="3.0.7"?[]:NEWS306,sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS305,sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS304,sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS303,sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS302,sv==="3.0.1"||sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS301,sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS)))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
 /* --- actualizaciones (solo Android) --- */
 const CANUPD=!!(AND&&AND.checkUpdate&&AND.downloadUpdate&&AND.versionCode);let updManual=false,updBusy=false;
 function checkUpd(manual){if(!CANUPD||updBusy)return;updManual=!!manual;if(manual)toast("Buscando actualizaciones…");try{AND.checkUpdate()}catch(e){}}
@@ -2677,7 +2960,7 @@ genFixed();autoMark();
 route(startV);render();renderChips();renderK();
 $("sync").textContent=AND?"Guardado en este celular":"Guardado en este dispositivo";
 window.__adtResume=()=>{takeDone();genFixed();autoMark();render()};
-window.__adtT={putShift,delShift,cfgPerfil,rankAfter,openRank,openGame:()=>openGame(),get shifts(){return shifts},get S(){return S},get NOTES(){return NOTES},get AGC(){return AGC}};
+window.__adtT={putShift,delShift,cfgPerfil,rankAfter,openRank,openGame:()=>openGame(),get shifts(){return shifts},get S(){return S},get NOTES(){return NOTES},get AGC(){return AGC},get RUT(){return RUT}};
 /* ===== animaciones (3.0) ===== */
 {const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
