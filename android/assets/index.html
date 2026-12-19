@@ -97,6 +97,61 @@ html.lowend body.stage-on main,html.lowend body.stage-on nav.tabs{filter:none}
 #gate .gacts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 #gate .gspin{width:34px;height:34px;margin:4px auto;border-radius:50%;border:4px solid var(--line);border-top-color:var(--tint);animation:gsp 1s linear infinite}
 @keyframes gsp{to{transform:rotate(360deg)}}
+/* login con ondas (3.0.9) */
+#gate.glog{flex-direction:column;align-items:center;justify-content:flex-start;padding-top:0}
+#gate.glog .gi{margin:-84px auto auto;position:relative;z-index:1}
+.ghd{position:relative;flex:none;align-self:stretch;margin:0 -22px;height:clamp(290px,45vh,380px);padding:calc(34px + max(env(safe-area-inset-top),var(--sbh,0px))) 22px 0;background:linear-gradient(160deg,var(--redd) 0%,var(--red) 62%,color-mix(in srgb,var(--red) 70%,#fff) 100%);color:#fff;overflow:hidden;text-align:center}
+.ghd b{display:block;font:800 44px "Barlow Condensed",sans-serif;line-height:1;letter-spacing:.5px}
+.ghd span{display:block;font:600 18px Barlow,sans-serif;opacity:.85;margin-top:6px}
+.ghd .wv{position:absolute;left:0;bottom:-1px;width:200%;will-change:transform;animation:gwv 14s linear infinite}
+.ghd .wv path{fill:currentColor}
+.ghd .w1{height:80%;color:color-mix(in srgb,var(--red) 45%,#fff);opacity:.3;animation-duration:19s}
+.ghd .w2{height:62%;color:color-mix(in srgb,var(--red) 25%,#fff);opacity:.4;animation-duration:13s;animation-direction:reverse}
+.ghd .w3{height:46%;color:color-mix(in srgb,var(--yel) 80%,#fff);opacity:.6;animation-duration:23s}
+.ghd .w4{height:30%;color:var(--bg);animation-duration:11s;animation-direction:reverse}
+@keyframes gwv{to{transform:translateX(-50%)}}
+#gate.glog img.lg{border-radius:30px;box-shadow:0 14px 30px rgba(30,10,70,.28);animation:gfl 5s ease-in-out 1.2s infinite}
+@keyframes gfl{50%{transform:translateY(-6px)}}
+#gate .gbtn{position:relative;width:100%;max-width:420px;margin-inline:auto;overflow:hidden;transition:max-width .45s cubic-bezier(.65,0,.25,1),border-radius .45s,background-color .3s,border-color .3s,box-shadow .3s}
+#gate .gbtn>*{transition:opacity .18s}
+#gate .gbtn::after{content:"";position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--tint);opacity:0;transition:opacity .2s;animation:gsp .8s linear infinite}
+#gate .gbtn.busy{max-width:58px;border-radius:29px;padding:0;gap:0;opacity:1}
+#gate .gbtn.busy>*{opacity:0}
+#gate .gbtn.busy::after{opacity:1;transition-delay:.3s}
+#gate .gbtn .gok{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;opacity:0;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+#gate .gbtn.ok{background:var(--red);border-color:var(--red);box-shadow:0 3px 0 var(--redd)}
+#gate .gbtn.ok::after{opacity:0;transition-delay:0s}
+#gate .gbtn.ok .gok{opacity:1;transition:stroke-dashoffset .4s .1s ease-out;stroke-dashoffset:0}
+#gate .gbtn.shk{animation:gshk .4s}
+@keyframes gshk{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:no-preference){
+#gate.glog .ghd{animation:ghd .75s cubic-bezier(.2,.8,.2,1) both}
+#gate.glog .ghd b,#gate.glog .ghd span{animation:gup .6s .25s cubic-bezier(.2,.8,.2,1) both}#gate.glog .ghd span{animation-delay:.33s}
+#gate.glog .gi>*{animation:gup .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.42s + var(--i,0)*.07s)}
+#gate.glog .gi>img.lg{animation:gpop .7s .35s cubic-bezier(.3,1.5,.5,1) both,gfl 5s ease-in-out 1.2s infinite}
+#gate.glog .gi>:nth-child(2){--i:1}#gate.glog .gi>:nth-child(3){--i:2}#gate.glog .gi>:nth-child(4){--i:3}#gate.glog .gi>:nth-child(5){--i:4}#gate.glog .gi>:nth-child(6){--i:5}#gate.glog .gi>:nth-child(7){--i:6}}
+@keyframes ghd{from{transform:translateY(-40%);opacity:0}}
+@keyframes gup{from{transform:translateY(16px);opacity:0}}
+@keyframes gpop{from{transform:scale(.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ghd .wv,#gate.glog img.lg,#gate .gbtn.shk{animation:none}}
+/* cargas: puntitos y brillo */
+.gdots{display:flex;justify-content:center;gap:8px;height:34px;align-items:center}
+.gdots i{width:11px;height:11px;border-radius:50%;background:var(--tint);animation:gdt 1.1s ease-in-out infinite}
+.gdots i:nth-child(2){animation-delay:.15s}.gdots i:nth-child(3){animation-delay:.3s}
+@keyframes gdt{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-9px);opacity:1}}
+.skl{display:block;position:relative;overflow:hidden;height:12px;border-radius:7px;background:color-mix(in srgb,var(--line) 78%,var(--mut))}
+.dark .skl{background:var(--line)}
+.skl::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);animation:skl 1.4s ease-in-out infinite}
+.dark .skl::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent)}
+@keyframes skl{to{transform:translateX(100%)}}
+.skr{display:flex;align-items:center;gap:12px;padding:14px 12px;border-radius:16px;background:var(--card);margin-bottom:8px}
+.skr .skl.c{width:40px;height:40px;border-radius:50%;flex:none}
+.skr .sks{flex:1;display:grid;gap:8px}
+.sign .skl{background:rgba(255,255,255,.2)}.sign .skl::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)}
+.sign .skl.k{height:46px;width:72%;border-radius:10px;margin:10px 0 12px}
+#rankO .skr{background:none;border-bottom:1px solid rgba(127,110,170,.18);border-radius:0;margin:0;padding:10px 6px}
+#rankO .skl{background:#e0d9ee}.dark #rankO .skl{background:#34343c}
+@media (prefers-reduced-motion:reduce){.gdots i{animation-duration:2.2s}.skl::after{animation:none}}
 #gate .gup{width:56px;height:56px;margin:0 auto;border-radius:16px;background:var(--card);color:var(--tint);display:flex;align-items:center;justify-content:center}
 #gate .gl{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px;text-align:left}
 #gate .gl li{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:10px 12px}
@@ -1664,7 +1719,7 @@ function shiftsFrom(D){const T=D.t||{},A=D.a||{},O=D.ao||{};
 function asgView(L){const ad=new Set(L.filter(s=>s.asg&&!s.extra).map(s=>s.date));return L.filter(s=>s.asg||s.extra||s.done||!ad.has(s.date))}
 const GLOGO='<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const LOCKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-function gate(html){const sp=$("splash");if(sp)sp.classList.add("out");let g=$("gate");if(!g){g=document.createElement("div");g.id="gate";g.setAttribute("role","dialog");document.body.appendChild(g)}g.classList.remove("out");g.innerHTML=`<div class="gi">${html}</div>`;g.scrollTop=0;return g}
+function gate(html){const sp=$("splash");if(sp)sp.classList.add("out");let g=$("gate");if(!g){g=document.createElement("div");g.id="gate";g.setAttribute("role","dialog");document.body.appendChild(g)}g.classList.remove("out","glog");g.innerHTML=`<div class="gi">${html}</div>`;g.scrollTop=0;return g}
 function gateHide(){const g=$("gate");if(!g)return;g.classList.add("out");setTimeout(()=>{if(g.classList.contains("out"))g.remove()},500)}
 const privLink=()=>`<a href="${PRIV_URL}" class="gpriv" id="gPriv">Política de privacidad</a>`;
 function wirePriv(){const a=$("gPriv");if(a&&AND&&AND.openUrl)a.onclick=e=>{e.preventDefault();AND.openUrl(PRIV_URL)};else if(a){a.target="_blank";a.rel="noopener"}}
@@ -1678,17 +1733,18 @@ function acctStart(){return new Promise(async res=>{acctDone=res;
   gateLogin("")})}
 function acctFinish(fb,uid){gateHide();startSync(fb,uid);renderAj();render();const r=acctDone;acctDone=null;if(r)r()}
 function gateLogin(msg){
-  gate(`<img class="lg" src="${LOGO()}" alt=""><h2>Turnito</h2><p>Entrá con tu cuenta de Google y tus horarios quedan guardados. Los ves igual en el celu y en la web.</p>
-    <button class="gbtn" id="gIn" type="button">${GLOGO}<span>Continuar con Google</span></button>
+  const g=gate(`<img class="lg" src="${LOGO()}" alt=""><p>Entrá con tu cuenta de Google y tus horarios quedan guardados. Los ves igual en el celu y en la web.</p>
+    <button class="gbtn" id="gIn" type="button">${GLOGO}<span>Continuar con Google</span><svg class="gok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     <p class="gerr" id="gErr" ${msg?"":"hidden"}>${esc(msg)}</p>
     <p class="gfine">Usamos tu cuenta solo para guardar tus turnos. No publicamos nada.<br>${privLink()}</p>${ISAND?`<div class="gapp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><div><b>¿Usás Android?</b><span>Instalá la app y te avisa antes de entrar.</span></div><button class="btn r" id="gApp" type="button">Instalar</button></div>`:""}<div class="gver">${esc(APPV)}</div>`);
+  g.classList.add("glog");g.insertAdjacentHTML("afterbegin",`<div class="ghd" aria-hidden="true"><b>Turnito</b><span>¿A dónde trabajo hoy?</span><svg class="wv w1" viewBox="0 0 2880 200" preserveAspectRatio="none"><path d="M0 90 C360 20 1080 160 1440 90 C1800 20 2520 160 2880 90 V200 H0Z"/></svg><svg class="wv w2" viewBox="0 0 2880 200" preserveAspectRatio="none"><path d="M0 100 C360 40 1080 160 1440 100 C1800 40 2520 160 2880 100 V200 H0Z"/></svg><svg class="wv w3" viewBox="0 0 2880 200" preserveAspectRatio="none"><path d="M0 95 C360 40 1080 150 1440 95 C1800 40 2520 150 2880 95 V200 H0Z"/></svg><svg class="wv w4" viewBox="0 0 2880 200" preserveAspectRatio="none"><path d="M0 110 C360 70 1080 150 1440 110 C1800 70 2520 150 2880 110 V200 H0Z"/></svg></div>`);
   wirePriv();if($("gApp"))$("gApp").onclick=getApp;
   $("gIn").onclick=async()=>{const b=$("gIn"),er=$("gErr");er.hidden=true;
     if(navigator.onLine===false){er.textContent="Necesitás internet una sola vez para entrar. Tus datos siguen guardados en este celu y no se pierden.";er.hidden=false;return}
-    b.disabled=true;b.querySelector("span").textContent="Entrando…";
-    try{const u=await fbSignIn();await afterLogin(await fbLoad(),u)}
-    catch(e){console.warn(e);if($("gIn")){b.disabled=false;b.querySelector("span").textContent="Continuar con Google";er.textContent=fbErr(e);er.hidden=false}}}}
-function gateBusy(t){gate(`<img class="lg" src="${LOGO()}" alt=""><div class="gspin"></div><p>${esc(t)}</p>`)}
+    b.disabled=true;b.querySelector("span").textContent="Entrando…";b.classList.remove("shk");b.classList.add("busy");
+    try{const u=await fbSignIn();b.classList.add("ok");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)await new Promise(r=>setTimeout(r,650));await afterLogin(await fbLoad(),u)}
+    catch(e){console.warn(e);if($("gIn")){b.disabled=false;b.classList.remove("busy","ok");void b.offsetWidth;b.classList.add("shk");b.querySelector("span").textContent="Continuar con Google";er.textContent=fbErr(e);er.hidden=false}}}}
+function gateBusy(t){gate(`<img class="lg" src="${LOGO()}" alt=""><div class="gdots" aria-hidden="true"><i></i><i></i><i></i></div><p>${esc(t)}</p>`)}
 async function afterLogin(fb,u){
   gateBusy("Entrando a tu cuenta…");
   const F=fb.F;let prof=null;
@@ -1898,6 +1954,8 @@ function renderAdmin(soft){const v=$("v-admin");if(!v)return;if(admSel)return re
     $("admS").onclick=e=>{const b=e.target.closest("[data-af]");if(b){admF=admF===b.dataset.af?"all":b.dataset.af;renderAdmList()}};
     $("admL").onclick=e=>{const r=e.target.closest("[data-u]");if(r)openFicha(r.dataset.u)}}
   renderAdmList()}
+/* filas vacías con brillo mientras carga */
+const skRows=(n,lbl,rk)=>Array.from({length:n},(_,i)=>`<li class="skr"${i?' aria-hidden="true"':` role="status" aria-label="${lbl}"`}><span class="skl c"></span><span class="sks"><span class="skl" style="width:${[62,48,70,55,44][i%5]}%"></span><span class="skl" style="width:${[80,66,74,58,70][i%5]}%;height:${rk?9:10}px"></span>${rk?"":`<span class="skl" style="width:${[40,52,36,46][i%4]}%;height:10px"></span>`}</span>${rk?`<span class="skl" style="width:44px;height:22px"></span>`:""}</li>`).join("");
 function renderAdmList(){const now=Date.now(),U=USERS||[];$("admNow").textContent=admNowTxt();
   const st=new Map(U.map(u=>[u.uid,stat(u,now)]));const nW=U.filter(u=>st.get(u.uid).w).length,nN=U.filter(u=>!st.get(u.uid).w&&st.get(u.uid).n).length;
   $("admS").innerHTML=[["work",nW,"Trabajando"],["today",nN,"Entran hoy"],["all",U.length,"Usuarios"]].map(([k,n,l])=>`<button type="button" class="ast${k==="work"?" hi":""}${admF===k&&k!=="all"?" on":""}" data-af="${k}"><b>${USERS?n:"–"}</b><span>${l}</span></button>`).join("");
@@ -1908,7 +1966,7 @@ function renderAdmList(){const now=Date.now(),U=USERS||[];$("admNow").textConten
   const rk=u=>{const s=st.get(u.uid);return s.w?0:s.n?1:isAdmU(u)?3:2};
   L.sort((a,b)=>rk(a)-rk(b)||String(a.nombre).localeCompare(String(b.nombre),"es"));
   $("admR").hidden=!q;$("admR").textContent=plural(L.length,"resultado","resultados")+" para “"+admQ.trim()+"”";
-  if(!USERS){$("admL").innerHTML=`<li class="empty">Cargando usuarios…</li>`;return}
+  if(!USERS){$("admL").innerHTML=skRows(4,"Cargando usuarios");return}
   $("admL").innerHTML=L.length?L.map(u=>{const s=st.get(u.uid),ad=isAdmU(u);
     const line=s.w?`<i class="dt g"></i><span class="g">Trabajando en ${esc(s.w.kiosk)} · ${esc(rng(s.w.start,s.w.end))}</span>`:s.n?`<i class="dt o"></i><span>Entra ${esc(s.n.start)} en ${esc(s.n.kiosk)}</span>`:ad?`<i class="dt"></i><span class="m">Admin · no se le asignan horarios</span>`:`<i class="dt"></i><span class="m">Hoy sin turno</span>`;
     return`<li><button type="button" class="urow" data-u="${esc(u.uid)}">${avHTML(u)}<span class="ui"><span class="un"><b>${esc(u.nombre)}</b> <small>· ${esc(u.legajo)}</small>${ad?`<em class="adb">Admin</em>`:""}${u.uid===ME.uid?`<em class="adb vos">Vos</em>`:""}</span><span class="ue">${esc(u.email||"")}</span><span class="us">${line}</span></span><svg class="car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button></li>`}).join(""):`<li class="empty">${q?"No hay usuarios que coincidan.":"No hay usuarios en esta lista."}</li>`}
@@ -1922,7 +1980,7 @@ const canAsg=u=>u&&!isAdmU(u)&&u.uid!==ME.uid;
 function renderFicha(){const v=$("v-admin"),u=selU();if(!u){closeFicha();return}const ad=isAdmU(u),me=u.uid===ME.uid,ok=canAsg(u),now=Date.now(),t=todayStr();
   const L=TG||[],cur=L.find(s=>s.st<=now&&now<s.en),nt=L.find(s=>s.date===t&&s.st>now),nx=L.find(s=>s.st>now&&s.date>t);
   const kc=(lbl,s,cl,tg)=>{const k=kio(s.kiosk);return`<div class="sign afc"><div class="lbl">${lbl}</div><div class="kname" style="${fitName(k?k.n:s.kiosk)}">${esc(k?k.n:s.kiosk)}</div>${k?`<div class="addr">${esc(k.a)}</div>`:""}<div class="hrs">${esc(hrs(s))}</div><div class="cd sm"><span>${cl}</span><b data-t="${tg}">${fmtCd(tg-now)}</b></div></div>`};
-  const hero=TG===null?`<div class="sign afc"><div class="lbl">Cargando sus turnos…</div></div>`:cur?kc("Ahora está trabajando en",cur,"Sale en",cur.en):nt?kc("Hoy entra en",nt,"Entra en",nt.st):
+  const hero=TG===null?`<div class="sign afc" role="status" aria-label="Cargando sus turnos"><div class="lbl">Cargando sus turnos…</div><span class="skl k"></span><span class="skl" style="width:58%"></span><span class="skl" style="width:38%;margin-top:10px"></span></div>`:cur?kc("Ahora está trabajando en",cur,"Sale en",cur.en):nt?kc("Hoy entra en",nt,"Entra en",nt.st):
     `<div class="sign afc"><div class="lbl">Hoy</div><div class="kname" style="font-size:clamp(40px,12vw,64px)">Sin turno</div>${nx?`<div class="hrs sm">${esc(rel(nx.date))}: ${esc(kn(nx))} ${esc(nx.start)} a ${esc(nx.end)}</div>`:""}</div>`;
   const up=L.filter(s=>s.en>now).slice(0,40);
   v.innerHTML=`<button type="button" class="btn o back" id="afB">‹ Volver</button>
@@ -2037,7 +2095,7 @@ function openRank(w){if(!ME){toast("Entrá con tu cuenta para ver el ranking");r
   o.hidden=false;let tab=w||"all";
   const paint=async()=>{o.innerHTML=`<div class="rkc"><div class="rkh"><span class="tr">🏆</span><h3>Ranking</h3></div><p class="sub">Los 10 mejores puntajes de Kiosco Match</p>
     <div class="rkt">${[["all","De siempre"],["mes","Este mes"]].map(([k,l])=>`<button type="button" data-rk="${k}" class="${tab===k?"on":""}">${l}</button>`).join("")}</div>
-    <ol class="rkl" id="rkL"><li class="ld">Cargando…</li></ol><p class="rkn">Se actualiza cuando terminás una partida</p><button type="button" class="btn r" id="rkB">Volver al juego</button></div>`;
+    <ol class="rkl" id="rkL">${skRows(5,"Cargando el ranking",1)}</ol><p class="rkn">Se actualiza cuando terminás una partida</p><button type="button" class="btn r" id="rkB">Volver al juego</button></div>`;
     o.querySelector(".rkt").onclick=e=>{const b=e.target.closest("[data-rk]");if(b&&b.dataset.rk!==tab){tab=b.dataset.rk;paint()}};$("rkB").onclick=rankClose;
     const want=tab;let L;try{L=await rankTop(tab)}catch(e){console.warn(e);if(tab===want&&$("rkL"))$("rkL").innerHTML=`<li class="ld">No se pudo cargar el ranking. Revisá tu internet.</li>`;return}
     if(tab!==want||!$("rkL"))return;
