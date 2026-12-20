@@ -196,13 +196,6 @@ main{max-width:640px;margin:0 auto;padding:16px;overflow-x:hidden;overflow-x:cli
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:0;font:600 16px Barlow,sans-serif;cursor:pointer;text-decoration:none;background:var(--card);color:var(--ink)}
 .btn.w{background:#fff;color:#5b21b6}.btn.wo{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6)}.btn.r{background:var(--red);color:#fff}.btn.o{background:transparent;border:2px solid var(--line)}
 .btn.danger{background:transparent;color:#d93a3a;border:2px solid #d93a3a}
-/* mantener apretado para borrar: una barrita roja llena el botón y recién ahí se borra */
-.btn.hold{overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.btn.hold::before{content:attr(data-l);position:absolute;inset:0;display:grid;place-items:center;background:#d93a3a;color:#fff;clip-path:inset(0 100% 0 0);transition:clip-path .25s ease-out;pointer-events:none}
-.btn.hold.ing::before{clip-path:inset(0 0 0 0);transition:clip-path var(--hd,1.2s) linear}
-.btn.hold.nope{animation:hNo .35s ease}
-@keyframes hNo{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
-@media (prefers-reduced-motion:reduce){.btn.hold.nope{animation:none}}
 .btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
 .btn svg{width:20px;height:20px;flex:none}
 h2{font-size:26px;font-weight:700;margin:6px 0 10px}
@@ -1283,9 +1276,9 @@ function openForm(s,ex,date){
   const fk=$("fk");const clN=()=>{const k=kio(fk.value);$("fclN").textContent=fk.value.trim()?"Queda marcado para tus próximos turnos en "+(k?k.n:fk.value.trim()):"Queda marcado para tus próximos turnos en ese kiosco"};clN();fk.addEventListener("input",clN);
   const hint=()=>{const k=kio(fk.value);$("fn").textContent=fk.value&&!k?"Ese kiosco no está en el listado: se guarda igual, pero sin dirección.":k?k.a:"Si la salida es antes que la entrada, se toma como el día siguiente."};fk.addEventListener("input",hint);
   $("fc").onclick=close;
-  if(!isNew)holdBtn($("fdel"),()=>{if(s.fx){S.fixed.skip=(S.fixed.skip||[]).filter(x=>x>=addDays(todayStr(),-70)).concat(s.date);saveS()}const bk={...s},sk=JSON.stringify(S.fixed.skip||[]);close();const fin=()=>{delShift(s.id);toast("Turno borrado","Deshacer",()=>{if(bk.fx){S.fixed.skip=JSON.parse(sk);saveS()}putShift(bk);toast("Turno recuperado")})};
+  if(!isNew)$("fdel").onclick=()=>{if(s.fx){S.fixed.skip=(S.fixed.skip||[]).filter(x=>x>=addDays(todayStr(),-70)).concat(s.date);saveS()}const bk={...s},sk=JSON.stringify(S.fixed.skip||[]);close();const fin=()=>{delShift(s.id);toast("Turno borrado","Deshacer",()=>{if(bk.fx){S.fixed.skip=JSON.parse(sk);saveS()}putShift(bk);toast("Turno recuperado")})};
     const rows=[...document.querySelectorAll(`[data-e="${CSS.escape(s.id)}"],[data-c="${CSS.escape(s.id)}"]`)].map(x=>x.closest("li")).filter(Boolean);
-    if(rows.length&&!RMO())setTimeout(()=>rowOut(rows,fin),240);else fin()});
+    if(rows.length&&!RMO())setTimeout(()=>rowOut(rows,fin),240);else fin()};
   $("ff").onsubmit=e=>{e.preventDefault();const k=kio(fk.value);
     const ns={...s,id:s.id||newId(),date:$("fd").value,kiosk:k?k.n:fk.value.trim(),start:$("fs").value,end:$("fe").value,extra:$("fx").checked,done:$("fdn").checked,auto:true};
     const wc=$("fcl").checked;if(wc!==closes(s)||(isNew&&wc)){const ck={...(S.closeK||{})};if(wc)ck[ns.kiosk]=true;else delete ck[ns.kiosk];S.closeK=ck;saveS();ns.cl=wc?"y":"n"}
@@ -2013,7 +2006,7 @@ function admEdit(u,id){const s=(TG||[]).find(x=>x.id===id);if(!s)return;const t=
     <label class="opt" style="min-height:0;padding:4px 0;border:0"><span class="t">Turno extra<small>Se cuenta como horas extra</small></span><input type="checkbox" class="sw" id="asX" ${o.extra?"checked":""}></label>
     ${oth.length&&!o.extra?`<div class="awarn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></svg><span>Ese día ya tiene ${esc(descL(oth))}. Lo que guardás lo reemplaza.</span></div>`:""}
     <div class="acts"><button type="button" class="btn danger" id="aeDel">Borrar</button><button type="button" class="btn o" id="aeC">Cancelar</button><button class="btn r" id="aeGo">Guardar</button></div></form>`;
-    $("aeC").onclick=close;holdBtn($("aeDel"),b=>admDel(u,s.id,b));
+    $("aeC").onclick=close;$("aeDel").onclick=()=>admDelAsk(u,s.id);
     $("aeD").onchange=()=>{rd();paint()};$("asX").onchange=()=>{rd();paint()};$("asS").onchange=()=>{rd();paint()};$("asE").onchange=()=>{rd();paint()};
     sheet.querySelector(".pre").onclick=e=>{const b=e.target.closest("[data-pr]");if(!b)return;rd();[o.start,o.end]=b.dataset.pr.split("-");paint()};
     $("aeF").onsubmit=async e=>{e.preventDefault();rd();if(!o.date||!o.start||!o.end){toast("Completá el día y el horario");return}if(o.date<addDays(t,-1)){toast("Elegí un día de hoy en adelante");return}
@@ -2030,12 +2023,13 @@ async function admSave(u,s,o){const Z=FBX.F,d=FBX.db,L=TG||[],rm=new Set([s.id])
   agAdmin(bt,u,L.filter(x=>!rm.has(x.id)).concat([ns]),[s.date,o.date],L);await withTO(bt.commit(),20000)}
 /* si sale un turno de su horario fijo, queda una marca para que su app no lo vuelva a generar ese día; de paso se limpian las marcas viejas */
 function admSkip(A,s){const lim=addDays(todayStr(),-70);for(const k in TGD){const x=TGD[k];if(x&&x.del&&!(x.date>=lim))A[k]=FBX.F.deleteField()}if(s.fx&&!s.asg)A["b-"+s.date]={date:s.date,del:true}}
-/* el admin mantuvo apretado Borrar: se le borra el turno de su app (la barrita llena ya es la confirmación) */
-async function admDel(u,id,b){const s=(TG||[]).find(x=>x.id===id);if(!s)return;b.disabled=true;b.dataset.l="Borrando…";const Z=FBX.F,d=FBX.db;
+function admDelAsk(u,id){const s=(TG||[]).find(x=>x.id===id);if(!s)return;
+  openSheet(`<h3>¿Borrar este turno?</h3><p>${esc(rel(s.date))}, ${esc(kn(s))} ${esc(hrs(s))}. ${s.asg?"Se le borra a "+esc(fname(u.nombre))+" de su app.":"Lo cargó "+esc(fname(u.nombre))+", pero se le borra igual de su app."}</p><div class="acts"><button class="btn o" id="nc" type="button">Cancelar</button><button class="btn danger" id="ny" type="button">Borrar turno</button></div>`);
+  $("nc").onclick=close;$("ny").onclick=async()=>{const b=$("ny");b.disabled=true;const Z=FBX.F,d=FBX.db;
     try{const bt=Z.writeBatch(d);const up={a:{}};if(s.asg)up.a[id]=Z.deleteField();else up.t={[id]:Z.deleteField()};admSkip(up.a,s);if(!Object.keys(up.a).length)delete up.a;
       bt.set(Z.doc(d,"usuarios",u.uid,"datos","turnos"),up,{merge:true});
-      agAdmin(bt,u,(TG||[]).filter(x=>x.id!==id),[s.date],TG||[]);await withTO(bt.commit());close();toast("Turno de "+fname(u.nombre)+" borrado")}
-    catch(e){console.warn(e);b._hr();toast(asgErr(e))}}
+      agAdmin(bt,u,(TG||[]).filter(x=>x.id!==id),[s.date],TG||[]);await withTO(bt.commit());close();toast("Turno borrado")}
+    catch(e){console.warn(e);b.disabled=false;toast(asgErr(e))}}}
 const withTO=(p,ms)=>Promise.race([p,new Promise((_,ko)=>setTimeout(()=>ko({code:"timeout"}),ms||12000))]);
 const asgErr=e=>e&&e.code==="permission-denied"?"No tenés permiso para cambiar los turnos de esta persona.":e&&(e.code==="timeout"||e.code==="unavailable")?"No hay conexión. Revisá tu internet y probá de nuevo.":"No se pudo guardar. Probá de nuevo.";
 /* asignar: un turno, varios días o Excel */
@@ -2860,19 +2854,6 @@ window.__back=function(){try{const f=$("force");if(f&&f.offsetParent!==null)retu
   /* en Admin, si estás en el perfil de alguien, atrás vuelve a la lista */
   if(admSel&&document.querySelector("#v-admin.on")){closeFicha();return true}}catch(e){}return false};
 function render(){renderHoy();renderHor();renderHoras();syncAlarms();achSoon()}
-/* botón de mantener apretado: la barrita se llena en HOLDMS y recién ahí corre fn; si se suelta antes, vuelve y avisa */
-const HOLDMS=1200,HOLDTX="Mantené apretado para borrar";
-function holdBtn(b,fn){if(!b)return;b.classList.add("hold");b.dataset.l=b.textContent.trim();b.style.setProperty("--hd",HOLDMS+"ms");b.setAttribute("aria-label",b.dataset.l+" (mantené apretado)");let tm=0,done=false;
-  const go=()=>{if(done||tm||b.disabled)return;b.classList.remove("nope");if($("toast").textContent===HOLDTX)toastOff(true);b.classList.add("ing");if(S.vib!==false)try{AND&&AND.vibrate?AND.vibrate(12):navigator.vibrate&&navigator.vibrate(12)}catch(e){}
-    tm=setTimeout(()=>{tm=0;done=true;buzz();setTimeout(()=>fn(b),120)},HOLDMS)};
-  const stop=()=>{if(!tm)return;clearTimeout(tm);tm=0;b.classList.remove("ing");void b.offsetWidth;b.classList.add("nope");toast(HOLDTX)};
-  b.addEventListener("pointerdown",e=>{if(e.button)return;go()});
-  ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,stop));
-  b.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();go()}});
-  b.addEventListener("keyup",e=>{if(e.key===" "||e.key==="Enter")stop()});
-  b.addEventListener("contextmenu",e=>e.preventDefault());b.onclick=e=>e.preventDefault();
-  /* para cuando el borrado falla: el botón vuelve a estar listo */
-  b._hr=()=>{done=false;b.disabled=false;b.dataset.l=b.textContent.trim();b.classList.remove("ing")}}
 function buzz(){if(S.vib===false)return;try{if(AND&&AND.vibrate){AND.vibrate(40);return}}catch(e){}try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
 /* 3.0.8: el cartelito sube con un rebote y baja desvaneciéndose */
 let tt;function toast(m,act,fn){const t=$("toast");t.textContent=m;t.classList.toggle("act",!!act);if(act){const b=document.createElement("button");b.type="button";b.textContent=act;b.onclick=()=>{clearTimeout(tt);toastOff(true);fn()};t.appendChild(b)}
