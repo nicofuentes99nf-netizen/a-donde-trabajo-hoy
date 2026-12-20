@@ -1,13 +1,8 @@
 {
-  "version": "3.1",
-  "code": 31,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.1.apk",
+  "version": "3.1.1",
+  "code": 33,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.1.1.apk",
   "notes": [
-    "Los admins pueden editar y borrar turnos.",
-    "Los admins pueden asignar rutas de flete.",
-    "Logo de Turnito en el control de volumen.",
-    "Botones de Hoy más prolijos.",
-    "Más combos en Kiosco Match.",
-    "Golosinas brillantes y animaciones nuevas en el juego."
+    "Arreglamos el botón de reiniciar en el juego."
   ]
 }
