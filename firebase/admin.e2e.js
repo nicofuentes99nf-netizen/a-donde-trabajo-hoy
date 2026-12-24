@@ -30,6 +30,7 @@ const TD=async uid=>{const d=await get('usuarios/'+uid+'/datos/turnos');const f=
  const eu=await login(E.p,"Nahuel Gómez","1751");
  await E.p.evaluate(([d,a,z])=>__adtT.putShift({id:"e1",date:d,kiosk:"Loteria",start:a,end:z}),[today,hh(-1),hh(3)]);
  await E.p.evaluate(([d])=>__adtT.putShift({id:"e2",date:d,kiosk:"Peatonal",start:"09:00",end:"15:00"}),[plus(3)]);
+ await E.p.evaluate(([d])=>__adtT.putShift({id:"e0",date:d,kiosk:"Peatonal",start:"09:00",end:"15:00",done:true}),[plus(-2)]);
  // admin (con un turno de la 2.6.1 hoy en Loteria)
  const A=await page(b,{sub:"g-nico",email:"nico@test.com",name:"Nico"},`localStorage.setItem("adt.shifts.v1",JSON.stringify([{id:"a1",date:"${today}",kiosk:"Loteria",start:"${hh(-2)}",end:"${hh(2)}"}]));`);
  const au=await login(A.p,"Nico","2611");
@@ -71,10 +72,18 @@ const TD=async uid=>{const d=await get('usuarios/'+uid+'/datos/turnos');const f=
  let et=await TD(eu);check(Object.keys(et.a).length===2,'2 turnos asignados en la nube');
  ag=await agE();check(ag.filter(x=>x.uid===eu&&x.h.some(h=>h.endsWith('a'))).length===2,'y en la agenda');
  // excel que reemplaza el turno que cargó él
- const ws=X.utils.aoa_to_sheet([["Fecha","Kiosco","Horario"],[plus(3).split('-').reverse().join('/'),"Hermitage","18 a 23"],[plus(4).split('-').reverse().join('/'),"Hermitage","18 a 23"]]);
+ const dia=n=>plus(n).split('-').reverse().join('/'),xls=(f,rows)=>{const w=X.utils.book_new();X.utils.book_append_sheet(w,X.utils.aoa_to_sheet([["Fecha","Kiosco","Horario"],...rows]),"H");fs.writeFileSync(f,X.write(w,{type:'buffer',bookType:'xlsx'}))};
+ // archivos con días que ya pasaron
+ xls('/tmp/rt/viejo.xlsx',[[dia(-2),"Hermitage","18 a 23"]]);xls('/tmp/rt/sin-pisar.xlsx',[[dia(-5),"Hermitage","18 a 23"],[dia(9),"Hermitage","18 a 23"]]);
+ const ws=X.utils.aoa_to_sheet([["Fecha","Kiosco","Horario"],[dia(-3),"Hermitage","18 a 23"],[dia(-2),"Hermitage","18 a 23"],[plus(3).split('-').reverse().join('/'),"Hermitage","18 a 23"],[plus(4).split('-').reverse().join('/'),"Hermitage","18 a 23"]]);
  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"H");fs.writeFileSync('/tmp/rt/horarios-nahuel.xlsx',X.write(wb,{type:'buffer',bookType:'xlsx'}));
  check(await A.p.evaluate(()=>!window.XLSX),'el lector de Excel no se carga al abrir la app');
- await A.p.click('#afX');await A.p.waitForTimeout(600);await A.p.setInputFiles('#asFile','/tmp/rt/horarios-nahuel.xlsx');await A.p.waitForTimeout(800);
+ await A.p.click('#afX');await A.p.waitForTimeout(600);await A.p.setInputFiles('#asFile','/tmp/rt/viejo.xlsx');await A.p.waitForTimeout(800);
+ check(!(await A.p.$('#asGo'))&&(await A.p.evaluate(()=>document.body.innerText)).includes('no tiene turnos de hoy en adelante'),'Excel todo de días pasados que ya tenía: avisa y no carga nada');
+ await A.p.setInputFiles('#asFile','/tmp/rt/sin-pisar.xlsx');await A.p.waitForTimeout(800);
+ check(/2 turnos encontrados/.test(await A.p.evaluate(()=>document.getElementById('sheet').innerText))&&!/Se lee de hoy/.test(await A.p.evaluate(()=>document.getElementById('sheet').innerText)),'Excel que no pisa nada: se lee entero');
+ await A.p.setInputFiles('#asFile','/tmp/rt/horarios-nahuel.xlsx');await A.p.waitForTimeout(800);
+ {const s=await A.p.evaluate(()=>document.getElementById('sheet').innerText);check(/2 turnos encontrados/.test(s)&&/Se lee de hoy en adelante/.test(s),'Excel con días pasados: se lee de hoy en adelante y avisa')}
  check(await A.p.evaluate(()=>document.querySelectorAll('.rtag').length)===1,'Excel: marca "Reemplaza" en el día que ya tenía');
  await A.p.screenshot({path:'/tmp/rt/a12-excel.png'});
  await A.p.click('#asGo');await A.p.waitForTimeout(2000);
@@ -86,6 +95,7 @@ const TD=async uid=>{const d=await get('usuarios/'+uid+'/datos/turnos');const f=
  check(await E.p.evaluate(()=>__adtT.shifts.filter(s=>s.asg).length)===4,'el empleado recibe los 4 asignados');
  check(await E.p.evaluate(()=>!__adtT.shifts.some(s=>s.id==='e2')),'el turno que cargó él ese día se reemplazó');
  et=await TD(eu);check(!('e2' in et.t),'y se borró de la nube');
+ check('e0' in et.t&&await E.p.evaluate(()=>__adtT.shifts.some(s=>s.id==='e0'&&s.done)),'el turno realizado de un día pasado queda como estaba');
  const ban=await E.p.evaluate(()=>(document.querySelector('#bans .asgb')||{}).innerText||'');check(/Te asignaron 4 turnos nuevos/.test(ban),'cartel en Hoy: '+ban.replace(/\n/g,' '));
  check(/Reemplazan/.test(ban),'el cartel dice que reemplazan lo que tenía');
  await E.p.screenshot({path:'/tmp/rt/a5b-hoy-cartel.png'});

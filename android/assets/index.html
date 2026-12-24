@@ -2060,7 +2060,7 @@ function openAsg(u,mode){const t=todayStr(),lt=(TG||[]).filter(s=>kio(s.kiosk)).
       <button type="button" class="btn r" id="asGo" ${ds.length?"":"disabled"} style="width:100%">${ds.length?"Asignar a "+plural(ds.length,"día","días"):"Elegí al menos un día"}</button></div>`}
     else{const x=st.xls;
       body=x?`<div class="xbox"><span class="xi">${XLS}</span><div><b>${esc(x.name)}</b><small>${plural(x.out.length,"turno encontrado","turnos encontrados")} · <button type="button" class="xlk" id="asPick">Cambiar</button></small></div></div>
-        <ul class="prev">${x.out.map(s=>{const r=repOn(s.date).length&&sigL(repOn(s.date))!==sigL(x.out.filter(z=>z.date===s.date));return`<li><span>${esc(dlabel(s.date))} · <b>${esc(s.kiosk)}</b>${r?` <em class="rtag">Reemplaza</em>`:""}</span><span>${esc(s.start)} a ${esc(s.end)}</span></li>`}).join("")}</ul>
+        ${x.old?`<p class="note">Se lee de hoy en adelante. Los días que ya pasaron quedan como estaban.</p>`:""}<ul class="prev">${x.out.map(s=>{const r=repOn(s.date).length&&sigL(repOn(s.date))!==sigL(x.out.filter(z=>z.date===s.date));return`<li><span>${esc(dlabel(s.date))} · <b>${esc(s.kiosk)}</b>${r?` <em class="rtag">Reemplaza</em>`:""}</span><span>${esc(s.start)} a ${esc(s.end)}</span></li>`}).join("")}</ul>
         ${(()=>{const R=[...new Set(x.out.map(s=>s.date))].filter(d=>repOn(d).length&&sigL(repOn(d))!==sigL(x.out.filter(z=>z.date===d)));return R.length?`<p class="note">${R.length===1?"El "+pd(R[0]).getUTCDate()+" ya tenía un turno cargado. Se reemplaza por este.":"El "+R.map(d=>pd(d).getUTCDate()).join(", ").replace(/, (\d+)$/," y $1")+" ya tenía turnos cargados. Se reemplazan por estos."}</p>`:""})()}
         <div class="acts"><button type="button" class="btn o" id="asC">Cancelar</button><button type="button" class="btn r" id="asGo" ${x.out.length?"":"disabled"}>Asignar ${plural(x.out.length,"turno","turnos")}</button></div>`
        :`<button type="button" class="xbox pick" id="asPick"><span class="xi">${XLS}</span><div><b>Elegir un Excel</b><small>Con los horarios de ${esc(fname(u.nombre))}. Lo leemos igual que en Horarios.</small></div></button>${warn}<div class="acts"><button type="button" class="btn o" id="asC">Cancelar</button></div>`}
@@ -2075,8 +2075,11 @@ function openAsg(u,mode){const t=todayStr(),lt=(TG||[]).filter(s=>kio(s.kiosk)).
     const fi=$("asFile");fi.onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
       try{await loadXlsx()}catch(e){toast("No se pudo cargar el lector de Excel. Revisá tu conexión.");return}
       try{const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});let rows=[];for(const n of wb.SheetNames)rows=rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}));
-        const{out}=parseRows(rows);if(!out.length){toast("No encontré turnos en ese archivo");return}
-        out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.start<b.start?-1:1);st.xls={name:f.name,out};paint()}catch(err){console.warn(err);toast("No pude leer ese archivo")}};
+        let{out,dates}=parseRows(rows);if(!out.length){toast("No encontré turnos en ese archivo");return}
+        /* igual que en Horarios: si cambia turnos que la persona ya tenía, se lee de hoy en adelante */
+        const fileD=new Set(dates),old=dates.some(d=>d<t)&&(TG||[]).some(s=>!s.extra&&fileD.has(s.date));
+        if(old){out=out.filter(s=>s.date>=t);if(!out.length){toast("Ese archivo no tiene turnos de hoy en adelante");return}}
+        out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.start<b.start?-1:1);st.xls={name:f.name,out,old};paint()}catch(err){console.warn(err);toast("No pude leer ese archivo")}};
     const pk=$("asPick");if(pk)pk.onclick=()=>fi.click();
     if(st.mode==="one"){$("asX").onchange=()=>{rd();paint()};
       $("asF").onsubmit=e=>{e.preventDefault();rd();const o=st.one;if(!o.date||!o.start||!o.end){toast("Completá el día y el horario");return}if(o.date<addDays(t,-1)){toast("Elegí un día de hoy en adelante");return}go([{date:o.date,kiosk:o.kiosk,start:o.start,end:o.end,extra:o.extra}])}}
