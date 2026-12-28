@@ -10,7 +10,7 @@ const init=(user)=>BUNDLE+`;window.__TU=${JSON.stringify(user)};const R=TurnitoF
  initializeFirestore:(a,o)=>{const d=R.initializeFirestore(a,{localCache:R.memoryLocalCache()});R.connectFirestoreEmulator(d,"127.0.0.1",8085);return d},
  signInWithPopup:(auth)=>R.signInWithCredential(auth,R.GoogleAuthProvider.credential(JSON.stringify({sub:__TU.sub,email:__TU.email,email_verified:true,name:__TU.name})))};`;
 const seed=`(()=>{if(localStorage.getItem("seeded"))return;localStorage.setItem("seeded","1");
- localStorage.setItem("adt.disc","1");localStorage.setItem("adt.turnito","1");localStorage.setItem("adt.tour","1");localStorage.setItem("adt.seenv","3.0 prueba");localStorage.setItem("adt.welcomed","1");
+ localStorage.setItem("adt.disc","1");localStorage.setItem("adt.turnito","1");localStorage.setItem("adt.tour","1");localStorage.setItem("adt.emt","1");localStorage.setItem("adt.seenv","3.0 prueba");localStorage.setItem("adt.welcomed","1");
  localStorage.setItem("adt.shifts.v1",JSON.stringify([{id:"s1",date:"2026-12-17",kiosk:"Loteria",start:"14:00",end:"22:00",done:false,extra:false},{id:"s2",date:"2026-12-18",kiosk:"Loteria",start:"14:00",end:"22:00",done:false,extra:false},{id:"s3",date:"2026-12-10",kiosk:"Loteria",start:"08:00",end:"12:00",done:true,extra:true}]));
  localStorage.setItem("adt.settings.v1",JSON.stringify({name:"Nico",legajo:"2611"}));
  localStorage.setItem("adt.notes.v1",JSON.stringify({Loteria:"Llave en el cajón"}));})();`;
@@ -52,7 +52,7 @@ const vis=async(p,id)=>p.evaluate(i=>{const e=document.getElementById(i);return 
  await p.reload();await p.waitForTimeout(3500);check(!(await p.$('#gate')),'al volver a abrir no pide entrar');
  check(await p.evaluate(()=>__adtT.shifts.length)===3,'sigue con 3 turnos');
  // 4) otro dispositivo vacío con la misma cuenta
- const o=await page(b,nico,false);await o.p.addInitScript(()=>{localStorage.setItem("adt.disc","1");localStorage.setItem("adt.turnito","1");localStorage.setItem("adt.tour","1")});
+ const o=await page(b,nico,false);await o.p.addInitScript(()=>{localStorage.setItem("adt.disc","1");localStorage.setItem("adt.turnito","1");localStorage.setItem("adt.tour","1");localStorage.setItem("adt.emt","1")});
  await o.p.goto(URL);await o.p.waitForSelector('#gIn',{timeout:8000});await o.p.click('#gIn');
  await o.p.waitForFunction(()=>!document.getElementById('gate'),null,{timeout:10000});await o.p.waitForTimeout(2000);
  check(await o.p.evaluate(()=>__adtT.shifts.length)===3,'el otro dispositivo baja los 3 turnos sin pedir legajo');
