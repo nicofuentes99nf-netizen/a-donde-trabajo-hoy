@@ -292,6 +292,17 @@ html{scroll-padding-top:calc(var(--sbh,0px) + 104px)}
 .emw{position:relative}.emw::after{content:"";position:absolute;inset:-7px -6px -8px;border-radius:19px;border:3px solid #c81e2b;opacity:.55}
 .emst{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.emst div{background:var(--bg);border-radius:14px;padding:10px 6px;box-shadow:0 8px 18px rgba(0,0,0,.12);color:var(--ink)}
 .emst em{display:grid;place-items:center;color:#c81e2b}.dark .emst em{color:#ff8a8f}.emst svg{width:24px;height:24px}.emst b{display:block;font:600 14px/1.2 Barlow,sans-serif;margin-top:5px}
+.emc .seen{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:16px;font-weight:600}.emc .seen svg{width:20px;height:20px;color:#16a34a;flex:none}.dark .emc .seen svg{color:#4ade80}
+.emst .no{opacity:.75}.emst .no em{color:var(--mut)!important}.emst small{display:block;font:500 12px/1.2 Barlow,sans-serif;color:var(--mut);margin-top:2px}
+.ema{border-radius:20px;padding:18px;margin:0 0 22px;background:#c81e2b;color:#fff;box-shadow:0 6px 0 #8f111c}.ema .l{font-size:15px;font-weight:600}
+.ema h2{margin:4px 0 0!important;padding:0!important;border:0!important;color:#fff!important;font-size:40px;font-weight:800;line-height:1}.ema .ad{font-size:17px;margin-top:4px}
+.ema dl{margin:14px 0 0;border-radius:14px;background:#8f111c;padding:4px 14px}.ema dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:16px}.ema dl div+div{border-top:1px solid rgba(255,255,255,.22)}.ema dt{opacity:.9}.ema dd{margin:0;font-weight:600;text-align:right}
+.ema .w{margin:14px 0 0;font-size:15px;line-height:1.35}.ema .ab{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.ema .ab .btn{padding:0 8px;white-space:nowrap}.ema .ab .fw{grid-column:1/-1}.ema .btn svg{width:20px;height:20px}
+.ema .btn.w1{background:#fff;color:#a01320}.ema .btn.w2{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.75)}
+.ema .vis{margin-top:12px;font-size:16px}.ema .vis>b{font-size:15px;font-weight:600}.ema .vis div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}.ema .vis span{display:flex;align-items:center;gap:8px;font-weight:600}.ema .vis svg{width:18px;height:18px;flex:none}.ema .vis i{flex:none;width:14px;height:14px;margin:0 2px;border-radius:50%;border:2px solid rgba(255,255,255,.75)}.ema .vis em{font-style:normal;white-space:nowrap}
+.ema.fin{background:#15703a;box-shadow:0 6px 0 #0c4a25}.ema.fin dl{background:#0c4a25}.ema.fin .w1{color:#0c4a25}
+.emt{position:sticky;top:calc(var(--sbh,0px) + 112px);z-index:29;display:flex;align-items:center;gap:10px;background:#c81e2b;color:#fff;border-radius:16px;padding:10px;margin:0 0 16px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.emt .ei{flex:none;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center}.emt .ei svg{width:25px;height:25px}.emt div{flex:1}.emt b{display:block;font:700 20px/1.1 "Barlow Condensed",sans-serif}.emt small{font-size:14px}.emt .btn{background:#fff;color:#a01320;padding:0 12px;white-space:nowrap}
 .tour .nvo{background:#16803c;color:#fff;font:800 12px Barlow,sans-serif;letter-spacing:.5px;padding:4px 10px;border-radius:99px}
 /* web en Android: botón para instalar la app, siempre a mano en la esquina */
 .btn.getfab{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:45;min-height:48px;padding:0 18px 0 14px;border-radius:999px;border:2px solid rgba(255,255,255,.85);font-weight:700;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.28)}
@@ -801,6 +812,7 @@ sp.classList.add("spa","hold");document.addEventListener("DOMContentLoaded",func
     <div class="r2"><p class="hello" id="hello"></p><small id="today"></small></div>
     <div class="embub" id="emBub" role="status" hidden></div>
   </div>
+  <div class="emt" id="emt" role="alert" hidden></div>
   <section class="view" id="v-hoy">
     <div id="emc"></div>
     <div id="remind"></div>
@@ -917,7 +929,7 @@ function rowOut(els,done){els=[...els].filter(x=>x&&x.isConnected&&x.offsetHeigh
     const b=el.animate([{height:h+"px",marginTop:cs.marginTop,marginBottom:cs.marginBottom,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom},{height:"0px",marginTop:"0px",marginBottom:"0px",paddingTop:"0px",paddingBottom:"0px"}],{delay:170,duration:240,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
     return Promise.all([a.finished,b.finished])})).then(done,done)}
 {
-const APPV="3.2";
+const APPV="3.2.1";
 /* Turnito: logo del pin con reloj. Navidad sola del 1 al 31 de diciembre; con la temática de Boca, azul y amarillo */
 const LOGOS=window.__LOGOS,logoKind=window.__logoKind;
 const LOGO=()=>LOGOS[logoKind()];
@@ -1068,24 +1080,40 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-al]");if(b
 
 /* ===== botón de emergencia (3.2) =====
    Ícono rojo en el encabezado, solo durante un turno. Apretado 2 segundos abre el teléfono con el 911 marcado.
-   El aviso a los supervisores todavía no existe: ningún texto tiene que dar a entender que alguien fue avisado. */
+   EM_SUP prende la parte de los supervisores (cuentas admin): el aviso, el cartel rojo, la tarjeta en Admin y "Lo vi".
+   Está apagada hasta tener el servidor que manda las notificaciones con la app cerrada. Apagada no se escribe ni se lee
+   nada en la base, y ningún texto tiene que dar a entender que alguien fue avisado.
+   Para prenderla: publicar firebase/firestore.rules, sumar las notificaciones y pasar EM_SUP a true. */
+const EM_SUP=false;
+/* teléfono de cada kiosco, por nombre: sin teléfono no aparece "Llamar al kiosco" */
+const KTEL={};
 const SIREN=$("emB").innerHTML;
 const TEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.58 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
 const EM_K="adt.em",EM_MS=2000;
 let emT=0,emBT=0,emS=null,emDone=false;
+var EMD=null,emUnsub=null,EMA=[],emaUnsub=null;
 const emCur=()=>{const now=Date.now();return sorted().find(s=>s.st<=now&&now<s.en)||null};
 function emBub(t,s,bar){const o=$("emBub");clearTimeout(emBT);o.hidden=!t;o.innerHTML=t?`<b>${t}</b><small>${s}</small>${bar?"<i><u></u></i>":""}`:"";if(t&&!bar)emBT=setTimeout(()=>emBub(),3500)}
-const emTip=()=>emBub("Mantené apretado 2 segundos","Con un toque no pasa nada");
+const emTip=()=>emBub("Mantené apretado 2 segundos",EM_SUP?"Con un toque no se manda nada":"Con un toque no pasa nada");
 function emPaint(){if(emT)return;const b=$("emB"),h=S.emOn===false||!emCur();if(b.hidden===h)return;b.hidden=h;if(h)emBub()}
-function emStart(){if(emT)return;emDone=false;emS=emCur();$("emB").classList.add("hold");emBub("Seguí apretando…","Si soltás, se cancela",true);emT=setTimeout(emFire,EM_MS)}
+function emStart(){if(emT)return;emDone=false;emS=emCur();$("emB").classList.add("hold");emBub("Seguí apretando…",EM_SUP?"Si soltás, no se manda nada":"Si soltás, se cancela",true);emT=setTimeout(emFire,EM_MS)}
 function emStop(tip){if(!emT)return;clearTimeout(emT);emT=0;$("emB").classList.remove("hold");if(tip)emTip();else emBub();emPaint()}
 function emFire(){emT=0;emDone=true;
   /* primero la pantalla y al final el teléfono: en la web, cambiar de pestaña después cortaría la llamada */
-  try{$("emB").classList.remove("hold");emBub();LS_(EM_K,JSON.stringify({at:Date.now(),k:emS?emS.kiosk:""}));if((location.hash||"#hoy")!=="#hoy")location.hash="#hoy";renderHoy();window.scrollTo(0,0)}catch(e){console.warn(e)}
+  try{$("emB").classList.remove("hold");emBub();emNew();if((location.hash||"#hoy")!=="#hoy")location.hash="#hoy";renderHoy();window.scrollTo(0,0)}catch(e){console.warn(e)}
   emDial()}
 function emDial(){try{if(AND&&AND.dial911){AND.dial911();return}}catch(e){}location.href="tel:911"}
-function emCardHTML(){let d=null;try{d=JSON.parse(LS_(EM_K)||"null")}catch(e){}if(!d||!d.at||Date.now()-d.at>12*36e5)return"";const k=kio(d.k);
-  return`<div class="emc"><h3>¿Pudiste llamar al 911?</h3><p>Lo abrimos a las ${esc(hhmm(d.at))}.${d.k?` Tu kiosco: <b>${esc(k?k.n+", "+k.a:d.k)}</b>.`:""}</p><p>A los supervisores no les llega ningún aviso.</p><div class="ab"><button type="button" class="btn er" data-em="call">${TEL} Llamar al 911</button><button type="button" class="btn o" data-em="ok">Ya pasó, estoy bien</button></div></div>`}
+const emGet=()=>{let d=null;try{d=JSON.parse(LS_(EM_K)||"null")}catch(e){}return d&&d.at&&Date.now()-d.at<12*36e5?d:null};
+/* si ya hay un aviso sin cerrar en ese kiosco se sigue con ese, así no les llegan dos */
+function emNew(){const k=emS?emS.kiosk:"",o=emGet();if(EM_SUP&&o&&o.id&&o.k===k){emSend();return}
+  const d={at:Date.now(),k,...(emS?{s:emS.start,e:emS.end}:{})};if(EM_SUP)d.id=newId()+Math.random().toString(36).slice(2,8);
+  LS_(EM_K,JSON.stringify(d));EMD=null;if(EM_SUP)emSend()}
+function emCardHTML(){const d=emGet();if(!d)return"";const k=kio(d.k),n=k?k.n:d.k;let h;
+  if(EM_SUP&&d.id){const sent=!!(EMD&&EMD.sent),v=Object.values(EMD&&EMD.v||{}).sort((a,b)=>a.at-b.at);
+    h=sent?`<h3>Avisamos a los supervisores</h3><p>Enviado a las ${esc(hhmm(d.at))}${n?` desde ${esc(n)}`:""}.</p>${v.length?v.map(x=>`<div class="seen">${CHK} ${esc(x.n)} lo vio a las ${esc(hhmm(x.at))}</div>`).join(""):`<p>Todavía no lo vio nadie.</p>`}`
+      :`<h3>El aviso todavía no salió</h3><p>Sale solo cuando haya internet. Llamá al 911.</p>`}
+  else h=`<h3>¿Pudiste llamar al 911?</h3><p>Lo abrimos a las ${esc(hhmm(d.at))}.${n?` Tu kiosco: <b>${esc(k?k.n+", "+k.a:n)}</b>.`:""}</p><p>Los supervisores todavía no reciben avisos.</p>`;
+  return`<div class="emc">${h}<div class="ab"><button type="button" class="btn er" data-em="call">${TEL} Llamar al 911</button><button type="button" class="btn o" data-em="ok">Ya pasó, estoy bien</button></div></div>`}
 {const b=$("emB");
 b.addEventListener("pointerdown",e=>{if(e.button||!e.isPrimary)return;try{b.setPointerCapture(e.pointerId)}catch(x){}emStart()});
 b.addEventListener("pointerup",()=>emStop(true));b.addEventListener("pointercancel",()=>emStop(true));
@@ -1097,7 +1125,46 @@ b.addEventListener("blur",()=>emStop());
 b.addEventListener("click",()=>{if(emDone){emDone=false;return}if(!emT)emTip()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)emStop()});
 $("emc").addEventListener("click",e=>{const x=e.target.closest("[data-em]");if(!x)return;if(x.dataset.em==="call"){emDial();return}
-  LS_(EM_K,"");banOut($("emc").firstElementChild,renderHoy);toast("¡Qué bueno que estés bien!")})}
+  emOk();LS_(EM_K,"");banOut($("emc").firstElementChild,renderHoy);toast("¡Qué bueno que estés bien!")})}
+
+/* --- aviso a los supervisores: un documento por emergencia en /emergencias (solo con EM_SUP) ---
+   uid, n y l (quién avisó), k (kiosco), s y e (turno), at (hora), ok (hora de "estoy bien") y v (qué supervisor lo vio y a qué hora) --- */
+const emRef=id=>FBX.F.doc(FBX.db,"emergencias",id);
+function emSend(){const d=emGet();if(!EM_SUP||!d||!d.id||!FBX||!ME)return;
+  /* w: ya quedó en la cola de la base, que lo manda sola cuando hay internet */
+  if(!d.w){d.w=1;LS_(EM_K,JSON.stringify(d));FBX.F.setDoc(emRef(d.id),{uid:ME.uid,n:ME.nombre,l:ME.legajo,k:d.k,s:d.s||"",e:d.e||"",at:d.at}).catch(e=>console.warn(e))}
+  if(emUnsub)emUnsub();
+  emUnsub=FBX.F.onSnapshot(emRef(d.id),{includeMetadataChanges:true},s=>{EMD=s.exists()?{sent:!s.metadata.hasPendingWrites&&!s.metadata.fromCache||!!(EMD&&EMD.sent),v:s.data().v||{}}:null;renderHoy()},e=>console.warn(e))}
+function emOk(){const d=emGet();if(!EM_SUP||!d||!d.id)return;if(emUnsub)emUnsub();emUnsub=null;EMD=null;if(d.w&&FBX)FBX.F.updateDoc(emRef(d.id),{ok:Date.now()}).catch(e=>console.warn(e))}
+
+/* --- supervisor --- */
+let EMX=[];try{EMX=JSON.parse(LS_("adt.emx")||"[]")||[]}catch(e){}
+const emaMine=x=>(x.v||{})[ME.uid],emaList=()=>EMA.filter(x=>!EMX.includes(x.id));
+function emaStart(){if(!EM_SUP||!FBX)return;if(!ADM||!ME){if(emaUnsub)emaUnsub();emaUnsub=null;EMA=[];emaPaint();return}if(emaUnsub)return;
+  const Z=FBX.F,C=Z.collection(FBX.db,"emergencias"),lim=Date.now()-864e5;
+  Z.getDocs(Z.query(C,Z.where("at","<",lim),Z.limit(20))).then(s=>s.forEach(x=>Z.deleteDoc(x.ref).catch(()=>{}))).catch(e=>console.warn(e));
+  emaUnsub=Z.onSnapshot(Z.query(C,Z.where("at",">",lim),Z.orderBy("at","desc"),Z.limit(20)),s=>{const was=EMA;
+    EMA=s.docs.map(x=>({id:x.id,...x.data()})).filter(x=>x.uid!==ME.uid);
+    EMA.forEach(x=>{const o=was.find(y=>y.id===x.id);if(x.ok&&o&&!o.ok)toast(fname(x.n)+" está bien")});
+    if(EMA.some(x=>!x.ok&&!was.some(y=>y.id===x.id)))loadUsers().then(emaPaint);emaPaint()},e=>{console.warn(e);emaUnsub=null})}
+function emaCard(x){const k=kio(x.k),n=k?k.n:x.k,me=emaMine(x),V=x.v||{},DL=r=>`<dl>${r.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>`;
+  if(x.ok)return`<div class="ema fin" data-eid="${esc(x.id)}"><div class="l">Emergencia terminada</div><h2>${esc(n)}</h2><div class="ad">${esc(x.n)} avisó que está bien.</div>${DL([["Avisó",hhmm(x.at)],...Object.keys(V).sort((a,b)=>V[a].at-V[b].at).map(u=>[u===ME.uid?"Lo viste":"Lo vio "+V[u].n,hhmm(V[u].at)]),["Está bien",hhmm(x.ok)]])}<div class="ab"><button type="button" class="btn w1 fw" data-ema="x">Cerrar aviso</button></div></div>`;
+  const mi=Math.max(0,Math.floor((Date.now()-x.at)/6e4)),ago=mi<1?"recién":mi<60?"hace "+plural(mi,"minuto","minutos"):"hace "+plural(Math.floor(mi/60),"hora","horas"),tel=KTEL[n];
+  /* quién lo vio: vos, los que ya lo vieron y los otros admins que todavía no */
+  const oth=Object.keys(V).filter(u=>u!==ME.uid).map(u=>[V[u].n,V[u].at]).concat((USERS||[]).filter(u=>isAdmU(u)&&u.uid!==ME.uid&&u.uid!==x.uid&&!V[u.uid]).map(u=>[u.nombre,0]));
+  const vis=me?`<div class="vis"><b>Quién lo vio</b>${[["Vos",me.at],...oth].map(([a,h])=>`<div><span>${h?CHK:"<i></i>"}${esc(a)}</span><em>${h?esc(hhmm(h)):"Todavía no"}</em></div>`).join("")}</div>`:"";
+  return`<div class="ema" data-eid="${esc(x.id)}"><div class="l">Emergencia · ${ago}</div><h2>${esc(n||"Kiosco sin datos")}</h2>${k?`<div class="ad">${esc(k.a)}</div>`:""}${DL([["Avisó",x.n],["Hora",hhmm(x.at)],...(x.s&&!me?[["Turno",x.s+" a "+x.e]]:[])])}${vis}<p class="w">Mejor no lo llames: si suena el teléfono, puede correr riesgo.</p><div class="ab">${me?"":`<button type="button" class="btn w1 fw" data-ema="v">${CHK} Lo vi</button>`}${tel?`<a class="btn ${me?"w1":"w2"} fw" href="tel:${esc(tel)}">${TEL} Llamar al kiosco</a>`:""}<button type="button" class="btn w2${k?"":" fw"}" data-ema="911">${SIREN} 911</button>${k?`<a class="btn w2" href="${esc(mapsUrl(k.a))}" target="_blank" rel="noopener">${PIN} Cómo llegar</a>`:""}</div></div>`}
+let emaKey="",emtKey="";
+function emaPaint(){if(!EM_SUP)return;const L=ME&&ADM?emaList():[],box=$("emaL"),o=$("emt");
+  if(box){const h=L.map(emaCard).join("");if(h!==emaKey||!box.firstChild){emaKey=h;box.innerHTML=h}}
+  /* cartel en las otras pestañas, hasta que tocás "Lo vi" */
+  const A=L.filter(x=>!x.ok&&!emaMine(x)),x=A[0],on=!!x&&!(document.querySelector("#v-admin.on")&&!admSel);
+  const h=on?`<span class="ei">${SIREN}</span><div><b>Emergencia en ${esc(kn({kiosk:x.k}))}</b><small>${esc(x.n)} · ${esc(hhmm(x.at))}${A.length>1?` · y ${A.length-1} más`:""}</small></div><button type="button" class="btn" id="emtB">Ver aviso</button>`:"";
+  o.hidden=!on;if(h!==emtKey){emtKey=h;o.innerHTML=h;if(on)$("emtB").onclick=()=>{if(admSel)closeFicha();location.hash="#admin";window.scrollTo(0,0);emaPaint()}}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ema]");if(!b)return;const c=b.closest(".ema"),id=c.dataset.eid,a=b.dataset.ema;
+  if(a==="911"){emDial();return}
+  if(a==="v"){FBX.F.updateDoc(emRef(id),{["v."+ME.uid]:{n:ME.nombre,at:Date.now()}}).catch(er=>{console.warn(er);toast("No se pudo guardar. Revisá tu internet.")});return}
+  if(a==="x")banOut(c,()=>{EMX=EMX.concat(id).slice(-40);LS_("adt.emx",JSON.stringify(EMX));emaPaint()})});
 
 /* --- vista HOY --- */
 const fitName=n=>{const L=Math.max(5,...String(n).split(/\s+/).map(w=>w.length));return`font-size:clamp(34px,calc((min(600px,100vw) - 76px) / ${(L*0.72).toFixed(2)}),84px)`};
@@ -1196,7 +1263,7 @@ function renderHoy(){
 }
 let tick=0;
 setInterval(()=>{const now=Date.now();let redo=false;document.querySelectorAll("b[data-t]").forEach(b=>{const t=+b.dataset.t;if(t<=now)redo=true;b.textContent=fmtCd(t-now)});
-  if(++tick%30===0){autoMark();emPaint();if(remindHTML()!==remindKey||bansHTML()!==bansKey||fchKey()!==fchK)redo=true}if(redo)renderHoy()},1000);
+  if(++tick%30===0){autoMark();emPaint();emaPaint();if(remindHTML()!==remindKey||bansHTML()!==bansKey||fchKey()!==fchK)redo=true}if(redo)renderHoy()},1000);
 /* acciones del cartel de Hoy y avisos */
 document.addEventListener("click",e=>{
   const x=e.target.closest("[data-bx]");if(x){banOut(x.closest(".ban"),()=>dism(x.dataset.bx));return}
@@ -1656,8 +1723,8 @@ function cfgKios(){openSheet(`<h3>Kioscos</h3><p class="sub">Lo que ves en la pe
   $("kNear").onchange=()=>{S.nearOn=$("kNear").checked;LS_("adt.locNo","");saveS();renderAj();
     if(S.nearOn&&AND&&AND.locState&&AND.locState()==="blocked"){sheet.innerHTML=`<h3>Falta el permiso de ubicación</h3><p>El celular tiene bloqueada la ubicación para esta app. Activala en los ajustes: <b>Permisos › Ubicación › Permitir solo con la app en uso</b>.</p><div class="acts"><button class="btn o" id="kpC">Ahora no</button><button class="btn r" id="kpS">Abrir ajustes</button></div>`;$("kpC").onclick=close;$("kpS").onclick=()=>{try{AND.openAppSettings()}catch(e){}close()}}}}
 
-function cfgEm(){openSheet(`<h3>Botón de emergencia</h3><p class="sub">Abre el teléfono con el 911 marcado. No les avisa a los supervisores.</p><div class="grp"><label class="opt"><span class="t">Mostrar el botón<small>Arriba, en todas las pestañas, durante tu turno</small></span><input type="checkbox" class="sw" id="emSw" ${S.emOn!==false?"checked":""}></label></div>
-  <p class="note">Si lo apagás, el botón no aparece más hasta que lo vuelvas a activar.</p><div class="acts"><button class="btn r" id="emC">Cerrar</button></div>`);$("emC").onclick=close;
+function cfgEm(){openSheet(`<h3>Botón de emergencia</h3><p class="sub">${EM_SUP?"Avisa a los supervisores y abre el teléfono con el 911 marcado.":"Abre el teléfono con el 911 marcado."}</p><div class="grp"><label class="opt"><span class="t">Mostrar el botón<small>Arriba, en todas las pestañas, durante tu turno</small></span><input type="checkbox" class="sw" id="emSw" ${S.emOn!==false?"checked":""}></label>${EM_SUP?"":`<div class="opt" style="cursor:auto"><span class="t">Avisar a los supervisores<small>Todavía no está disponible</small></span><input type="checkbox" class="sw" style="opacity:.5" disabled aria-label="Avisar a los supervisores, todavía no está disponible"></div>`}</div>
+  <p class="note">${emCur()?"":"Ahora no estás de turno, por eso no lo ves. "}Si lo apagás, el botón no aparece más hasta que lo vuelvas a activar.</p><div class="acts"><button class="btn r" id="emC">Cerrar</button></div>`);$("emC").onclick=close;
   $("emSw").onchange=()=>{S.emOn=$("emSw").checked;saveS();renderAj()}}
 
 /* --- vista AJUSTES --- */
@@ -1847,7 +1914,7 @@ function gateConfirm(fb,u,n,l){
       gateUpload(fb,u)}
     catch(e){console.warn(e);gateLegajo(fb,u,e.code==="permission-denied"?"El legajo "+l+" ya lo usa otra cuenta. Si es el tuyo, avisale a un administrador.":"No se pudo guardar. Revisá tu internet y probá de nuevo.",{n,l})}}}
 /* Pasa a la cuenta lo que ya estaba guardado en este celu (solo la primera vez que se entra en este celu) */
-const LOCAL_KEYS=[LS,SK,NK,QK,AK,"adt.flete.v1",ME_K,OWN_K,PEND_K,"adt.adm","adt.admAt","adt.asgSeen","adt.rkUp","adt.admK","adt.agw","adt.agw2","adt.dir","adt.meAt","adt.askip",EM_K];
+const LOCAL_KEYS=[LS,SK,NK,QK,AK,"adt.flete.v1",ME_K,OWN_K,PEND_K,"adt.adm","adt.admAt","adt.asgSeen","adt.rkUp","adt.admK","adt.agw","adt.agw2","adt.dir","adt.meAt","adt.askip",EM_K,"adt.emx"];
 function wipeLocal(){LOCAL_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});try{Object.keys(localStorage).filter(k=>k.startsWith("adt.rk.")).forEach(k=>localStorage.removeItem(k))}catch(e){}LS_("adt.welcomed","")}
 async function gateUpload(fb,u){
   const own=LS_(OWN_K);
@@ -1998,7 +2065,7 @@ var USERS=null,ADMS=new Set(),admQ="",admF="all",admSel=null,TG=null,TGD={},tgUn
 function admTab(){const a=document.querySelector('nav.tabs a[data-v="admin"]');const on=!!(ADM&&ME);if(a)a.hidden=!on;document.querySelector("nav.tabs").classList.toggle("six",on);
   const i=ORD.indexOf("admin");if(on&&i<0)ORD.push("admin");if(!on&&i>=0){ORD.splice(i,1);if(location.hash==="#admin")location.hash="#hoy"}}
 const isAdmU=u=>ADMS.has(String(u.email||"").trim().toLowerCase());
-async function admCheck(fb){try{const Z=fb.F,u=fb.auth.currentUser,m=String(u&&u.email||"").trim().toLowerCase();if(!m)return;const x=await Z.getDoc(Z.doc(fb.db,"admins",m));if(x.metadata.fromCache)return;LS_("adt.admAt",String(Date.now()));ADM=x.exists();LS_("adt.adm",ADM?"1":"");admTab()}catch(e){}}
+async function admCheck(fb){try{const Z=fb.F,u=fb.auth.currentUser,m=String(u&&u.email||"").trim().toLowerCase();if(!m)return;const x=await Z.getDoc(Z.doc(fb.db,"admins",m));if(x.metadata.fromCache)return;LS_("adt.admAt",String(Date.now()));ADM=x.exists();LS_("adt.adm",ADM?"1":"");admTab();emaStart()}catch(e){}}
 /* la lista de usuarios es un solo documento (directorio) y "quién trabaja" sale de la agenda de ayer y hoy */
 var AG=[],agAt=0;
 async function loadUsers(force){if(!FBX)return;if(USERS&&!force&&Date.now()-usersAt<3*6e4)return;const Z=FBX.F,d=FBX.db,t=todayStr();
@@ -2011,7 +2078,7 @@ function admLeave(){}
 function stat(u,now){const t=todayStr();let w=null,n=null;for(const a of AG){if(a.uid!==u.uid)continue;if(a.st<=now&&now<a.en&&!w)w=a;else if(a.date===t&&a.st>now&&!n)n=a}return{w,n}}
 function admNowTxt(){const d=artNow();return dlabel(todayStr())+" · "+String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")}
 function renderAdmin(soft){const v=$("v-admin");if(!v)return;if(admSel)return renderFicha(soft);
-  if(!soft||!$("admL")){v.innerHTML=`<div class="top"><h1>Admin</h1><small id="admNow"></small></div><div class="astats" id="admS"></div>
+  if(!soft||!$("admL")){v.innerHTML=`<div class="top"><h1>Admin</h1><small id="admNow"></small></div><div id="emaL"></div><div class="astats" id="admS"></div>
     <input class="search" id="admQ" type="search" placeholder="Buscar por nombre, mail o legajo…" autocomplete="off" value="${esc(admQ)}">
     <div class="chips" id="admC" data-noswipe></div><p class="note" id="admR" hidden></p><ul class="ulist" id="admL"></ul>`;
     $("admQ").oninput=e=>{admQ=e.target.value;renderAdmList()};
@@ -2019,7 +2086,7 @@ function renderAdmin(soft){const v=$("v-admin");if(!v)return;if(admSel)return re
     $("admS").onclick=e=>{const b=e.target.closest("[data-af]");if(b){admF=admF===b.dataset.af?"all":b.dataset.af;renderAdmList()}};
     $("admL").onclick=e=>{const r=e.target.closest("[data-u]");if(r)openFicha(r.dataset.u)}}
   renderAdmList()}
-function renderAdmList(){const now=Date.now(),U=USERS||[];$("admNow").textContent=admNowTxt();
+function renderAdmList(){emaPaint();const now=Date.now(),U=USERS||[];$("admNow").textContent=admNowTxt();
   const st=new Map(U.map(u=>[u.uid,stat(u,now)]));const nW=U.filter(u=>st.get(u.uid).w).length,nN=U.filter(u=>!st.get(u.uid).w&&st.get(u.uid).n).length;
   $("admS").innerHTML=[["work",nW,"Trabajando"],["today",nN,"Entran hoy"],["all",U.length,"Usuarios"]].map(([k,n,l])=>`<button type="button" class="ast${k==="work"?" hi":""}${admF===k&&k!=="all"?" on":""}" data-af="${k}"><b>${USERS?n:"–"}</b><span>${l}</span></button>`).join("");
   $("admC").innerHTML=[["all","Todos"],["work","Trabajando ahora"],["today","Entran hoy"],["adm","Admins"]].map(([k,l])=>`<button type="button" class="chip${admF===k?" on":""}" data-af="${k}">${l}</button>`).join("");
@@ -2355,7 +2422,7 @@ function openRutAsg(u,r){const t=todayStr(),nm=fname(u.nombre);
 /* arranque: se llama cuando ya hay cuenta y sincronización */
 /* si sos admin se mira una vez por día; también al entrar a Configuración o a Admin (cada 2 min como mucho) */
 function admMaybe(ms){if(FBX&&Date.now()-(+LS_("adt.admAt")||0)>ms)admCheck(FBX)}
-function acctExtras(fb,uid){FBX=fb;admMaybe(864e5);admTab();dirEnsure();rutStart(fb,uid);
+function acctExtras(fb,uid){FBX=fb;admMaybe(864e5);admTab();dirEnsure();rutStart(fb,uid);emSend();emaStart();
   if(+S.gameBest>0&&LS_("adt.rkUp")!==uid)rankSubmit(+S.gameBest,true).then(()=>LS_("adt.rkUp",uid)).catch(()=>{})}
 /* directorio para la pestaña Admin: se anota una vez (y cuando cambia el nombre) */
 function dirEnsure(){try{if(!CL||!ME||!ME.email)return;const k=[ME.uid,ME.nombre,ME.legajo,ME.email].join("|");if(LS_("adt.dir")===k)return;const Z=CL.fb.F;
@@ -2898,7 +2965,7 @@ function route(force){const v=typeof force==="string"?force:(location.hash||"#ho
   const nv=$("v-"+ok);const sw=window.__swIn;window.__swIn=0;if(pv&&pv!==ok&&nv.animate){const dir=ORD.indexOf(ok)>ORD.indexOf(pv)?1:-1;const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
     nv.animate(rm?[{opacity:0},{opacity:1}]:sw?[{opacity:.3,transform:`translate3d(${dir*innerWidth*.6}px,0,0)`},{opacity:1,transform:"translate3d(0,0,0)"}]:[{opacity:0,transform:`translate3d(${dir*28}px,0,0)`},{opacity:1,transform:"translate3d(0,0,0)"}],{duration:rm?220:sw?260:320,easing:"cubic-bezier(.2,.8,.2,1)"})}
   if(ok==="ajustes"){renderAj();admMaybe(12e4)}
-  if(ok==="admin")admEnter();
+  if(ok==="admin")admEnter();emaPaint();
   if(ok==="kioscos")kiosEnter();else kiosLeave();
   document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===ok));window.scrollTo(0,0);
   /* 3.0.8: el ícono de la pestaña elegida da un saltito */
@@ -2959,7 +3026,8 @@ const NEWS308=["Animaciones nuevas en toda la app.","Reiniciar el juego pide con
 const NEWS31=["Los admins pueden editar y borrar turnos.","Los admins pueden asignar rutas de flete.","Logo de Turnito en el control de volumen.","Botones de Hoy más prolijos.","Más combos en Kiosco Match.","Golosinas brillantes y animaciones nuevas en el juego."];
 const NEWS311=["Arreglamos el botón de reiniciar en el juego."];
 const NEWS32=["Botón de emergencia.","Encabezado fijo en todas las pestañas.","Al cargar horarios nuevos, los días que ya pasaron no cambian."];
-function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS32.concat(sv==="3.1.1"?[]:NEWS311,sv==="3.1"||sv==="3.1.1"?[]:NEWS31.concat(sv==="3.0.8"?[]:NEWS308.concat(sv==="3.0.7"?[]:NEWS307,sv==="3.0.6"||sv==="3.0.7"?[]:NEWS306,sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS305,sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS304,sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS303,sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS302,sv==="3.0.1"||sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS301,sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS))))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=()=>{close();setTimeout(startFlow,380)}}
+const NEWS321=["Mejoras en el botón de emergencia."];
+function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS321.concat(sv==="3.2"?[]:NEWS32,sv==="3.2"||sv==="3.1.1"?[]:NEWS311,sv==="3.1"||sv==="3.1.1"||sv==="3.2"?[]:NEWS31.concat(sv==="3.0.8"?[]:NEWS308.concat(sv==="3.0.7"?[]:NEWS307,sv==="3.0.6"||sv==="3.0.7"?[]:NEWS306,sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS305,sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS304,sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS303,sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS302,sv==="3.0.1"||sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS301,sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS))))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=()=>{close();setTimeout(startFlow,380)}}
 /* --- actualizaciones (solo Android) --- */
 const CANUPD=!!(AND&&AND.checkUpdate&&AND.downloadUpdate&&AND.versionCode);let updManual=false,updBusy=false;
 function checkUpd(manual){if(!CANUPD||updBusy)return;updManual=!!manual;if(manual)toast("Buscando actualizaciones…");try{AND.checkUpdate()}catch(e){}}
@@ -3019,7 +3087,7 @@ const TOUR=[
  {h:"Mirá tu día en Hoy",p:"Al abrir la app ves en qué kiosco te toca, tu horario y cuánto falta para entrar.",ill:`<div class="msign"><small>Hoy te toca en</small><b>HERMITAGE</b><div class="t">14:00 a 21:00 hs</div><div class="mcd">03:49:54</div></div>`},
  {h:"Marcá tus turnos",p:"Cuando terminás un turno, tocá el tilde y esas horas se suman a tu mes. Las ves en Horas.",ill:`<div class="mrow"><div class="d"><small>vie</small>11</div><div class="m"><b>Hermitage</b><span>14:00 a 21:00 hs</span></div><div class="mchk"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div></div><div class="plus">+7 h</div><div class="tap" style="right:58px;bottom:76px"></div>`},
  {h:"Llegá sin perderte",p:"En Kioscos tenés todas las direcciones. Tocá “Cómo llegar” y se abre el mapa con el recorrido, para que elijas cómo ir.",ill:`<div class="map"></div><div class="pin"><svg viewBox="0 0 24 30"><path d="M12 29s-10-9-10-17a10 10 0 0 1 20 0c0 8-10 17-10 17z" fill="var(--red)"/><circle cx="12" cy="12" r="4" fill="#fff"/></svg></div><div class="gob">➤ Cómo llegar</div>`},
- {h:"Botón de emergencia",p:"Si hay un robo u otra emergencia en el kiosco, mantené apretado el ícono rojo 2 segundos, sin sonido. Se abre el teléfono con el 911 marcado: solo falta tocar “Llamar”. Aparece durante tu turno y no les avisa a los supervisores.",ill:`<div class="emill"><div class="emh"><span><img class="lg" src="${LOGO()}" alt="">Turnito</span><span class="emw"><span class="emi">${SIREN}</span></span></div><div class="emst"><div><em>${BELL}</em><b>Apretás 2 segundos</b></div><div><em>${TEL}</em><b>911 ya marcado</b></div></div></div>`}];
+ {h:"Botón de emergencia",p:"Si hay un robo u otra emergencia en el kiosco, mantené apretado el ícono rojo 2 segundos, sin sonido. "+(EM_SUP?"Se avisa a los supervisores y se abre":"Se abre")+" el teléfono con el 911 marcado: solo falta tocar “Llamar”. Aparece durante tu turno."+(EM_SUP?"":" Todavía no les avisa a los supervisores."),ill:`<div class="emill"><div class="emh"><span><img class="lg" src="${LOGO()}" alt="">Turnito</span><span class="emw"><span class="emi">${SIREN}</span></span></div><div class="emst"><div><em>${TEL}</em><b>911 ya marcado</b></div><div class="${EM_SUP?"":"no"}"><em>${IC.notif}</em><b>Aviso a los supervisores</b>${EM_SUP?"":"<small>Todavía no disponible</small>"}</div></div></div>`}];
 /* a los que ya tenían la app, la pantalla del botón de emergencia les aparece una sola vez */
 function emIntro(){LS_("adt.emt","1");const s=TOUR[TOUR.length-1];
   sheet.innerHTML=`<div class="tour"><div class="tsk"><b class="nvo">NUEVO</b></div><div class="ill">${s.ill}</div><h3>${s.h}</h3><p>${s.p}</p><div class="acts" style="margin-top:18px"><button class="btn r" id="emOk" type="button">Entendido</button></div></div>`;modal.classList.add("on");slideUp();$("emOk").onclick=close}

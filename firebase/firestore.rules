@@ -1,6 +1,6 @@
 rules_version = '2';
 // Reglas de la base de Turnito (versión 3.0: cuentas, legajo, perfil, sincronización,
-// turnos compartidos, turnos asignados por admins y ranking del juego; 3.1: rutas de flete asignadas).
+// turnos compartidos, turnos asignados por admins y ranking del juego; 3.1: rutas de flete asignadas; 3.2.1: emergencias).
 // Pensadas para unos 2000 usuarios en el plan gratis: pocos documentos grandes en vez de muchos chicos.
 // Se copian a mano en Firebase → Firestore Database → Reglas → Publicar.
 service cloud.firestore {
@@ -124,6 +124,28 @@ service cloud.firestore {
                 && validNombre(request.resource.data[request.auth.uid].n)
                 && request.resource.data[request.auth.uid].l == get(userPath(request.auth.uid)).data.legajo
                 && request.resource.data[request.auth.uid].e == request.auth.token.email));
+    }
+
+    // Emergencias (3.2.1): el empleado crea su aviso y después solo marca "estoy bien" (ok). Los admins los ven
+    // y cada uno marca solo su propio "Lo vi" (v). Se borran pasado un día.
+    function emergenciaOk(d) {
+      return d.keys().hasOnly(['uid', 'n', 'l', 'k', 's', 'e', 'at']) && d.uid == request.auth.uid
+        && validNombre(d.n) && d.l == get(userPath(request.auth.uid)).data.legajo
+        && d.k is string && d.k.size() <= 60 && d.s is string && d.s.size() <= 5 && d.e is string && d.e.size() <= 5
+        && d.at is int && d.at < request.time.toMillis() + 3600000;
+    }
+    function soloMiVisto() {
+      return changed().hasOnly(['v']) && request.resource.data.v is map
+        && request.resource.data.v.diff(resource.data.get('v', {})).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.v[request.auth.uid].keys().hasOnly(['n', 'at'])
+        && validNombre(request.resource.data.v[request.auth.uid].n) && request.resource.data.v[request.auth.uid].at is int;
+    }
+    match /emergencias/{id} {
+      allow read: if isAdmin() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
+      allow create: if signedIn() && emergenciaOk(request.resource.data);
+      allow update: if (isMe(resource.data.uid) && changed().hasOnly(['ok']) && !('ok' in resource.data) && request.resource.data.ok is int)
+        || (isAdmin() && soloMiVisto());
+      allow delete: if (isAdmin() || isMe(resource.data.uid)) && resource.data.at < request.time.toMillis() - 86400000;
     }
 
     // Admins: solo se marcan a mano desde la consola, con el mail como ID del documento.

@@ -1,10 +1,8 @@
 {
-  "version": "3.2",
-  "code": 34,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.2.apk",
+  "version": "3.2.1",
+  "code": 35,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.2.1.apk",
   "notes": [
-    "Botón de emergencia.",
-    "Encabezado fijo en todas las pestañas.",
-    "Al cargar horarios nuevos, los días que ya pasaron no cambian."
+    "Mejoras en el botón de emergencia."
   ]
 }
