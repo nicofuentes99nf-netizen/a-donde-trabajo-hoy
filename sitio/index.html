@@ -145,7 +145,6 @@ html.lowend body.stage-on main,html.lowend body.stage-on nav.tabs{filter:none}
 .mode{display:inline-grid;grid-template-columns:repeat(3,auto);background:var(--card);border-radius:12px;padding:4px;gap:4px}
 .mode button{min-height:40px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
 .mode button.on{background:var(--red);color:#fff}
-.hdr-r{display:flex;align-items:center;gap:2px;flex:none}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 nav.tabs a:focus:not(:focus-visible){outline:none}
 input[type=checkbox]{accent-color:var(--red)}
@@ -229,7 +228,7 @@ nav.tabs a{flex:1;max-width:200px;display:flex;flex-direction:column;align-items
 nav.tabs a svg{width:24px;height:24px}
 nav.tabs a.on{color:var(--tint)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:60}
-.modal.on{display:flex}html.mlock,html.mlock body{overflow:hidden}.modal{overscroll-behavior:contain;touch-action:none}.sheet{overscroll-behavior:contain;touch-action:pan-y}.seenall{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 12px}.seenall svg{width:20px;height:20px}
+.modal.on{display:flex}html.mlock{overflow:hidden}.modal{overscroll-behavior:contain;touch-action:none}.sheet{overscroll-behavior:contain;touch-action:pan-y}.seenall{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 12px}.seenall svg{width:20px;height:20px}
 .sheet{background:var(--bg);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
 .sheet h3{font-size:28px;margin-bottom:12px}
 .f{display:grid;gap:12px}.f label{display:grid;gap:4px;font-weight:600;font-size:15px}.f label.opt{display:flex;gap:12px}
@@ -275,6 +274,27 @@ nav.tabs a.on{color:var(--tint)}
 .load{margin:2px 0 14px}.load .btn{flex:1}
 .hbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .hello{margin:-6px 0 12px;font:600 20px "Barlow Condensed",sans-serif;color:var(--tint)}
+/* 3.2: encabezado fijo en todas las pestañas y botón de emergencia */
+html{scroll-padding-top:calc(var(--sbh,0px) + 104px)}
+#hd{position:sticky;top:0;z-index:30;background:var(--bg);margin:calc(-16px - var(--sbh,0px)) -16px 14px;padding:calc(14px + var(--sbh,0px)) 16px 9px;border-bottom:1px solid var(--line)}
+#hd .top{margin:0;min-height:46px}#hd .r2{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:7px}
+#hd .hello{margin:0}#today{margin-left:auto;color:var(--mut);font-size:14px;white-space:nowrap}
+.emi{display:grid;place-items:center;flex:none;width:48px;height:46px;padding:0;border:0;border-radius:14px;background:#c81e2b;color:#fff;box-shadow:0 3px 0 #8f111c;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.emi svg{width:27px;height:27px;pointer-events:none}.emi.hold{background:#7f0d17;box-shadow:none;transform:translateY(2px)}
+.embub{position:absolute;right:16px;top:calc(var(--sbh,0px) + 74px);width:236px;background:#7f0d17;color:#fff;border-radius:14px;padding:10px 14px 12px;box-shadow:0 10px 24px rgba(0,0,0,.35);pointer-events:none}
+.embub::before{content:"";position:absolute;right:17px;top:-7px;width:14px;height:14px;background:inherit;transform:rotate(45deg)}
+.embub b{display:block;font:700 19px/1.15 "Barlow Condensed",sans-serif}.embub small{font-size:14px}
+.embub i{display:block;height:7px;border-radius:9px;background:rgba(255,255,255,.25);margin-top:9px;overflow:hidden}.embub u{display:block;height:100%;background:#fff;border-radius:9px;transform-origin:0 50%;animation:emF 2s linear both}
+@keyframes emF{from{transform:scaleX(0)}}
+.emc{border-radius:18px;padding:16px;margin:0 0 16px;background:var(--card);box-shadow:inset 0 0 0 2px #c81e2b}
+.emc h3{font-size:25px;font-weight:700;line-height:1.1}.emc p{margin:6px 0 0;font-size:15px;color:var(--mut);line-height:1.35}.emc p b{color:var(--ink)}
+.emc .ab{display:grid;gap:10px;margin-top:14px}.btn.er{background:#c81e2b;color:#fff}
+.emill{width:262px}.emh{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:16px;padding:10px 12px;box-shadow:0 8px 18px rgba(0,0,0,.12)}
+.emh>span:first-child{display:flex;align-items:center;gap:8px;font:800 23px "Barlow Condensed",sans-serif;color:var(--ink)}.emh img{width:32px}
+.emw{position:relative}.emw::after{content:"";position:absolute;inset:-7px -6px -8px;border-radius:19px;border:3px solid #c81e2b;opacity:.55}
+.emst{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.emst div{background:var(--bg);border-radius:14px;padding:10px 6px;box-shadow:0 8px 18px rgba(0,0,0,.12);color:var(--ink)}
+.emst em{display:grid;place-items:center;color:#c81e2b}.dark .emst em{color:#ff8a8f}.emst svg{width:24px;height:24px}.emst b{display:block;font:600 14px/1.2 Barlow,sans-serif;margin-top:5px}
+.tour .nvo{background:#16803c;color:#fff;font:800 12px Barlow,sans-serif;letter-spacing:.5px;padding:4px 10px;border-radius:99px}
 /* web en Android: botón para instalar la app, siempre a mano en la esquina */
 .btn.getfab{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:45;min-height:48px;padding:0 18px 0 14px;border-radius:999px;border:2px solid rgba(255,255,255,.85);font-weight:700;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.28)}
 .btn.getfab svg{width:22px;height:22px}.btn.getfab[hidden]{display:none}
@@ -778,9 +798,13 @@ var lw=document.createElement("div");lw.className="lgw";lw.appendChild(svg);im.r
 sp.classList.add("spa","hold");document.addEventListener("DOMContentLoaded",function(){requestAnimationFrame(function(){sp.classList.remove("hold")})})}catch(e){}})();
 </script>
 <main>
+  <div id="hd">
+    <div class="top"><div class="brand"><img class="lg" alt=""><h1>Turnito</h1></div><button type="button" class="emi" id="emB" data-noswipe aria-label="Emergencia: mantené apretado 2 segundos para abrir el 911" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18v-6a5 5 0 0 1 10 0v6M4 21h16v-3H4zM12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4M2 12h1.5M20.5 12H22"/></svg></button></div>
+    <div class="r2"><p class="hello" id="hello"></p><small id="today"></small></div>
+    <div class="embub" id="emBub" role="status" hidden></div>
+  </div>
   <section class="view" id="v-hoy">
-    <div class="top"><div class="brand"><img class="lg" alt=""><h1>Turnito</h1></div><div class="hdr-r"><small id="today"></small></div></div>
-    <p class="hello" id="hello"></p>
+    <div id="emc"></div>
     <div id="remind"></div>
     <div id="bans"></div>
     <div id="sign"></div>
@@ -895,7 +919,7 @@ function rowOut(els,done){els=[...els].filter(x=>x&&x.isConnected&&x.offsetHeigh
     const b=el.animate([{height:h+"px",marginTop:cs.marginTop,marginBottom:cs.marginBottom,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom},{height:"0px",marginTop:"0px",marginBottom:"0px",paddingTop:"0px",paddingBottom:"0px"}],{delay:170,duration:240,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
     return Promise.all([a.finished,b.finished])})).then(done,done)}
 {
-const APPV="3.1.1";
+const APPV="3.2";
 /* Turnito: logo del pin con reloj. Navidad sola del 1 al 31 de diciembre; con la temática de Boca, azul y amarillo */
 const LOGOS=window.__LOGOS,logoKind=window.__logoKind;
 const LOGO=()=>LOGOS[logoKind()];
@@ -957,7 +981,7 @@ let shifts=[];try{shifts=JSON.parse(LS_(LS)||"[]")}catch(e){}
 /* días del horario fijo que borró un admin (no se vuelven a generar) */
 let ASKIP=[];try{ASKIP=JSON.parse(LS_("adt.askip")||"[]")}catch(e){}
 const DEF=()=>({name:"",legajo:"",vib:true,offDays:[],notif:true,alarm:false,lead:1,zone:-1,autoDone:false,autoSince:0,fixed:{on:false,kiosk:"",since:"",days:{},skip:[]},
-  finish:true,av:{on:false,how:"wa",to:"one",wa:null,sms:[],msg:""},nearOn:true,qnN:true,closeOn:true,closeLead:2,close15:true,trash:true,sounds:true,closeK:{},theme:"",unlocked:[],ach:null,flags:{},gameBest:0});
+  finish:true,av:{on:false,how:"wa",to:"one",wa:null,sms:[],msg:""},nearOn:true,qnN:true,emOn:true,closeOn:true,closeLead:2,close15:true,trash:true,sounds:true,closeK:{},theme:"",unlocked:[],ach:null,flags:{},gameBest:0});
 const mergeS=o=>{const d=DEF();o=o||{};return{...d,...o,fixed:{...d.fixed,...(o.fixed||{}),days:{...((o.fixed||{}).days||{})}},closeK:{...(o.closeK||{})},av:{...d.av,...(o.av||{}),sms:Array.isArray((o.av||{}).sms)?o.av.sms.slice(0,3):[]},flags:{...(o.flags||{})},unlocked:Array.isArray(o.unlocked)?o.unlocked.slice():[]}};
 let S=DEF();try{S=mergeS(JSON.parse(LS_(SK)||"{}"))}catch(e){}
 let NOTES={};try{NOTES=JSON.parse(LS_(NK)||"{}")||{}}catch(e){}
@@ -1044,6 +1068,39 @@ function setAlarm(sid){const now=Date.now(),lead=S.lead*36e5;const all=sorted();
   modal.classList.add("on");$("alok").onclick=close}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-al]");if(b){e.preventDefault();setAlarm(b.dataset.al)}});
 
+/* ===== botón de emergencia (3.2) =====
+   Ícono rojo en el encabezado, solo durante un turno. Apretado 2 segundos abre el teléfono con el 911 marcado.
+   El aviso a los supervisores todavía no existe: ningún texto tiene que dar a entender que alguien fue avisado. */
+const SIREN=$("emB").innerHTML;
+const TEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.58 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
+const EM_K="adt.em",EM_MS=2000;
+let emT=0,emBT=0,emS=null,emDone=false;
+const emCur=()=>{const now=Date.now();return sorted().find(s=>s.st<=now&&now<s.en)||null};
+function emBub(t,s,bar){const o=$("emBub");clearTimeout(emBT);o.hidden=!t;o.innerHTML=t?`<b>${t}</b><small>${s}</small>${bar?"<i><u></u></i>":""}`:"";if(t&&!bar)emBT=setTimeout(()=>emBub(),3500)}
+const emTip=()=>emBub("Mantené apretado 2 segundos","Con un toque no pasa nada");
+function emPaint(){if(emT)return;const b=$("emB"),h=S.emOn===false||!emCur();if(b.hidden===h)return;b.hidden=h;if(h)emBub()}
+function emStart(){if(emT)return;emDone=false;emS=emCur();$("emB").classList.add("hold");emBub("Seguí apretando…","Si soltás, se cancela",true);emT=setTimeout(emFire,EM_MS)}
+function emStop(tip){if(!emT)return;clearTimeout(emT);emT=0;$("emB").classList.remove("hold");if(tip)emTip();else emBub();emPaint()}
+function emFire(){emT=0;emDone=true;
+  /* primero la pantalla y al final el teléfono: en la web, cambiar de pestaña después cortaría la llamada */
+  try{$("emB").classList.remove("hold");emBub();LS_(EM_K,JSON.stringify({at:Date.now(),k:emS?emS.kiosk:""}));if((location.hash||"#hoy")!=="#hoy")location.hash="#hoy";renderHoy();window.scrollTo(0,0)}catch(e){console.warn(e)}
+  emDial()}
+function emDial(){try{if(AND&&AND.dial911){AND.dial911();return}}catch(e){}location.href="tel:911"}
+function emCardHTML(){let d=null;try{d=JSON.parse(LS_(EM_K)||"null")}catch(e){}if(!d||!d.at||Date.now()-d.at>12*36e5)return"";const k=kio(d.k);
+  return`<div class="emc"><h3>¿Pudiste llamar al 911?</h3><p>Lo abrimos a las ${esc(hhmm(d.at))}.${d.k?` Tu kiosco: <b>${esc(k?k.n+", "+k.a:d.k)}</b>.`:""}</p><p>A los supervisores no les llega ningún aviso.</p><div class="ab"><button type="button" class="btn er" data-em="call">${TEL} Llamar al 911</button><button type="button" class="btn o" data-em="ok">Ya pasó, estoy bien</button></div></div>`}
+{const b=$("emB");
+b.addEventListener("pointerdown",e=>{if(e.button||!e.isPrimary)return;try{b.setPointerCapture(e.pointerId)}catch(x){}emStart()});
+b.addEventListener("pointerup",()=>emStop(true));b.addEventListener("pointercancel",()=>emStop(true));
+b.addEventListener("contextmenu",e=>e.preventDefault());
+b.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;e.preventDefault();if(!e.repeat)emStart()});
+b.addEventListener("keyup",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();emStop(true)}});
+b.addEventListener("blur",()=>emStop());
+/* lector de pantalla: un toque simple explica cómo se usa */
+b.addEventListener("click",()=>{if(emDone){emDone=false;return}if(!emT)emTip()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)emStop()});
+$("emc").addEventListener("click",e=>{const x=e.target.closest("[data-em]");if(!x)return;if(x.dataset.em==="call"){emDial();return}
+  LS_(EM_K,"");banOut($("emc").firstElementChild,renderHoy);toast("¡Qué bueno que estés bien!")})}
+
 /* --- vista HOY --- */
 const fitName=n=>{const L=Math.max(5,...String(n).split(/\s+/).map(w=>w.length));return`font-size:clamp(34px,calc((min(600px,100vw) - 76px) / ${(L*0.72).toFixed(2)}),84px)`};
 const qBtn=s=>s.chg?`<button class="q" data-q="${esc(s.id)}" aria-label="Este turno cambió con el último Excel">!</button>`:"";
@@ -1093,7 +1150,7 @@ function signHTML(){
 }
 function rowHTML(s,edit){const k=kio(s.kiosk),t=todayStr(),past=s.en<Date.now();const d=pd(s.date);
   return`<li class="row${s.date===t?" today":""}${past?" past":""}${s.done?" done":""}"><div class="d"><small>${DIAS[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b><small>${MES[d.getUTCMonth()]}</small></div><div class="m"><b>${esc(k?k.n:s.kiosk)}${s.asg?`<span class="tag asg">Asignado</span>`:""}${s.extra?`<span class="tag">Extra</span>`:""}${s.fx?`<span class="tag fx">Fijo</span>`:""}${qBtn(s)}</b><span>${esc(hrs(s))}</span>${k?`<br><span>${esc(k.a)}</span>`:""}${past||s.fe||s.fs?fesHTML(s):""}</div>${edit?(past?`<button class="chk${s.done?" on":""}" data-c="${esc(s.id)}" aria-pressed="${s.done?"true":"false"}" aria-label="Marcar como realizado">${CHK}</button>`:"")+(s.asg?`<button class="iconb ed lkd" data-lk="1" aria-label="Turno asignado por un admin">${LOCK}</button>`:`<button class="iconb ed" data-e="${esc(s.id)}" aria-label="Editar turno">${PEN}</button>`):(k?`<a class="go" href="${esc(mapsUrl(k.a))}" target="_blank" rel="noopener" aria-label="Cómo llegar a ${esc(k.n)}">${PIN}</a>`:"")}</li>`}
-let remindKey="",bansKey="";
+let remindKey="",bansKey="",emcKey="";
 /* 3.0.4: cuenta regresiva desplegable, recuerda si la dejaste guardada */
 const CDCAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 15l6-6 6 6"/></svg>';
 let CDH=LS_("adt.cdh")==="1";
@@ -1130,6 +1187,7 @@ function renderHoy(){
   $("today").textContent=dlabel(todayStr());
   const h=artNow().getUTCHours(),sal=h>=5&&h<13?"Buen día":h>=13&&h<20?"Buenas tardes":"Buenas noches";
   $("hello").textContent=S.name?sal+", "+S.name.split(" ")[0]:"";$("hello").hidden=!S.name;
+  emPaint();const eh=emCardHTML();if(eh!==emcKey){emcKey=eh;$("emc").innerHTML=eh}
   const r=remindHTML();remindKey=r;$("remind").innerHTML=r;
   const bh=bansHTML();bansKey=bh;$("bans").innerHTML=bh;
   $("sign").innerHTML=signHTML();fchK=fchKey();
@@ -1140,7 +1198,7 @@ function renderHoy(){
 }
 let tick=0;
 setInterval(()=>{const now=Date.now();let redo=false;document.querySelectorAll("b[data-t]").forEach(b=>{const t=+b.dataset.t;if(t<=now)redo=true;b.textContent=fmtCd(t-now)});
-  if(++tick%30===0){autoMark();if(remindHTML()!==remindKey||bansHTML()!==bansKey||fchKey()!==fchK)redo=true}if(redo)renderHoy()},1000);
+  if(++tick%30===0){autoMark();emPaint();if(remindHTML()!==remindKey||bansHTML()!==bansKey||fchKey()!==fchK)redo=true}if(redo)renderHoy()},1000);
 /* acciones del cartel de Hoy y avisos */
 document.addEventListener("click",e=>{
   const x=e.target.closest("[data-bx]");if(x){banOut(x.closest(".ban"),()=>dism(x.dataset.bx));return}
@@ -1321,7 +1379,11 @@ async function importBuf(buf){
   try{await loadXlsx()}catch(e){toast("No se pudo cargar el lector de Excel. Revisá tu conexión.");return}
   try{const wb=XLSX.read(buf,{type:"array"});let rows=[];
     for(const n of wb.SheetNames)rows=rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}));
-    const P0=parseRows(rows),asgD=new Set(shifts.filter(s=>s.asg).map(s=>s.date)),out=P0.out.filter(s=>!asgD.has(s.date)),dates=P0.dates.filter(d=>!asgD.has(d)),skipA=P0.dates.length-dates.length;
+    const P0=parseRows(rows),hoy=todayStr();
+    /* si el archivo cambia turnos que ya estaban cargados, se lee de hoy en adelante: lo que ya pasó no se toca */
+    const fileD=new Set(P0.dates),upd=shifts.some(s=>!s.extra&&!s.asg&&fileD.has(s.date)),old=upd?P0.dates.filter(d=>d<hoy).length:0;
+    if(old){P0.out=P0.out.filter(s=>s.date>=hoy);P0.dates=P0.dates.filter(d=>d>=hoy);if(!P0.out.length){toast("Ese archivo no tiene turnos de hoy en adelante");return}}
+    const asgD=new Set(shifts.filter(s=>s.asg).map(s=>s.date)),out=P0.out.filter(s=>!asgD.has(s.date)),dates=P0.dates.filter(d=>!asgD.has(d)),skipA=P0.dates.length-dates.length;
     if(!out.length){toast(P0.out.length?"Esos días ya tenés turnos asignados por un admin":"No encontré turnos en ese archivo");return}
     out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.start<b.start?-1:1);
     const unk=[...new Set(out.filter(s=>!kio(s.kiosk)).map(s=>s.kiosk))];
@@ -1333,7 +1395,7 @@ async function importBuf(buf){
     const sum=!hadOld?`<p>${out.length} turnos del ${esc(dlabel(dates[0]))} al ${esc(dlabel(dates[dates.length-1]))}.</p>`:
       (chg.length||rem.length||add.length)?`<div class="csum">${chg.length?`<span class="c1">${chg.length} cambiado${chg.length>1?"s":""}</span>`:""}${add.length?`<span class="c2">${add.length} nuevo${add.length>1?"s":""}</span>`:""}${rem.length?`<span class="c3">${rem.length} eliminado${rem.length>1?"s":""}</span>`:""}</div>`:`<p>No hay cambios respecto de lo que ya tenías cargado.</p>`;
     const det=hadOld?[...chg.map(c=>`<li><span><b>${esc(dlabel(c.d))}</b> cambió</span><span class="ch"><s>${esc(c.o)}</s> → ${esc(c.n)}</span></li>`),...rem.map(r=>`<li><span><b>${esc(dlabel(r.d))}</b> ya no tenés turno</span><span class="ch"><s>${esc(r.o)}</s></span></li>`),...add.map(d=>`<li><span><b>${esc(dlabel(d))}</b> nuevo</span><span class="ch">${esc(descL(newBy[d]))}</span></li>`)].join(""):"";
-    sheet.innerHTML=`<h3>Importar Excel</h3>${sum}<div class="acts top"><button class="btn o" id="ic">Cancelar</button><button class="btn r" id="iy">Guardar turnos</button></div>${skipA?`<p class="note">${skipA===1?"Un día ya tiene":skipA+" días ya tienen"} turnos asignados por un admin y no se cambian.</p>`:""}${unk.length?`<p class="note">Kioscos que no están en el listado: ${esc(unk.join(", "))}</p>`:""}${det?`<ul class="prev chg">${det}</ul>`:""}<details class="more"><summary>Ver todos los turnos del archivo (${out.length})</summary><ul class="prev">${out.map(s=>`<li><span>${esc(dlabel(s.date))} · <b>${esc(s.kiosk)}</b></span><span>${esc(hrs(s))}</span></li>`).join("")}</ul></details>${hadOld?`<p class="note">Las horas extra y los turnos que ya marcaste como realizados se conservan. Los turnos que cambiaron quedan marcados con un “!”.</p>`:""}`;
+    sheet.innerHTML=`<h3>Importar Excel</h3>${sum}<div class="acts top"><button class="btn o" id="ic">Cancelar</button><button class="btn r" id="iy">Guardar turnos</button></div>${old?`<p class="note">Se lee de hoy en adelante. Los días que ya pasaron quedan como estaban.</p>`:""}${skipA?`<p class="note">${skipA===1?"Un día ya tiene":skipA+" días ya tienen"} turnos asignados por un admin y no se cambian.</p>`:""}${unk.length?`<p class="note">Kioscos que no están en el listado: ${esc(unk.join(", "))}</p>`:""}${det?`<ul class="prev chg">${det}</ul>`:""}<details class="more"><summary>Ver todos los turnos del archivo (${out.length})</summary><ul class="prev">${out.map(s=>`<li><span>${esc(dlabel(s.date))} · <b>${esc(s.kiosk)}</b></span><span>${esc(hrs(s))}</span></li>`).join("")}</ul></details>${hadOld?`<p class="note">Las horas extra y los turnos que ya marcaste como realizados se conservan. Los turnos que cambiaron quedan marcados con un “!”.</p>`:""}`;
     modal.classList.add("on");$("ic").onclick=close;
     $("iy").onclick=()=>{const puts=[],dels=[];let absCh=false;const cm=new Map(chg.map(c=>[c.d,c.o]));
       for(const d of dates){const o=oldBy[d]||[],n=newBy[d]||[];if(o.length&&n.length&&sigL(o)===sigL(n))continue;
@@ -1596,10 +1658,14 @@ function cfgKios(){openSheet(`<h3>Kioscos</h3><p class="sub">Lo que ves en la pe
   $("kNear").onchange=()=>{S.nearOn=$("kNear").checked;LS_("adt.locNo","");saveS();renderAj();
     if(S.nearOn&&AND&&AND.locState&&AND.locState()==="blocked"){sheet.innerHTML=`<h3>Falta el permiso de ubicación</h3><p>El celular tiene bloqueada la ubicación para esta app. Activala en los ajustes: <b>Permisos › Ubicación › Permitir solo con la app en uso</b>.</p><div class="acts"><button class="btn o" id="kpC">Ahora no</button><button class="btn r" id="kpS">Abrir ajustes</button></div>`;$("kpC").onclick=close;$("kpS").onclick=()=>{try{AND.openAppSettings()}catch(e){}close()}}}}
 
+function cfgEm(){openSheet(`<h3>Botón de emergencia</h3><p class="sub">Abre el teléfono con el 911 marcado. No les avisa a los supervisores.</p><div class="grp"><label class="opt"><span class="t">Mostrar el botón<small>Arriba, en todas las pestañas, durante tu turno</small></span><input type="checkbox" class="sw" id="emSw" ${S.emOn!==false?"checked":""}></label></div>
+  <p class="note">Si lo apagás, el botón no aparece más hasta que lo vuelvas a activar.</p><div class="acts"><button class="btn r" id="emC">Cerrar</button></div>`);$("emC").onclick=close;
+  $("emSw").onchange=()=>{S.emOn=$("emSw").checked;saveS();renderAj()}}
+
 /* --- vista AJUSTES --- */
 const ORDW=[1,2,3,4,5,6,0];
 const SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-const IC={perfil:SV('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),notif:SV('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/>'),apar:SV('<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>'),turnos:SV('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>'),rep:SV('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/>'),sug:SV('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8 11h8M8 14h5"/>'),aviso:SV('<path d="M3 11l18-8-8 18-2-8z"/>'),kios:SV('<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>'),about:SV('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),datos:SV('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>')};
+const IC={perfil:SV('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),notif:SV('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/>'),apar:SV('<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>'),turnos:SV('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>'),rep:SV('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/>'),sug:SV('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8 11h8M8 14h5"/>'),aviso:SV('<path d="M3 11l18-8-8 18-2-8z"/>'),em:SIREN,kios:SV('<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>'),about:SV('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),datos:SV('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>')};
 const CHEV=SV('<path d="M9 5l7 7-7 7"/>'),CAL=SV('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3v3H8z"/>');
 const THEMES={violeta:{n:"Violeta",c:["#ffffff","#6d28d9","#ffffff","#e7e2f3"]},navidad:{n:"Navidad",c:["#fffdfa","#c1121f","#ffffff","#f0dfd9"]},batman:{n:"Batman",c:["#0c0c0e","#141418","#facc15","#26262b"]},boca:{n:"Boca",c:["#0a2458","#0b3d91","#ffd200","#1a3a7e"]},spider:{n:"Spider-Man",c:["#2a080c","#d62828","#ffffff","#4a1218"]},argentina:{n:"Argentina",c:["#eaf4fd","#75aadb","#ffffff","#c9e0f5"]},mdq:{n:"Mar del Plata",c:["#fbf5ea","#0e6ba8","#f1d7a1","#eadfc9"]},leyenda:{n:"Leyenda",c:["#09090b","#1c1810","#e8c25a","#2a2516"]}};
 const SECRET={"batman":"batman","palermo":"boca","peter parker":"spider","messi":"argentina","lobo":"mdq"};
@@ -1608,14 +1674,15 @@ const curTheme=()=>{const t=window.__theme();return THEMES[t]?t:"violeta"};
 const miniHTML=(c,badge)=>`<div class="tmini" style="background:${c[0]}">${badge?`<em>${badge}</em>`:""}<i style="background:${c[1]};color:${c[2]};box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)">LOTERIA<br>14 A 22</i><u style="background:${c[3]}"></u><u style="background:${c[3]};width:60%"></u></div>`;
 const NKEYS=["notif","finish","qnN","closeOn","close15","trash"];
 function notifSummary(){const n=NKEYS.filter(k=>S[k]).length;return n===NKEYS.length?"Todas activadas":n?n+" de "+NKEYS.length+" activadas":"Todas apagadas"}
+const NBCFG=["aviso","em","kios"];
 function renderAj(){
   const fr=ORDW.filter(w=>(S.offDays||[]).includes(w)).map(w=>DIASL[w].toLowerCase());
-  const rows=[["perfil","Perfil",S.name?S.name+(S.legajo?" · legajo "+S.legajo:""):"Tu nombre y legajo"],["notif","Notificaciones",notifSummary()],["aviso","Aviso de fin de turno",avSummary()],["apar","Apariencia",THEMES[curTheme()].n+" · "+({auto:"automático",light:"claro",dark:"oscuro"}[getMode()]||"automático")],["turnos","Turnos",fr.length?"Franco fijo: "+fr.join(", "):"Marcado automático y franco fijo"],["kios","Kioscos",S.nearOn!==false?"Kiosco más cercano: activado":"Kiosco más cercano: apagado"],["rep","Reporte de horas","PDF o imagen de tus horas del mes"],["sug","Sugerencias","Mandanos ideas o avisá si algo falla"],["datos","Tus datos","Respaldo y borrar todo"],["about","Acerca de","Versión y créditos"]];
-  $("cfgl").innerHTML=rows.map(([k,t,d])=>`<button type="button" class="cfg" data-cfg="${k}"${k==="aviso"||k==="kios"?` data-nbk="cfg-${k}"`:""}><span class="ic">${IC[k]}</span><div><b>${t}${k==="aviso"||k==="kios"?nbHTML("cfg-"+k):""}</b><small>${esc(d)}</small></div>${CHEV}</button>`).join("");
+  const rows=[["perfil","Perfil",S.name?S.name+(S.legajo?" · legajo "+S.legajo:""):"Tu nombre y legajo"],["notif","Notificaciones",notifSummary()],["aviso","Aviso de fin de turno",avSummary()],["em","Botón de emergencia",S.emOn!==false?"Activado, aparece durante tu turno":"Apagado"],["apar","Apariencia",THEMES[curTheme()].n+" · "+({auto:"automático",light:"claro",dark:"oscuro"}[getMode()]||"automático")],["turnos","Turnos",fr.length?"Franco fijo: "+fr.join(", "):"Marcado automático y franco fijo"],["kios","Kioscos",S.nearOn!==false?"Kiosco más cercano: activado":"Kiosco más cercano: apagado"],["rep","Reporte de horas","PDF o imagen de tus horas del mes"],["sug","Sugerencias","Mandanos ideas o avisá si algo falla"],["datos","Tus datos","Respaldo y borrar todo"],["about","Acerca de","Versión y créditos"]];
+  $("cfgl").innerHTML=rows.map(([k,t,d])=>`<button type="button" class="cfg" data-cfg="${k}"${NBCFG.includes(k)?` data-nbk="cfg-${k}"`:""}><span class="ic">${IC[k]}</span><div><b>${t}${NBCFG.includes(k)?nbHTML("cfg-"+k):""}</b><small>${esc(d)}</small></div>${CHEV}</button>`).join("");
   $("ver").textContent="Versión "+APPV+(AND?" · Android":" · web");$("webOnly").hidden=!!AND;
 }
 function openSheet(html){sheet.innerHTML=html;modal.classList.add("on");slideUp()}
-$("cfgl").addEventListener("click",e=>{const b=e.target.closest("[data-cfg]");if(!b)return;({perfil:cfgPerfil,notif:cfgNotif,apar:()=>cfgApar(true),turnos:cfgTurnos,aviso:()=>{avAsk=false;cfgAviso()},kios:cfgKios,rep:()=>{openRep();slideUp()},sug:cfgSug,datos:cfgDatos,about:cfgAbout})[b.dataset.cfg]()});
+$("cfgl").addEventListener("click",e=>{const b=e.target.closest("[data-cfg]");if(!b)return;({perfil:cfgPerfil,notif:cfgNotif,apar:()=>cfgApar(true),turnos:cfgTurnos,aviso:()=>{avAsk=false;cfgAviso()},em:cfgEm,kios:cfgKios,rep:()=>{openRep();slideUp()},sug:cfgSug,datos:cfgDatos,about:cfgAbout})[b.dataset.cfg]()});
 function cfgPerfilLocal(){
   openSheet(`<h3>Perfil</h3><p class="sub">Para saludarte y para tus reportes.</p><div class="grp"><label class="opt col"><span class="t">Tu nombre<small>Aparece en la pantalla principal</small></span><input id="sName" maxlength="40" placeholder="Ej: Martin" autocomplete="name" value="${esc(S.name)}"></label><label class="opt col"><span class="t">Número de legajo<small>Aparece en el PDF de tus horas</small></span><input id="sLeg" maxlength="12" inputmode="numeric" placeholder="Ej: 2611" value="${esc(S.legajo||"")}"></label></div><div class="acts"><button class="btn o" id="pfC">Cerrar</button><button class="btn r" id="pfSave" disabled>Guardar cambios</button></div>`);
   const dirty=()=>{$("pfSave").disabled=!($("sName").value.trim()!==(S.name||"")||$("sLeg").value.trim()!==(S.legajo||""))};
@@ -1782,7 +1849,7 @@ function gateConfirm(fb,u,n,l){
       gateUpload(fb,u)}
     catch(e){console.warn(e);gateLegajo(fb,u,e.code==="permission-denied"?"El legajo "+l+" ya lo usa otra cuenta. Si es el tuyo, avisale a un administrador.":"No se pudo guardar. Revisá tu internet y probá de nuevo.",{n,l})}}}
 /* Pasa a la cuenta lo que ya estaba guardado en este celu (solo la primera vez que se entra en este celu) */
-const LOCAL_KEYS=[LS,SK,NK,QK,AK,"adt.flete.v1",ME_K,OWN_K,PEND_K,"adt.adm","adt.admAt","adt.asgSeen","adt.rkUp","adt.admK","adt.agw","adt.agw2","adt.dir","adt.meAt","adt.askip"];
+const LOCAL_KEYS=[LS,SK,NK,QK,AK,"adt.flete.v1",ME_K,OWN_K,PEND_K,"adt.adm","adt.admAt","adt.asgSeen","adt.rkUp","adt.admK","adt.agw","adt.agw2","adt.dir","adt.meAt","adt.askip",EM_K];
 function wipeLocal(){LOCAL_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});try{Object.keys(localStorage).filter(k=>k.startsWith("adt.rk.")).forEach(k=>localStorage.removeItem(k))}catch(e){}LS_("adt.welcomed","")}
 async function gateUpload(fb,u){
   const own=LS_(OWN_K);
@@ -2058,7 +2125,7 @@ function openAsg(u,mode){const t=todayStr(),lt=(TG||[]).filter(s=>kio(s.kiosk)).
       <button type="button" class="btn r" id="asGo" ${ds.length?"":"disabled"} style="width:100%">${ds.length?"Asignar a "+plural(ds.length,"día","días"):"Elegí al menos un día"}</button></div>`}
     else{const x=st.xls;
       body=x?`<div class="xbox"><span class="xi">${XLS}</span><div><b>${esc(x.name)}</b><small>${plural(x.out.length,"turno encontrado","turnos encontrados")} · <button type="button" class="xlk" id="asPick">Cambiar</button></small></div></div>
-        <ul class="prev">${x.out.map(s=>{const r=repOn(s.date).length&&sigL(repOn(s.date))!==sigL(x.out.filter(z=>z.date===s.date));return`<li><span>${esc(dlabel(s.date))} · <b>${esc(s.kiosk)}</b>${r?` <em class="rtag">Reemplaza</em>`:""}</span><span>${esc(s.start)} a ${esc(s.end)}</span></li>`}).join("")}</ul>
+        ${x.old?`<p class="note">Se lee de hoy en adelante. Los días que ya pasaron quedan como estaban.</p>`:""}<ul class="prev">${x.out.map(s=>{const r=repOn(s.date).length&&sigL(repOn(s.date))!==sigL(x.out.filter(z=>z.date===s.date));return`<li><span>${esc(dlabel(s.date))} · <b>${esc(s.kiosk)}</b>${r?` <em class="rtag">Reemplaza</em>`:""}</span><span>${esc(s.start)} a ${esc(s.end)}</span></li>`}).join("")}</ul>
         ${(()=>{const R=[...new Set(x.out.map(s=>s.date))].filter(d=>repOn(d).length&&sigL(repOn(d))!==sigL(x.out.filter(z=>z.date===d)));return R.length?`<p class="note">${R.length===1?"El "+pd(R[0]).getUTCDate()+" ya tenía un turno cargado. Se reemplaza por este.":"El "+R.map(d=>pd(d).getUTCDate()).join(", ").replace(/, (\d+)$/," y $1")+" ya tenía turnos cargados. Se reemplazan por estos."}</p>`:""})()}
         <div class="acts"><button type="button" class="btn o" id="asC">Cancelar</button><button type="button" class="btn r" id="asGo" ${x.out.length?"":"disabled"}>Asignar ${plural(x.out.length,"turno","turnos")}</button></div>`
        :`<button type="button" class="xbox pick" id="asPick"><span class="xi">${XLS}</span><div><b>Elegir un Excel</b><small>Con los horarios de ${esc(fname(u.nombre))}. Lo leemos igual que en Horarios.</small></div></button>${warn}<div class="acts"><button type="button" class="btn o" id="asC">Cancelar</button></div>`}
@@ -2073,8 +2140,11 @@ function openAsg(u,mode){const t=todayStr(),lt=(TG||[]).filter(s=>kio(s.kiosk)).
     const fi=$("asFile");fi.onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
       try{await loadXlsx()}catch(e){toast("No se pudo cargar el lector de Excel. Revisá tu conexión.");return}
       try{const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});let rows=[];for(const n of wb.SheetNames)rows=rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}));
-        const{out}=parseRows(rows);if(!out.length){toast("No encontré turnos en ese archivo");return}
-        out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.start<b.start?-1:1);st.xls={name:f.name,out};paint()}catch(err){console.warn(err);toast("No pude leer ese archivo")}};
+        let{out,dates}=parseRows(rows);if(!out.length){toast("No encontré turnos en ese archivo");return}
+        /* igual que en Horarios: si cambia turnos que la persona ya tenía, se lee de hoy en adelante */
+        const fileD=new Set(dates),old=dates.some(d=>d<t)&&(TG||[]).some(s=>!s.extra&&fileD.has(s.date));
+        if(old){out=out.filter(s=>s.date>=t);if(!out.length){toast("Ese archivo no tiene turnos de hoy en adelante");return}}
+        out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.start<b.start?-1:1);st.xls={name:f.name,out,old};paint()}catch(err){console.warn(err);toast("No pude leer ese archivo")}};
     const pk=$("asPick");if(pk)pk.onclick=()=>fi.click();
     if(st.mode==="one"){$("asX").onchange=()=>{rd();paint()};
       $("asF").onsubmit=e=>{e.preventDefault();rd();const o=st.one;if(!o.date||!o.start||!o.end){toast("Completá el día y el horario");return}if(o.date<addDays(t,-1)){toast("Elegí un día de hoy en adelante");return}go([{date:o.date,kiosk:o.kiosk,start:o.start,end:o.end,extra:o.extra}])}}
@@ -2890,7 +2960,8 @@ const NEWS307=["Arreglamos los sonidos."];
 const NEWS308=["Animaciones nuevas en toda la app.","Reiniciar el juego pide confirmación.","Confirmar entrada y salida en Hoy."];
 const NEWS31=["Los admins pueden editar y borrar turnos.","Los admins pueden asignar rutas de flete.","Logo de Turnito en el control de volumen.","Botones de Hoy más prolijos.","Más combos en Kiosco Match.","Golosinas brillantes y animaciones nuevas en el juego."];
 const NEWS311=["Arreglamos el botón de reiniciar en el juego."];
-function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS311.concat(sv==="3.1"?[]:NEWS31.concat(sv==="3.0.8"?[]:NEWS308.concat(sv==="3.0.7"?[]:NEWS307,sv==="3.0.6"||sv==="3.0.7"?[]:NEWS306,sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS305,sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS304,sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS303,sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS302,sv==="3.0.1"||sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS301,sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS))))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=close}
+const NEWS32=["Botón de emergencia.","Encabezado fijo en todas las pestañas.","Al cargar horarios nuevos, los días que ya pasaron no cambian."];
+function news(){const sv=String(LS_("adt.seenv")||""),L=NEWS32.concat(sv==="3.1.1"?[]:NEWS311,sv==="3.1"||sv==="3.1.1"?[]:NEWS31.concat(sv==="3.0.8"?[]:NEWS308.concat(sv==="3.0.7"?[]:NEWS307,sv==="3.0.6"||sv==="3.0.7"?[]:NEWS306,sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS305,sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS304,sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS303,sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS302,sv==="3.0.1"||sv==="3.0.2"||sv==="3.0.3"||sv==="3.0.4"||sv==="3.0.5"||sv==="3.0.6"||sv==="3.0.7"?[]:NEWS301,sv.startsWith("3.0")?[]:sv==="2.6.1"?NEWS30:NEWS30.concat(sv==="2.6"?NEWS261:sv==="2.5"?NEWS26.concat(NEWS261):sv.startsWith("2.0")?NEWS26.concat(NEWS261,NEWS25):NEWS26.concat(NEWS261,NEWS25,NEWS))))),L0=sv==="2.0.4"?NEWS205:sv==="2.0.3"?NEWS205.concat(NEWS204):sv==="2.0.2"?NEWS205.concat(NEWS204,NEWS203):sv==="2.0.1"?NEWS205.concat(NEWS204,NEWS203,NEWS202):sv.startsWith("2.0")?NEWS205.concat(NEWS204,NEWS203,NEWS202,NEWS201):NEWS;LS_("adt.seenv",APPV);sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Novedades de la versión ${APPV}</h3></div><ul class="news">${L.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="acts"><button class="btn r" id="nwok">¡Genial!</button></div>`;modal.classList.add("on");slideUp();$("nwok").onclick=()=>{close();setTimeout(startFlow,380)}}
 /* --- actualizaciones (solo Android) --- */
 const CANUPD=!!(AND&&AND.checkUpdate&&AND.downloadUpdate&&AND.versionCode);let updManual=false,updBusy=false;
 function checkUpd(manual){if(!CANUPD||updBusy)return;updManual=!!manual;if(manual)toast("Buscando actualizaciones…");try{AND.checkUpdate()}catch(e){}}
@@ -2936,21 +3007,28 @@ setTimeout(()=>checkUpd(false),2600);
 let lastUpdChk=Date.now();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&CANUPD&&!updBusy&&Date.now()-lastUpdChk>36e5){lastUpdChk=Date.now();checkUpd(false)}});
 function startFlow(){if(!LS_("adt.disc")){LS_("adt.turnito","1");disclaimer();return}
   if(!S.name&&!LS_("adt.welcomed")){LS_("adt.seenv",APPV);LS_("adt.turnito","1");welcome();return}
+  /* cuenta nueva: nunca vio el tutorial ni las novedades */
+  if(!LS_("adt.tour")&&!LS_("adt.seenv")){LS_("adt.seenv",APPV);LS_("adt.turnito","1");tour(0);return}
   if(!LS_("adt.turnito")){turnito();return}
-  if(LS_("adt.seenv")!==APPV){if(AND)news();else LS_("adt.seenv",APPV)}}
+  if(LS_("adt.seenv")!==APPV){if(AND){news();return}LS_("adt.seenv",APPV)}
+  if(!LS_("adt.emt"))emIntro()}
 function turnito(){LS_("adt.turnito","1");sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt="" style="width:96px;height:96px"><h3>¡Ahora somos Turnito!</h3><p>Cambiamos el nombre y el logo, pero es la misma app de siempre. Tus turnos, tus horas y todos tus datos siguen acá.</p></div><div class="acts"><button class="btn r" id="tnok" type="button" style="flex:1">¡Buenísimo!</button></div>`;modal.classList.add("on");slideUp();
-  $("tnok").onclick=()=>{close();if(LS_("adt.seenv")!==APPV)setTimeout(startFlow,380)}}
+  $("tnok").onclick=()=>{close();setTimeout(startFlow,380)}}
 function disclaimer(){modal.dataset.lock="1";sheet.innerHTML=`<div class="wel"><img class="lg" src="${LOGO()}" alt=""><h3>Antes de empezar</h3></div><p>Esta app <b>todavía está en desarrollo</b>, así que puede tener algún error. Si encontrás uno, avisanos desde Sugerencias en Configuración.</p><p>Es un proyecto independiente: <b>no tiene relación oficial con ninguna empresa ni kiosco</b>.</p><div class="acts"><button class="btn r" id="dsok">Entendido</button></div>`;modal.classList.add("on");
   $("dsok").onclick=()=>{LS_("adt.disc","1");delete modal.dataset.lock;close();setTimeout(startFlow,300)}}
 const TOUR=[
  {h:"Cargá tus turnos",p:"En Horarios, importá el Excel o agregá tus turnos a mano. Si te llega por mail, tocá el archivo, elegí “Abrir con” y después esta app. Si te cambian algo, lo volvés a cargar y te marca qué cambió.",ill:`<div class="ow"><span>Abrir con</span><b><img class="lg" src="${LOGO()}" alt="">Turnito</b></div><div class="row1" style="margin-top:44px"><div class="env"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><i>XLS</i></div><div class="arr">→</div><div class="mini" style="width:120px"><div class="a"></div><div class="b"></div><div class="a" style="width:55%"></div><div class="b"></div></div></div><div class="addb">+ Agregar</div>`},
  {h:"Mirá tu día en Hoy",p:"Al abrir la app ves en qué kiosco te toca, tu horario y cuánto falta para entrar.",ill:`<div class="msign"><small>Hoy te toca en</small><b>HERMITAGE</b><div class="t">14:00 a 21:00 hs</div><div class="mcd">03:49:54</div></div>`},
  {h:"Marcá tus turnos",p:"Cuando terminás un turno, tocá el tilde y esas horas se suman a tu mes. Las ves en Horas.",ill:`<div class="mrow"><div class="d"><small>vie</small>11</div><div class="m"><b>Hermitage</b><span>14:00 a 21:00 hs</span></div><div class="mchk"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div></div><div class="plus">+7 h</div><div class="tap" style="right:58px;bottom:76px"></div>`},
- {h:"Llegá sin perderte",p:"En Kioscos tenés todas las direcciones. Tocá “Cómo llegar” y se abre el mapa con el recorrido, para que elijas cómo ir.",ill:`<div class="map"></div><div class="pin"><svg viewBox="0 0 24 30"><path d="M12 29s-10-9-10-17a10 10 0 0 1 20 0c0 8-10 17-10 17z" fill="var(--red)"/><circle cx="12" cy="12" r="4" fill="#fff"/></svg></div><div class="gob">➤ Cómo llegar</div>`}];
+ {h:"Llegá sin perderte",p:"En Kioscos tenés todas las direcciones. Tocá “Cómo llegar” y se abre el mapa con el recorrido, para que elijas cómo ir.",ill:`<div class="map"></div><div class="pin"><svg viewBox="0 0 24 30"><path d="M12 29s-10-9-10-17a10 10 0 0 1 20 0c0 8-10 17-10 17z" fill="var(--red)"/><circle cx="12" cy="12" r="4" fill="#fff"/></svg></div><div class="gob">➤ Cómo llegar</div>`},
+ {h:"Botón de emergencia",p:"Si hay un robo u otra emergencia en el kiosco, mantené apretado el ícono rojo 2 segundos, sin sonido. Se abre el teléfono con el 911 marcado: solo falta tocar “Llamar”. Aparece durante tu turno y no les avisa a los supervisores.",ill:`<div class="emill"><div class="emh"><span><img class="lg" src="${LOGO()}" alt="">Turnito</span><span class="emw"><span class="emi">${SIREN}</span></span></div><div class="emst"><div><em>${BELL}</em><b>Apretás 2 segundos</b></div><div><em>${TEL}</em><b>911 ya marcado</b></div></div></div>`}];
+/* a los que ya tenían la app, la pantalla del botón de emergencia les aparece una sola vez */
+function emIntro(){LS_("adt.emt","1");const s=TOUR[TOUR.length-1];
+  sheet.innerHTML=`<div class="tour"><div class="tsk"><b class="nvo">NUEVO</b></div><div class="ill">${s.ill}</div><h3>${s.h}</h3><p>${s.p}</p><div class="acts" style="margin-top:18px"><button class="btn r" id="emOk" type="button">Entendido</button></div></div>`;modal.classList.add("on");slideUp();$("emOk").onclick=close}
 const TOUR_WEB={h:"Lo que no está en la versión web",p:"En iPhone o en el navegador funciona casi todo. Estas cosas solo están en la app de Android:",ill:`<ul class="nolist"><li>🔔 Notificaciones antes de entrar</li><li>⏰ Alarma automática</li><li>🧩 Widget en la pantalla de inicio</li><li>📳 Vibración (en iPhone)</li><li>📧 “Abrir con” desde el mail</li></ul>`};
 function tour(i){const L=AND?TOUR:TOUR.concat([TOUR_WEB]);i=i||0;const s=L[i],n=L.length;modal.dataset.lock="1";
   sheet.innerHTML=`<div class="tour"><div class="tsk"><b>${i+1} de ${n}</b><button type="button" id="tSkip">Saltar</button></div><div class="ill">${s.ill}</div><h3>${s.h}</h3><p>${s.p}</p><div class="dots">${L.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div><div class="acts">${i>0?`<button class="btn o" id="tBack">Atrás</button>`:""}<button class="btn r" id="tNext">${i===n-1?"¡Empezar!":"Siguiente"}</button></div></div>`;
-  modal.classList.add("on");const end=()=>{LS_("adt.tour","1");delete modal.dataset.lock;close()};
+  modal.classList.add("on");const end=()=>{LS_("adt.tour","1");LS_("adt.emt","1");delete modal.dataset.lock;close()};
   $("tSkip").onclick=end;$("tNext").onclick=()=>i===n-1?end():tour(i+1);if(i>0)$("tBack").onclick=()=>tour(i-1)}
 setTimeout(()=>{acctStart().then(()=>{$("splash").classList.add("out");startFlow()})},1600);
 function welcome(){modal.dataset.lock="1";

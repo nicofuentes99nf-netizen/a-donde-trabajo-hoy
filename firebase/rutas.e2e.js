@@ -17,7 +17,7 @@ const init=(user)=>BUNDLE+`;window.__TU=${JSON.stringify(user)};const R=TurnitoF
 const art=new Date(Date.now()-3*36e5),pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
 const today=ymd(art),plus=n=>ymd(new Date(art.getTime()+n*864e5));
-const flags=`localStorage.setItem("adt.disc","1");localStorage.setItem("adt.turnito","1");localStorage.setItem("adt.tour","1");localStorage.setItem("adt.seenv","3.0 prueba");localStorage.setItem("adt.welcomed","1");localStorage.setItem("adt.theme","violeta");localStorage.setItem("adt.mode",${JSON.stringify(process.env.MODE||"light")});`;
+const flags=`localStorage.setItem("adt.disc","1");localStorage.setItem("adt.turnito","1");localStorage.setItem("adt.tour","1");localStorage.setItem("adt.emt","1");localStorage.setItem("adt.seenv","3.0 prueba");localStorage.setItem("adt.welcomed","1");localStorage.setItem("adt.theme","violeta");localStorage.setItem("adt.mode",${JSON.stringify(process.env.MODE||"light")});`;
 const T0=Date.now(),starts={};
 async function page(b,user,name,extra){const o={viewport:{width:400,height:860},geolocation:{latitude:-38.0005,longitude:-57.5465},permissions:['geolocation']};
  if(VIDEO){o.deviceScaleFactor=2;o.recordVideo={dir:VIDEO+'/'+name,size:{width:800,height:1720}}}

@@ -170,9 +170,15 @@ public class MainActivity extends Activity {
     takeDoneIntent(getIntent());
   }
 
+  /* abre el teléfono con el número marcado; llamar lo toca la persona (Android no deja que una app llame sola al 911) */
+  private void dial(Uri u) {
+    try { startActivity(new Intent(Intent.ACTION_DIAL, u)); }
+    catch (Exception e) { Toast.makeText(this, "No pude abrir el teléfono. Llamá al 911 a mano.", Toast.LENGTH_LONG).show(); }
+  }
   private boolean openOutside(Uri u) {
     String sc = u.getScheme();
     if ("file".equals(sc) || "about".equals(sc) || "data".equals(sc) || "blob".equals(sc)) return false;
+    if ("tel".equals(sc)) { dial(u); return true; }
     try { startActivity(new Intent(Intent.ACTION_VIEW, u)); }
     catch (Exception e) { Toast.makeText(this, "No se pudo abrir el enlace", Toast.LENGTH_SHORT).show(); }
     return true;
@@ -306,6 +312,9 @@ public class MainActivity extends Activity {
     }
     @JavascriptInterface public void openUrl(final String url) {
       runOnUiThread(new Runnable() { @Override public void run() { if (url != null && url.startsWith("https://")) openOutside(Uri.parse(url)); } });
+    }
+    @JavascriptInterface public void dial911() {
+      runOnUiThread(new Runnable() { @Override public void run() { dial(Uri.parse("tel:911")); } });
     }
     @JavascriptInterface public void pickContact() {
       runOnUiThread(new Runnable() { @Override public void run() {
