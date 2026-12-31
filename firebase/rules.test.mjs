@@ -136,5 +136,16 @@ await t("Caro avisa que está bien", ok(updateDoc(CE,{ok:NOW})));
 await t("No se borra el mismo día", no(deleteDoc(BE)));
 await t("Caro avisó hace dos días", ok(setDoc(doc(C,"emergencias/e6"),{...EM,at:NOW-2*864e5})));
 await t("Beto borra una vieja", ok(deleteDoc(doc(B,"emergencias/e6"))));
+// kioscos fijos (3.3): un solo documento, solo para admins
+const KF={loteria:JSON.stringify({k:"Loteria",o:"08:00",c:"22:00",d:"12345",emp:["caro"],b:[],ex:{}})};
+await t("Beto (admin) guarda los kioscos fijos", ok(setDoc(doc(B,"fijos/kioscos"),KF,{merge:true})));
+await t("Beto (admin) los lee", ok(getDoc(doc(B,"fijos/kioscos"))));
+await t("Beto saca un kiosco", ok(setDoc(doc(B,"fijos/kioscos"),{loteria:deleteField()},{merge:true})));
+await t("No se crea otro documento en fijos", no(setDoc(doc(B,"fijos/otro"),KF)));
+await t("Los kioscos fijos no se borran enteros", no(deleteDoc(doc(B,"fijos/kioscos"))));
+await t("Caro no lee los kioscos fijos", no(getDoc(doc(C,"fijos/kioscos"))));
+await t("Caro no los cambia", no(setDoc(doc(C,"fijos/kioscos"),KF,{merge:true})));
+await t("Sin cuenta no se leen", no(getDoc(doc(X,"fijos/kioscos"))));
+await t("Caro no se pone un horario fijo sola", no(setDoc(doc(C,"usuarios/caro/datos/turnos"),{a:{"kf-x":{kf:1}}},{merge:true})));
 console.log(`${n-fail}/${n} pruebas pasaron`);
 await env.cleanup(); process.exit(fail?1:0);

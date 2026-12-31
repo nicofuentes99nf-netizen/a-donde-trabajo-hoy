@@ -6,6 +6,7 @@
 - `admin.e2e.js`: prueba con dos cuentas (empleado y admin): turno compartido, pestaña Admin, asignar uno, varios días y por Excel, editar y borrar turnos desde Admin, cartel de asignados y ranking.
 - `rutas.e2e.js`: prueba con dos cuentas de las rutas de flete asignadas: el admin asigna, edita y cancela; el empleado ve el aviso, la ruta se ordena en su celu, marca paradas y el admin ve el avance; las de días pasados se borran solas. Con `VIDEO=carpeta` graba los dos celus.
 - `emergencias.e2e.js`: prueba con un empleado y dos admins del aviso de emergencia a los supervisores. Esa parte está apagada en la app (`EM_SUP`); la prueba usa una copia con `EM_SUP` prendido.
+- `fijos.e2e.js`: prueba de los kioscos fijos con un admin y un empleado: horarios de todas las semanas, huecos, francos y quién cubre, avisos de horarios superpuestos, cambios desde la ficha y dos admins a la vez. Con `SHOTS=carpeta` guarda capturas y con `DARK=1` las hace en oscuro.
 - Las pruebas usan la app de Android; con `URL=http://...` prueban la versión web (por ejemplo `sitio/` servido con `python3 -m http.server`).
 - Los admins se marcan en la consola: colección `admins`, ID del documento = mail en minúsculas.
 
@@ -18,4 +19,5 @@ npx firebase emulators:exec --only firestore,auth --project turnito-e881b "node 
 npx firebase emulators:exec --only firestore,auth --project turnito-e881b "node admin.e2e.js"
 npx firebase emulators:exec --only firestore,auth --project turnito-e881b "node rutas.e2e.js"
 npx firebase emulators:exec --only firestore,auth --project turnito-e881b "node emergencias.e2e.js"
+npx firebase emulators:exec --only firestore,auth --project turnito-e881b "node fijos.e2e.js"
 ```

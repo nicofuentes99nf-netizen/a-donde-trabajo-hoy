@@ -1,6 +1,6 @@
 rules_version = '2';
 // Reglas de la base de Turnito (versión 3.0: cuentas, legajo, perfil, sincronización,
-// turnos compartidos, turnos asignados por admins y ranking del juego; 3.1: rutas de flete asignadas; 3.2.1: emergencias).
+// turnos compartidos, turnos asignados por admins y ranking del juego; 3.1: rutas de flete asignadas; 3.2.1: emergencias; 3.3: kioscos fijos).
 // Pensadas para unos 2000 usuarios en el plan gratis: pocos documentos grandes en vez de muchos chicos.
 // Se copian a mano en Firebase → Firestore Database → Reglas → Publicar.
 service cloud.firestore {
@@ -146,6 +146,13 @@ service cloud.firestore {
       allow update: if (isMe(resource.data.uid) && changed().hasOnly(['ok']) && !('ok' in resource.data) && request.resource.data.ok is int)
         || (isAdmin() && soloMiVisto());
       allow delete: if (isAdmin() || isMe(resource.data.uid)) && resource.data.at < request.time.toMillis() - 86400000;
+    }
+
+    // Kioscos fijos (3.3): un solo documento (fijos/kioscos) con un texto por kiosco: sus empleados fijos y sus
+    // horarios de cada semana. Lo ven y lo cambian solo los admins; a cada empleado le llega en sus propios turnos.
+    match /fijos/{d} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && d == 'kioscos' && request.resource.data.size() <= 200;
     }
 
     // Admins: solo se marcan a mano desde la consola, con el mail como ID del documento.
