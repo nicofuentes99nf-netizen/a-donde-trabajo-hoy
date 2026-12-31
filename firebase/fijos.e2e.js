@@ -42,14 +42,14 @@ const DIA=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"],wd=d=>new Date(d+'T00:00
  const days=async(D)=>{for(let w=0;w<7;w++){const on=await p.evaluate(w=>document.querySelector(`#tD [data-kw="${w}"]`).classList.contains('on'),w);if(on!==D.includes(w))await p.click(`#tD [data-kw="${w}"]`)}};
  const toastT=()=>p.evaluate(()=>document.getElementById('toast').innerText);
  const saved=async()=>{await p.waitForFunction(()=>!document.querySelector('#modal')||!document.querySelector('.modal.on'),null,{timeout:10000}).catch(async()=>console.log('NO GUARDÓ:',await toastT()));await T(500)};
- const add=async(k,emp)=>{await p.click('#kA');await T();await p.fill('#nQ',k.slice(0,5));await T(100);await p.click(`[data-kn="${k}"]`);await time('#nO','08:00');await time('#nC','22:00');await p.click('#nG');await T();await sum(emp)};
+ const add=async(k,emp)=>{await p.fill('#kQ',k.slice(0,5));await T(100);await p.locator('[data-kk]').filter({hasText:new RegExp('^\\s*'+k)}).first().click();await T();await sum(emp)};
  const sum=async emp=>{await p.click('#kS');await T();for(const q of emp){await p.fill('#pQ',q);await T(100);await p.click('#pL .urow')}await p.click('#pG');await T()};
  const turno=async(u,s,e,D)=>{await p.click('#kT');await T();if(!(await p.evaluate(u=>document.querySelector(`[data-ku="${u}"]`).classList.contains('on'),u)))await p.click(`[data-ku="${u}"]`);await time('#tS',s);await time('#tE',e);await days(D);await p.click('#tG');await T(700)};
  const guardar=async d=>{await p.click('#kG');await T();await p.fill('#gD',d);await p.click('#gG');await saved()};
  const ALL=[0,1,2,3,4,5,6];
  await p.evaluate(()=>location.hash='#admin');await p.waitForSelector('#admL .urow');await shot('01-admin');
  check(/Kioscos fijos/.test(await tx('#kfc')),'tarjeta Kioscos fijos en Admin');
- await p.click('#kfc');await T();check(/Todavía no agregaste/.test(await tx('#kL')),'lista vacía');
+ await p.click('#kfc');await T();check(await p.evaluate(()=>document.querySelectorAll('#kL [data-kk]').length)>=100,'al entrar ya están todos los kioscos');await shot('01b-lista');await p.click('[data-kk]:has(b:text-is("Sacoa"))');await T();await p.click('#kB');await T();check(await p.isVisible('#kQ'),'mirar un kiosco vacío y volver no pide guardar');
  // 1. kiosco nuevo, empleados por legajo, turnos y guardar
  await add('Loteria',['1820','1751']);check((await tx('.kfe')).includes('Carla'),'empleados buscados por legajo');
  await turno(cu,'08:00','15:00',ALL);check(/Sacoa/.test(await tx('.kfcmp')),'avisa del turno suelto que se había cargado ella');await p.click('[data-kr="u"]');await p.click('#kcG');await T();check((await p.$$('.kfgp')).length===7,'quedan 7 huecos a la tarde');await shot('02-hueco');
@@ -87,7 +87,7 @@ const DIA=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"],wd=d=>new Date(d+'T00:00
  await guardar(plus(3));k=await KD();c=await TD(cu);const old=k.Loteria.b.find(x=>x.i===bc.i),nw=k.Loteria.b.find(x=>x.u===cu&&!x.t);check(old.t===plus(2)&&nw&&nw.d==='3450'&&nw.f===plus(3),'en Loteria queda miércoles, jueves, viernes y domingo ('+(nw&&nw.d)+')');
  await E.p.waitForTimeout(1200);const L=await E.p.evaluate(()=>__adtT.shifts.map(s=>({d:s.date,k:s.kiosk,s:s.start})));let mal=0;for(let i=0;i<=40;i++){const d=plus(i),x=L.filter(s=>s.d===d),pe=i>=3&&[1,2,6].includes(wd(d));if(x.length!==1||x[0].k!==(pe?'Peatonal':'Loteria'))mal++}check(!mal,'Carla: cada día en el kiosco que va, uno solo ('+mal+' mal)');
  check(/Cambió tu horario fijo/.test(await et('#bans')),'aviso de cambio: '+(await et('#bans')).replace(/\n/g,' '));
- await p.click('#kB');await T();check(/Loteria[\s\S]*Horas sin cubrir: lun, mar y sáb/i.test(await tx('#kL')),'Loteria muestra las horas sin cubrir');await shot('09-lista');await p.fill('#kQ','peat');await T(100);check((await p.$$('.kfk')).length===1,'buscador de kioscos');await p.fill('#kQ','');await T(100);
+ await p.click('#kB');await T();await p.fill('#kQ','');await T(100);check(/Loteria[\s\S]*Horas sin cubrir: lun, mar y sáb/i.test(await tx('#kL')),'Loteria muestra las horas sin cubrir');await shot('09-lista');await p.fill('#kQ','peat');await T(100);check((await p.$$('.kfk')).length===1,'buscador de kioscos');await p.fill('#kQ','');await T(100);
  // 5. borrar un turno del horario fijo desde la ficha queda anotado en el kiosco
  await p.click('#kB');await T();await p.click('[data-u="nah"]');await T(1200);const dn=await p.evaluate(()=>document.querySelectorAll('[data-aed]')[3].dataset.aed);await p.click(`[data-aed="${dn}"]`);await T();await p.click('#aeDel');await T();await p.click('#ny');await saved();
  k=await KD();const fd=dn.slice(-10);check(k.Loteria.ex[fd]&&k.Loteria.ex[fd].some(x=>x.b===bn.i&&x.w===null),'borrado desde la ficha: aparece el hueco en el kiosco');check((await p.$$(`[data-aed="${dn}"]`)).length===0,'y sale de su lista');
@@ -101,6 +101,6 @@ const DIA=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"],wd=d=>new Date(d+'T00:00
  // atrás con cambios sin guardar
  await turno('m1','22:00','23:00',[1]).catch(()=>{});await p.evaluate(()=>__back());await T();check(/Salir sin guardar/.test(await tx('#sheet')),'atrás avisa si hay cambios sin guardar');await p.click('#ny');await T();
  // 8. quitar el kiosco
- await p.click('[data-kk]:has-text("Sacoa")');await T();await p.click('#kE');await T();await p.click('#nZ');await T();await p.click('#ny');await saved();k=await KD();check(!k.Sacoa&&(await TD('m1')).a[Object.keys((await TD('m1')).a)[0]].mapValue.fields.to.stringValue===today,'kiosco quitado: el horario termina hoy');
+ await p.click('[data-kk]:has-text("Sacoa")');await T();await p.click('#kE');await T();await p.click('#nZ');await T();await p.click('#ny');await saved();k=await KD();check(!k.Sacoa&&(await TD('m1')).a[Object.keys((await TD('m1')).a)[0]].mapValue.fields.to.stringValue===today,'kiosco vaciado: el horario termina hoy');
  // 9. sin permiso no se cae nada
  console.log(fails?fails+' FALLAS':'TODO OK');await b.close();process.exit(fails?1:0)})().catch(e=>{console.log('ERROR',String(e.stack||e).replace(/Call log[\s\S]*?\n\n/,'').slice(0,500));process.exit(1)});

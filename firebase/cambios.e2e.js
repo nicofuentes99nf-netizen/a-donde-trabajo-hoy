@@ -68,4 +68,13 @@ const KD=async()=>{const f=(await get('fijos/kioscos')).fields||{},o={};for(cons
  // y Nahuel se lo devuelve
  await card(n,'APROBADO');await n.click('#cxY');await T(n,900);await n.evaluate(()=>location.hash='#horarios');await T(n);await n.click('#bSwap');await T(n);await n.click(`[data-cxs="kc-bb1-${d5}"]`);await n.click('#cxG');await n.waitForSelector('[data-cxu]');await n.click(`[data-cxu="${cu}"]`);await n.click('#cxG');await card(c,'SOLICITUD');await c.click('#cxY');await T(p,1000);await p.click('[data-cxa]');await T(p,1800);
  sc=(await SHF(c)).filter(s=>s.d===d5);sn=(await SHF(n)).filter(s=>s.d===d5);check(sc.length===1&&sc[0].k==='Loteria'&&sn.length===0,'se lo devuelve y queda como al principio');for(const x of[c,n]){await card(x,'APROBADO');await x.click('#cxY');await T(x,700)}
+ // 6. turnos que cargó uno mismo: dos el mismo día y uno de su horario fijo
+ const d7=plus(7),d8=plus(8),own=(x,id,d,k,s,e)=>x.evaluate(z=>__adtT.putShift(z),{id,date:d,kiosk:k,start:s,end:e});
+ await own(c,"c1",d7,"Aldrey","08:00","12:00");await own(c,"c2",d7,"Sacoa","18:00","22:00");await own(n,"n1",d7,"Peatonal","13:00","17:00");
+ const pide=async id=>{await c.evaluate(()=>location.hash='#horarios');await T(c);await c.click('#bSwap');await T(c);await c.click(`[data-cxs="${id}"]`);await c.click('#cxG');await c.waitForSelector('[data-cxu]');await c.click(`[data-cxu="${nu}"]`);await c.click('#cxG');await card(n,'SOLICITUD');await n.click('#cxY');await T(p,1000);await p.click('[data-cxa]');await T(p,1800);await card(c,'APROBADO');await c.click('#cxY');await card(n,'APROBADO');await n.click('#cxY');await T(c,1500)};
+ const dd=async(x,d)=>(await SHF(x)).filter(s=>s.d===d).map(s=>s.k+' '+s.s).sort().join(', ');
+ await T(c,4000);
+ await pide("c1");check(await dd(c,d7)==='Peatonal 13:00, Sacoa 18:00'&&await dd(n,d7)==='Aldrey 08:00','turno cargado por uno mismo: se cruza y no pierde el otro de ese día ('+await dd(c,d7)+' / '+await dd(n,d7)+')');
+ await c.evaluate(([d,w])=>{__adtT.S.fixed={on:true,kiosk:"Aldrey",since:d,days:{[w]:{on:true,start:"15:00",end:"23:00"}},skip:[]};__adtResume()},[d8,wd(d8)]);await T(c,2500);
+ check(await dd(c,d8)==='Aldrey 15:00','tiene su horario fijo propio ese día');await pide("fx-"+d8);await c.evaluate(()=>__adtResume());await T(c,800);check(await dd(c,d8)===''&&await dd(n,d8)==='Aldrey 15:00','un día de su horario fijo propio: queda libre y no se vuelve a cargar solo ('+await dd(c,d8)+' / '+await dd(n,d8)+')');
  console.log(fails?fails+' FALLAS':'TODO OK');await b.close();process.exit(fails?1:0)})().catch(e=>{console.log('ERROR',String(e.stack||e).replace(/Call log[\s\S]*?\n\n/,'').slice(0,500));process.exit(1)});

@@ -274,7 +274,7 @@ nav.tabs a.on{color:var(--tint)}
 .hello{margin:-6px 0 12px;font:600 20px "Barlow Condensed",sans-serif;color:var(--tint)}
 /* 3.2: encabezado fijo en todas las pestañas y botón de emergencia */
 html{scroll-padding-top:calc(var(--sbh,0px) + 104px)}
-#hd{position:sticky;top:0;z-index:30;background:var(--bg);margin:calc(-16px - var(--sbh,0px)) -16px 14px;padding:calc(14px + var(--sbh,0px)) 16px 9px;border-bottom:1px solid var(--line)}
+#hd{position:sticky;top:0;z-index:30;background:var(--bg);margin:calc(-16px - var(--sbh,0px)) -16px 14px;padding:calc(14px + var(--sbh,0px)) 16px 9px;border-bottom:1px solid var(--line);box-shadow:0 -48px 0 var(--bg)}
 #hd .top{margin:0;min-height:46px}#hd .r2{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:7px}
 #hd .hello{margin:0}#today{margin-left:auto;color:var(--mut);font-size:14px;white-space:nowrap}
 .emi{display:grid;place-items:center;flex:none;width:48px;height:46px;padding:0;border:0;border-radius:14px;background:#c81e2b;color:#fff;box-shadow:0 3px 0 #8f111c;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -851,6 +851,7 @@ nav.tabs.six a svg{width:22px;height:22px}
 .cxr .ln{display:flex;align-items:center;gap:10px;padding:7px 0}.cxr .ln+.ln{border-top:1px solid var(--line)}.cxr .uav{width:38px;height:38px;font-size:17px}.cxr .tx{flex:1;min-width:0;font-size:15px}.cxr .tx b{display:block;font-size:16px}.cxr .tx span{color:var(--mut)}.cxr .tx em{font-style:normal;font-weight:700}
 .cxr .acts{display:flex;gap:10px;margin-top:10px}.cxr .acts .btn{flex:1;min-height:46px}.cxr .ok2{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--fr);font-weight:700;margin-top:4px}.dark .cxr .ok2{color:#4ade80}.cxr .ok2 svg{width:18px;height:18px}
 nav.tabs a[data-v=admin]{position:relative}.cxt{position:absolute;top:3px;left:calc(50% + 7px);background:#dc2626;color:#fff;font:700 11px/17px Barlow,sans-serif;font-style:normal;min-width:17px;height:17px;border-radius:9px;text-align:center;padding:0 4px;box-sizing:border-box}
+.kfct{color:var(--mut);font:600 16px Barlow,sans-serif}#kL .kfl{margin:0 0 18px}
 </style>
 <script>
 (function(){var r=document.documentElement;try{var sb=window.Android&&Android.statusBarHeight?Android.statusBarHeight():0;if(sb>0)r.style.setProperty("--sbh",sb+"px")}catch(e){}function g(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
@@ -2438,14 +2439,15 @@ const kDays=(d,id)=>`<div class="kfd" id="${id}">${ORDW.map(w=>`<button type="bu
 const kDis=(id,on)=>{const b=$(id);b.disabled=!on;b.style.opacity=on?"":".45"};
 function kfCard(){const s=$("admS");if(!s||!USERS||$("kfc"))return;s.insertAdjacentHTML("afterend",`<button type="button" class="kfc" id="kfc" data-nbk="adm-fijos"><span class="ki">${SHOP}</span><span class="kx"><b>Kioscos fijos</b><small id="kfcS"></small></span>${KCAR}${nbHTML("adm-fijos")}</button>`);
   $("kfc").onclick=()=>{if(!FJ){toast("No se pudieron cargar los kioscos fijos. Probá de nuevo en un rato.");loadUsers(true).then(()=>renderAdmin(true));return}admY=window.scrollY;kfV="list";kfQ="";kfPaint();window.scrollTo(0,0)}}
-function kfCardTxt(){const e=$("kfcS");if(!e)return;const L=fjL(),g=L.filter(k=>kGapD(k)).length;e.textContent=!L.length?"Cargá todo el kiosco junto":plural(L.length,"kiosco","kioscos")+(g?" · "+g+" con horas sin cubrir":"")}
+function kfCardTxt(){const e=$("kfcS");if(!e)return;const L=fjL().filter(kHas),g=L.filter(k=>kGapD(k)).length;e.textContent=!L.length?"Cargá todo el kiosco junto":plural(L.length,"kiosco con empleados","kioscos con empleados")+(g?" · "+g+" con horas sin cubrir":"")}
 const kDirty=()=>!!KD&&JSON.stringify(kPlan(KD))!==KD.p0;
 const kPlan=K=>({o:K.o,c:K.c,d:K.d,emp:K.emp,b:kOpen(K).map(b=>[b.i,b.u,b.s,b.e,b.d])});
-function kfOpen(key){const K=JSON.parse(JSON.stringify(FJ[key]));KD={...K,key,base:JSON.stringify(FJ[key]),mv:[],rm:[]};KD.p0=JSON.stringify(kPlan(KD));kfV=key;kfMode="w";kfMon=kMonday(todayStr());kfPaint();window.scrollTo(0,0)}
+/* un kiosco que todavía no tiene nada guardado se abre vacío, de 8 a 22 todos los días */
+function kfOpen(key){if(FJ[key])KD={...JSON.parse(JSON.stringify(FJ[key])),key,base:JSON.stringify(FJ[key]),mv:[],rm:[]};else{const x=KIOS.find(k=>kkey(k.n)===key);if(!x)return;KD={k:x.n,o:"08:00",c:"22:00",d:"1234560",emp:[],b:[],ex:{},key,neu:true,base:"",mv:[],rm:[]}}KD.p0=JSON.stringify(kPlan(KD));kfV=key;kfMode="w";kfMon=kMonday(todayStr());kfPaint();window.scrollTo(0,0)}
 const kMonday=d=>addDays(d,-((pd(d).getUTCDay()+6)%7));
 function kfLeave(ok){if(!kDirty())return ok();openSheet(`<h3>¿Salir sin guardar?</h3><p>Los cambios de ${esc(KD.k)} todavía no se guardaron.</p><div class="acts"><button class="btn o" id="nc" type="button">Seguir editando</button><button class="btn danger" id="ny" type="button">Salir sin guardar</button></div>`);$("nc").onclick=close;$("ny").onclick=()=>{close();ok()}}
 /* atrás: del kiosco a la lista y de la lista a Admin */
-function kfBack(){if(!kfV)return false;if(kfV==="list"){kfV=null;renderAdmin();window.scrollTo(0,admY)}else kfLeave(()=>{KD=null;kfV="list";kfPaint();window.scrollTo(0,0)});return true}
+function kfBack(){if(!kfV)return false;if(kfV==="list"){kfV=null;renderAdmin();window.scrollTo(0,admY)}else kfLeave(()=>{KD=null;kfV="list";kfPaint();window.scrollTo(0,kfTop)});return true}
 function kfPaint(){const v=$("v-admin");if(!v)return;if(kfV==="list")return kfList(v);const K=KD,D=kfMode==="d",[O,C]=kOC(K),span=C-O,pc=m=>(m-O)/span*100,t=todayStr(),L=kOpen(K),g=kGapD(K),dirty=kDirty(),y=window.scrollY;
   const row=(w,i)=>{const date=D?addDays(kfMon,i):null,cl=!String(K.d).includes(w),E=kEnts(K,w,date).filter(e=>e.u),G=D&&date<t?[]:kGaps(K,w,date),ln=[],H=42;E.forEach(e=>{let l=ln.findIndex(z=>z<=e.s);if(l<0){l=ln.length;ln.push(0)}ln[l]=e.e;e.l=l});
     const pos=(s,e,l)=>`left:calc(${pc(s)}% + 1px);width:calc(${(e-s)/span*100}% - 2px);top:${l*H}px;height:${H}px`;
@@ -2459,7 +2461,7 @@ function kfPaint(){const v=$("v-admin");if(!v)return;if(kfV==="list")return kfLi
   ${D?`<div class="kfwn"><button type="button" class="iconb" id="kP" style="transform:rotate(180deg)" aria-label="Semana anterior" ${kfMon<=t?"disabled":""}>${KCAR}</button><b>${(a=>a[0]+" al "+a[1])([pd(kfMon).getUTCDate()+(pd(kfMon).getUTCMonth()===pd(addDays(kfMon,6)).getUTCMonth()?"":" de "+MESL[pd(kfMon).getUTCMonth()]),pd(addDays(kfMon,6)).getUTCDate()+" de "+MESL[pd(addDays(kfMon,6)).getUTCMonth()]])}</b><button type="button" class="iconb" id="kN" aria-label="Semana siguiente">${KCAR}</button></div>`:""}
   <div class="kftl"><div class="kftk">${tk.map(m=>`<i style="left:${pc(m)}%">${hShort(kT(m))}</i>`).join("")}</div>${ORDW.map(row).join("")}</div>
   ${D?`<p class="note">Tocá un turno para dar un franco o cambiar el horario solo ese día.</p>`:(g?`<div class="kfi">${KWAR}<span>Horas sin cubrir: ${kfDl(g).toLowerCase()}. Tocá el hueco para completarlo.</span></div>`:`<div class="kfi ok">${CHK2}<span>La semana está cubierta de ${rng(K.o,K.c)}.</span></div>`)+`<button type="button" class="btn r kfull" id="kG" ${dirty?"":"disabled"}>${dirty?"Guardar horarios":"Horarios guardados"}</button>`}`
-  :`<p class="empty">Sumá a los que trabajan siempre acá para repartir los turnos.</p>${dirty?`<button type="button" class="btn r kfull" id="kG">Guardar</button>`:""}`}`;
+  :`<p class="empty">Sumá a los que trabajan siempre acá para repartir los turnos.${K.neu?" Si abre en otro horario, cambialo con el lápiz.":""}</p>${dirty?`<button type="button" class="btn r kfull" id="kG">Guardar</button>`:""}`}`;
   kfLast=null;const on=(id,f)=>{if($(id))$(id).onclick=f};on("kB",kfBack);on("kE",kfEdit);on("kS",kfPeople);on("kT",()=>kfShift({}));on("kG",kfSave);on("kP",()=>{kfMon=addDays(kfMon,-7);kfPaint()});on("kN",()=>{kfMon=addDays(kfMon,7);kfPaint()});
   v.querySelectorAll("[data-ke]").forEach(b=>b.onclick=()=>kfEmp(b.dataset.ke));
   v.querySelectorAll("[data-km]").forEach(b=>b.onclick=()=>{if(b.dataset.km==="d"&&kDirty()){toast("Primero guardá los horarios");return}kfMode=b.dataset.km;kfPaint()});
@@ -2468,24 +2470,23 @@ function kfPaint(){const v=$("v-admin");if(!v)return;if(kfV==="list")return kfLi
     if(!D){kfShift({s:kT(s),e:kT(e),d:kfD(ORDW.filter(x=>kGaps(K,x).some(z=>z[0]===s&&z[1]===e)))});return}
     const x=kEnts(K,w,b.dataset.kdt).find(z=>!z.u&&z.s<e&&z.e>s);if(x)kfDayOpen(x.b,x.date);else toast("Este hueco es de todas las semanas. Completalo desde “Todas las semanas”.")});
   window.scrollTo(0,y)}
-function kfList(v){v.innerHTML=`<button type="button" class="btn o back" id="kB">‹ Volver</button><div class="kfh"><h1>Kioscos fijos</h1><button type="button" class="btn r" id="kA">+ Agregar</button></div>${kSb("kQ","Buscar kiosco por nombre…",kfQ)}<ul class="kfl" id="kL"></ul>`;
-  const P=()=>{const q=kfQ.trim(),A=fjL(),L=A.filter(k=>!q||norm(k.k).includes(norm(q)));
-    $("kL").innerHTML=L.map(k=>{const g=kGapD(k);return`<li><button type="button" class="kfk" data-kk="${k.key}"><span class="a"><span><b>${kHl(k.k,q)}</b><small>${rng(k.o,k.c)} hs · ${plural(k.emp.length,"fijo","fijos")}</small></span><span class="kfav">${k.emp.slice(0,5).map(kAv).join("")}</span></span><span class="kfw7">${ORDW.map(w=>`<span class="${g.includes(w)?"g":""}">${DCORTO[w].charAt(0)}</span>`).join("")}</span>${g?`<span class="kfst g">${KWAR}Horas sin cubrir: ${kfDl(g).toLowerCase()}</span>`:`<span class="kfst">${CHK2}Semana cubierta</span>`}</button></li>`}).join("")||`<li class="empty">${A.length?"No hay kioscos con ese nombre.":"Todavía no agregaste ningún kiosco."}</li>`;
-    $("kL").querySelectorAll("[data-kk]").forEach(b=>b.onclick=()=>kfOpen(b.dataset.kk))};
-  $("kQ").oninput=e=>{kfQ=e.target.value;P()};P();$("kB").onclick=kfBack;$("kA").onclick=kfNew}
+const kHas=k=>!k.neu&&(k.emp.length>0||kOpen(k).length>0);
+/* todos los kioscos de la app: primero los que ya tienen empleados y después el resto */
+const kfAll=()=>{const A=fjL(),h=new Set(A.map(k=>k.key));return A.concat(KIOS.filter(x=>!h.has(kkey(x.n))).map(x=>({key:kkey(x.n),k:x.n,neu:true})).sort((a,b)=>a.k.localeCompare(b.k,"es",{numeric:true})))};
+function kfList(v){v.innerHTML=`<button type="button" class="btn o back" id="kB">‹ Volver</button><div class="kfh"><h1>Kioscos fijos</h1></div>${kSb("kQ","Buscar kiosco por nombre…",kfQ)}<div id="kL"></div>`;
+  const row=(k,q)=>{if(!kHas(k))return`<li><button type="button" class="urow" data-kk="${k.key}"><span class="kfpin">${SHOP}</span><span class="ui"><span class="un"><b>${kHl(k.k,q)}</b></span><span class="us">${esc((kio(k.k)||{}).a||"")}</span></span>${KCAR}</button></li>`;
+    const g=kGapD(k);return`<li><button type="button" class="kfk" data-kk="${k.key}"><span class="a"><span><b>${kHl(k.k,q)}</b><small>${rng(k.o,k.c)} hs · ${plural(k.emp.length,"fijo","fijos")}</small></span><span class="kfav">${k.emp.slice(0,5).map(kAv).join("")}</span></span><span class="kfw7">${ORDW.map(w=>`<span class="${g.includes(w)?"g":""}">${DCORTO[w].charAt(0)}</span>`).join("")}</span>${g?`<span class="kfst g">${KWAR}Horas sin cubrir: ${kfDl(g).toLowerCase()}</span>`:`<span class="kfst">${CHK2}Semana cubierta</span>`}</button></li>`};
+  const P=()=>{const q=kfQ.trim(),L=kfAll().filter(k=>!q||norm(k.k).includes(norm(q))),G=[["Con empleados",L.filter(kHas)],["Sin empleados todavía",L.filter(k=>!kHas(k)).sort((a,b)=>a.k.localeCompare(b.k,"es"))]].filter(x=>x[1].length);
+    $("kL").innerHTML=G.map(([t,X])=>`<h2 class="sh2">${t} <small class="kfct">${X.length}</small></h2><ul class="${!kHas(X[0])?"kfp":"kfl"}">${X.map(k=>row(k,q)).join("")}</ul>`).join("")||`<p class="empty">No hay kioscos con ese nombre.</p>`;
+    $("kL").querySelectorAll("[data-kk]").forEach(b=>b.onclick=()=>{kfTop=window.scrollY;kfOpen(b.dataset.kk)})};
+  $("kQ").oninput=e=>{kfQ=e.target.value;P()};P();$("kB").onclick=kfBack}
 function kOcF(K){return`<div class="two"><label>Abre<input type="time" id="nO" value="${esc(K.o)}"></label><label>Cierra<input type="time" id="nC" value="${esc(K.c)}"></label></div><div><p class="kflb">¿Qué días abre?</p>${kDays(K.d,"nD")}</div>`}
 function kOcW(){const D=$("nD");D.onclick=e=>{const b=e.target.closest("[data-kw]");if(b){b.classList.toggle("on");b.setAttribute("aria-pressed",b.classList.contains("on"))}}}
 function kOcR(){const o=$("nO").value,c=$("nC").value,d=[...$("nD").querySelectorAll(".on")].map(b=>+b.dataset.kw);if(!o||!c){toast("Completá el horario");return null}if(!d.length){toast("Marcá al menos un día");return null}return{o,c,d:kfD(d)}}
-function kfNew(){openSheet(`<h3>Agregar kiosco</h3><div id="nW"></div>`);
-  const A=()=>{$("nW").innerHTML=`<p class="kflb">¿Qué kiosco?</p>${kSb("nQ","Buscar por nombre…")}<ul class="kfp kfscr" id="nL"></ul><div class="acts"><button class="btn o" type="button" id="nX">Cancelar</button></div>`;$("nX").onclick=close;
-    const P=()=>{const q=$("nQ").value.trim();$("nL").innerHTML=KIOS.filter(x=>!q||norm(x.n).includes(norm(q))).map(x=>{const y=!!FJ[kkey(x.n)];return`<li><button type="button" class="urow" data-kn="${esc(x.n)}" ${y?"disabled":""}><span class="kfpin">${SHOP}</span><span class="ui"><span class="un"><b>${kHl(x.n,q)}</b></span><span class="us">${y?"Ya está en la lista":esc(x.a)}</span></span>${KCAR}</button></li>`}).join("")||`<li class="empty">No hay kioscos con ese nombre.</li>`;
-      $("nL").querySelectorAll("[data-kn]").forEach(b=>b.onclick=()=>Z(b.dataset.kn))};$("nQ").oninput=P;P()};
-  const Z=n=>{$("nW").innerHTML=`<div class="kfchz"><span class="kfpin">${SHOP}</span><div><b>${esc(n)}</b><small>${esc(kio(n).a)}</small></div><button type="button" class="xlk" id="nR">Cambiar</button></div><div class="f">${kOcF({o:"08:00",c:"22:00",d:"1234560"})}</div><div class="acts"><button class="btn o" type="button" id="nX">Cancelar</button><button class="btn r" type="button" id="nG">Agregar kiosco</button></div>`;
-    kOcW();$("nR").onclick=A;$("nX").onclick=close;$("nG").onclick=()=>{const r=kOcR();if(!r)return;KD={k:n,...r,emp:[],b:[],ex:{},key:kkey(n),neu:true,base:"",p0:"",mv:[],rm:[]};kfV=KD.key;kfMode="w";kfMon=kMonday(todayStr());close();kfPaint();window.scrollTo(0,0)}};A()}
-function kfEdit(){const K=KD;openSheet(`<h3>Editar kiosco</h3><p class="sub">${esc(K.k)}</p><div class="f">${kOcF(K)}</div><div class="acts">${K.neu?"":`<button class="btn danger" type="button" id="nZ">Quitar</button>`}<button class="btn o" type="button" id="nX">Cancelar</button><button class="btn r" type="button" id="nG">Listo</button></div>`);kOcW();
+function kfEdit(){const K=KD;openSheet(`<h3>Editar kiosco</h3><p class="sub">${esc(K.k)}</p><div class="f">${kOcF(K)}</div><div class="acts">${K.neu?"":`<button class="btn danger" type="button" id="nZ">Vaciar</button>`}<button class="btn o" type="button" id="nX">Cancelar</button><button class="btn r" type="button" id="nG">Listo</button></div>`);kOcW();
   $("nX").onclick=close;$("nG").onclick=()=>{const r=kOcR();if(!r)return;Object.assign(K,r);close();kfPaint()};
-  if($("nZ"))$("nZ").onclick=()=>{openSheet(`<h3>¿Quitar ${esc(K.k)} de la lista?</h3><p>Desde mañana, sus empleados dejan de tener horario fijo acá. Los turnos que ya pasaron quedan guardados.</p><div class="acts"><button class="btn o" id="nc" type="button">Cancelar</button><button class="btn danger" id="ny" type="button">Quitar kiosco</button></div>`);$("nc").onclick=close;
-    $("ny").onclick=()=>kRun("ny",async()=>{const M=await kFresh(K);if(!M)return;const U=kUps(),S=addDays(todayStr(),1),X=M[K.key];kOpen(X).slice().forEach(b=>kClose(X,b,S,U));delete M[K.key];await kCommit(U,M,[K.key]);close();KD=null;kfV="list";kfPaint();window.scrollTo(0,0);toast("Kiosco quitado")})}}
+  if($("nZ"))$("nZ").onclick=()=>{openSheet(`<h3>¿Vaciar ${esc(K.k)}?</h3><p>Desde mañana, sus empleados dejan de tener horario fijo acá. Los turnos que ya pasaron quedan guardados.</p><div class="acts"><button class="btn o" id="nc" type="button">Cancelar</button><button class="btn danger" id="ny" type="button">Vaciar kiosco</button></div>`);$("nc").onclick=close;
+    $("ny").onclick=()=>kRun("ny",async()=>{const M=await kFresh(K);if(!M)return;const U=kUps(),S=addDays(todayStr(),1),X=M[K.key];kOpen(X).slice().forEach(b=>kClose(X,b,S,U));delete M[K.key];await kCommit(U,M,[K.key]);close();KD=null;kfV="list";kfPaint();window.scrollTo(0,0);toast("Kiosco vaciado")})}}
 /* botón que guarda: se bloquea mientras tanto y avisa si falla */
 async function kRun(id,fn){const b=$(id),tx=b.textContent;b.disabled=true;b.textContent="Guardando…";try{await fn()}catch(e){console.warn(e);toast(asgErr(e))}if(b.isConnected){b.disabled=false;b.textContent=tx}}
 /* vuelve a leer los kioscos antes de guardar; si otro admin cambió este, no se pisa */
@@ -2587,7 +2588,7 @@ function semSync(){if(!CL||!ME||!syncReady)return;const Z=CL.fb.F,d=CL.fb.db,m0=
   for(const m of Object.keys(SEW)){if(m in nw)continue;if(m<=addDays(m0,-14)){Z.deleteDoc(Z.doc(d,"semanas",m)).catch(()=>{});continue}
     if(m>=m0&&ADM){bt.set(Z.doc(d,"semanas",m),{[ME.uid]:Z.deleteField()},{merge:true});n++}else if(m<m0)nw[m]=SEW[m]}
   const ok=()=>{SEW=nw;LS_("adt.sem",JSON.stringify(nw))};if(n)bt.commit().then(ok).catch(e=>console.warn(e));else ok()}
-async function semGet(m){const c=SEMC[m];if(c&&Date.now()-c.at<18e4)return c.L;const x=await withTO(FBX.F.getDoc(FBX.F.doc(FBX.db,"semanas",m))),D=x.exists()?x.data():{};
+async function semGet(m){const c=SEMC[m];if(c&&Date.now()-c.at<1e4)return c.L;const x=await withTO(FBX.F.getDoc(FBX.F.doc(FBX.db,"semanas",m))),D=x.exists()?x.data():{};
   const L=Object.keys(D).filter(u=>D[u]&&D[u].n&&u!==ME.uid).map(u=>{const h=String(D[u].h||""),S=[];if(h)h.split(";").forEach((t,i)=>t&&t.split("~").forEach(z=>{const[k,s,e]=z.split("|");if(k&&s&&e)S.push({date:addDays(m,i),kiosk:k,start:s,end:e})}));return{uid:u,nombre:D[u].n,legajo:D[u].l,S,none:!h}}).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),"es"));
   SEMC[m]={at:Date.now(),L};return L}
 /* escucha los pedidos en los que participa */
@@ -2627,9 +2628,9 @@ document.addEventListener("click",e=>{const v=e.target.closest("[data-cxv]"),k=e
   $("nc").onclick=close;$("ny").onclick=()=>cxRun("ny","Cancelando…",async()=>{await withTO(yo?FBX.F.deleteDoc(cxRef(c.id)):FBX.F.updateDoc(cxRef(c.id),{st:"no"}));close();toast("Cambio cancelado")})});
 async function cxRun(id,w,fn){const b=$(id),tx=b.textContent;b.disabled=true;b.textContent=w;try{await fn()}catch(e){console.warn(e);toast(e&&e.code==="permission-denied"?"No se pudo: el pedido ya cambió. Fijate cómo quedó.":asgErr(e))}if(b.isConnected){b.disabled=false;b.textContent=tx}}
 /* pedir un cambio: primero el turno y después el compañero */
-function cxNew(){const now=Date.now(),lim=cxLim(),L=sorted().filter(s=>s.asg&&!s.extra&&!s.done&&s.st>now&&s.date<=lim&&!cxPend(s));let sel=null,who=null,q="",cid=newId();
-  if(!L.length){openSheet(`<h3>Cambiar turno</h3><p>No tenés turnos asignados para cambiar en las próximas semanas. Solo se cambian los que te asignó un supervisor.</p><div class="acts"><button class="btn r" id="nc" type="button">Entendido</button></div>`);$("nc").onclick=close;return}
-  const one=()=>{sheet.innerHTML=`<h3>Cambiar turno</h3><p class="cxst"><b>Paso 1 de 2</b> · ¿Qué turno querés cambiar?</p><ul class="kfp cxk kfscr">${L.map(s=>{const d=pd(s.date);return`<li><button type="button" class="row${sel===s?" sel":""}" data-cxs="${esc(s.id)}"><span class="d"><small>${DIAS[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b><small>${MES[d.getUTCMonth()]}</small></span><span class="m"><b>${esc(kn(s))}</b><span>${esc(hrs(s))}</span></span><i class="cxo"></i></button></li>`}).join("")}</ul><p class="note">Solo aparecen los turnos que ya tenés asignados.</p><div class="acts"><button class="btn o" type="button" id="cxX">Cancelar</button><button class="btn r" type="button" id="cxG">Siguiente</button></div>`;
+function cxNew(){const now=Date.now(),lim=cxLim(),L=sorted().filter(s=>!s.extra&&!s.done&&s.st>now&&s.date<=lim&&!cxPend(s));let sel=null,who=null,q="",cid=newId();
+  if(!L.length){openSheet(`<h3>Cambiar turno</h3><p>No tenés turnos para cambiar en las próximas semanas. Cargá tus horarios y probá de nuevo.</p><div class="acts"><button class="btn r" id="nc" type="button">Entendido</button></div>`);$("nc").onclick=close;return}
+  const one=()=>{sheet.innerHTML=`<h3>Cambiar turno</h3><p class="cxst"><b>Paso 1 de 2</b> · ¿Qué turno querés cambiar?</p><ul class="kfp cxk kfscr">${L.map(s=>{const d=pd(s.date);return`<li><button type="button" class="row${sel===s?" sel":""}" data-cxs="${esc(s.id)}"><span class="d"><small>${DIAS[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b><small>${MES[d.getUTCMonth()]}</small></span><span class="m"><b>${esc(kn(s))}</b><span>${esc(hrs(s))}</span></span><i class="cxo"></i></button></li>`}).join("")}</ul><p class="note">Aparecen tus turnos de esta semana y las 3 que siguen.</p><div class="acts"><button class="btn o" type="button" id="cxX">Cancelar</button><button class="btn r" type="button" id="cxG">Siguiente</button></div>`;
     kDis("cxG",!!sel);sheet.querySelectorAll("[data-cxs]").forEach(b=>b.onclick=()=>{sel=L.find(s=>s.id===b.dataset.cxs);sheet.querySelectorAll(".row.sel").forEach(z=>z.classList.remove("sel"));b.classList.add("sel");kDis("cxG",true)});$("cxX").onclick=close;$("cxG").onclick=()=>{who=null;q="";two()}};
   const two=async()=>{const s=sel,d=pd(s.date),mio={k:kn(s),s:s.start,e:s.end},rest=shifts.filter(x=>x.id!==s.id&&!x.extra),ini={uid:ME.uid,nombre:ME.nombre};let C=null;
     const inf=u=>{const D=u.S.filter(x=>x.date===s.date),x=D[0],t=x&&{k:x.kiosk,s:x.start,e:x.end};
@@ -2667,7 +2668,9 @@ async function cxApply(c){await loadUsers();const uA=kU(c.de),uB=kU(c.pa),nA=fna
   const give=(s,fu,tu)=>{const m=s.asg&&KID.exec(s.id),f=m&&kFind(M,m[2]);if(s.asg)kfOut(M,keys,U.of(fu).a,s,{w:tu,s:s.start,e:s.end});else U.of(fu).t[s.id]=null;
     if(f)U.of(f.b.u).a["x-k-"+m[2]+"-"+m[3]]=kMark(s.date,tu===f.b.u?"":kNm(tu));
     U.of(tu).a[f?"kc-"+m[2]+"-"+m[3]:"a"+newId().slice(1)+Math.random().toString(36).slice(2,4)]={...kOne(kn(s),s.date,s.start,s.end,""),sw:1}};
-  give(a,c.de,c.pa);if(b)give(b,c.pa,c.de);else U.of(c.de).a["b-"+c.d]=kMark(c.d);
+  /* si ese día le queda otro turno que cargó la persona, pasa a asignado: si no, el que recibe lo reemplazaría */
+  const keep=(V,x,u)=>V.filter(s=>s!==x&&s.date===c.d&&!s.asg&&!s.done).forEach(s=>{U.of(u).t[s.id]=null;U.of(u).a["a"+newId().slice(1)+Math.random().toString(36).slice(2,4)]=kOne(kn(s),s.date,s.start,s.end,"")});
+  give(a,c.de,c.pa);keep(vB,b,c.pa);if(b){give(b,c.pa,c.de);keep(vA,a,c.de)}else U.of(c.de).a["b-"+c.d]=kMark(c.d);
   await kCommit(U,M,[...keys],bt=>bt.update(cxRef(c.id),{st:"ok"}))}
 
 /* --- ranking de Kiosco Match --- */
@@ -3568,7 +3571,8 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   setTimeout(()=>{let x=b.isConnected?b:document.querySelector(sel),tmp=false;if(!x){x=b;tmp=true;b.hidden=true;document.body.append(b)}
     delete x.dataset.busy;x.dataset.ok="1";x.click();if(tmp)b.remove()},620)},true);
 /* 6. enfocar lo importante: el fondo se aleja cuando se abre una hoja */
-const stg=on=>{document.body.classList.toggle("stage-on",on);document.body.classList.toggle("stage-off",!on);document.documentElement.classList.toggle("mlock",on)};
+/* se achica desde el centro de lo que se ve, no de toda la página: con una lista larga quedaba corrido */
+const stg=on=>{if(on){const m=document.querySelector("main");m.style.transformOrigin="50% "+Math.round(scrollY+innerHeight/2-m.offsetTop)+"px"}document.body.classList.toggle("stage-on",on);document.body.classList.toggle("stage-off",!on);document.documentElement.classList.toggle("mlock",on)};
 /* arrastrar el fondo oscuro no mueve la pantalla de atrás */
 modal.addEventListener("touchmove",e=>{if(e.target===modal)e.preventDefault()},{passive:false});
 new MutationObserver(()=>{const on=modal.classList.contains("on");stg(on);if(on&&!sheet.getAnimations().length)slideUp()}).observe(modal,{attributes:true,attributeFilter:["class"]});
