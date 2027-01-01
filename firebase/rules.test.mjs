@@ -146,6 +146,13 @@ await t("Los kioscos fijos no se borran enteros", no(deleteDoc(doc(B,"fijos/kios
 await t("Caro no lee los kioscos fijos", no(getDoc(doc(C,"fijos/kioscos"))));
 await t("Caro no los cambia", no(setDoc(doc(C,"fijos/kioscos"),KF,{merge:true})));
 await t("Sin cuenta no se leen", no(getDoc(doc(X,"fijos/kioscos"))));
+// horarios de los kioscos (Abierto / Cerrado / 24H): los arma un admin y los lee cualquiera con cuenta
+await t("Beto (admin) guarda a qué hora abre cada kiosco", ok(setDoc(doc(B,"fijos/horarios"),{loteria:"08:00|22:00|1234560"},{merge:true})));
+await t("Beto saca el horario de un kiosco", ok(setDoc(doc(B,"fijos/horarios"),{loteria:deleteField()},{merge:true})));
+await t("Caro lee los horarios", ok(getDoc(doc(C,"fijos/horarios"))));
+await t("Caro no los cambia", no(setDoc(doc(C,"fijos/horarios"),{loteria:"00:00|00:00|1234560"},{merge:true})));
+await t("Sin cuenta no se leen los horarios", no(getDoc(doc(X,"fijos/horarios"))));
+await t("Los horarios no se borran enteros", no(deleteDoc(doc(B,"fijos/horarios"))));
 await t("Caro no se pone un horario fijo sola", no(setDoc(doc(C,"usuarios/caro/datos/turnos"),{a:{"kf-x":{kf:1}}},{merge:true})));
 // cambios de turno (3.3): Caro le pide a Eva; Beto es admin
 const EV=ctx("eva"),dia=k=>new Date(Date.now()+k*864e5).toISOString().slice(0,10),lun=k=>{const d=new Date(Date.now()+k*7*864e5);return new Date(d-((d.getUTCDay()+6)%7)*864e5).toISOString().slice(0,10)};

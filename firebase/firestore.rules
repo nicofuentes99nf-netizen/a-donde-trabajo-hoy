@@ -150,9 +150,10 @@ service cloud.firestore {
 
     // Kioscos fijos (3.3): un solo documento (fijos/kioscos) con un texto por kiosco: sus empleados fijos y sus
     // horarios de cada semana. Lo ven y lo cambian solo los admins; a cada empleado le llega en sus propios turnos.
+    // fijos/horarios: a qué hora y qué días abre cada kiosco, para las etiquetas Abierto / Cerrado / 24H. Lo lee cualquiera con cuenta.
     match /fijos/{d} {
-      allow read: if isAdmin();
-      allow create, update: if isAdmin() && d == 'kioscos' && request.resource.data.size() <= 200;
+      allow read: if isAdmin() || (signedIn() && d == 'horarios');
+      allow create, update: if isAdmin() && d in ['kioscos', 'horarios'] && request.resource.data.size() <= 200;
     }
 
     // Semanas (3.3): un documento por semana (el lunes) con los turnos de cada uno, para elegir con quién cambiar un turno.
