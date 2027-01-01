@@ -211,6 +211,15 @@ service cloud.firestore {
         || (request.time > fechaDe(resource.data.d) + duration.value(27, 'h') && (request.auth.uid in resource.data.us || isAdmin())));
     }
 
+    // Celus (3.3): en qué instalaciones de la app tiene abierta su cuenta cada uno, para los avisos con la app cerrada.
+    // e = su mail (en minúsculas), t = {instalación de Firebase: cuándo se anotó}. Cada uno escribe solo lo suyo y no lo lee
+    // nadie desde la app: lo lee el servidor de avisos (functions/avisos.js), que entra con su propia clave.
+    match /celus/{uid} {
+      allow create, update: if isMe(uid) && request.resource.data.keys().hasOnly(['e', 't'])
+        && request.resource.data.e == myEmail() && request.resource.data.t is map && request.resource.data.t.size() <= 10;
+      allow delete: if isMe(uid);
+    }
+
     // Admins: solo se marcan a mano desde la consola, con el mail como ID del documento.
     // Cada uno puede ver si es admin; la lista completa la ven solo los admins.
     match /admins/{mail} {

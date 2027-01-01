@@ -10,6 +10,8 @@
 - `abierto.e2e.js`: prueba de las etiquetas y los filtros Abierto / Cerrado / 24H de Kioscos: un admin carga los horarios y un empleado los ve. También acepta `SHOTS` y `DARK`.
 - `kioscos.e2e.js`: prueba de la lista de kioscos en la base: la app de un admin la crea, se edita como desde la consola y a un empleado le llegan los cambios.
 - `cambios.e2e.js`: prueba de los cambios de turno con dos empleados y un admin: pedir, aceptar, rechazar, cancelar, aprobar, un turno que cambió en el medio y un día de un kiosco fijo. También acepta `SHOTS` y `DARK`.
+- `avisos.test.mjs`: prueba del servidor de avisos con la app cerrada (`functions/avisos.js`): sesiones, permisos, textos, tandas y fallas.
+- `avisos.e2e.js`: la app y el servidor juntos: horarios, rutas, cambios de turno y emergencia, qué le llega a cada celu. Usa una copia con `EM_SUP` y `CX_ON` prendidos.
 - Las pruebas usan la app de Android; con `URL=http://...` prueban la versión web (por ejemplo `sitio/` servido con `python3 -m http.server`).
 - Los kioscos se editan en la consola: colección `kioscos`, documento `lista`, un campo de texto por kiosco. El nombre del campo es el nombre
   del kiosco y el valor es `dirección | zona | latitud, longitud`, por ejemplo `Belgrano 2119 | Centro | -38.003366, -57.543378`.
@@ -33,4 +35,13 @@ npx firebase emulators:exec --only firestore,auth --project turnito-e881b "node 
 npx firebase emulators:exec --only firestore,auth --project turnito-e881b "node cambios.e2e.js"
 npx firebase emulators:exec --only firestore,auth --project turnito-e881b "node abierto.e2e.js"
 npx firebase emulators:exec --only firestore,auth --project turnito-e881b "node kioscos.e2e.js"
+npx firebase emulators:exec --only firestore --project turnito-e881b "node avisos.test.mjs"
+npx firebase emulators:exec --only firestore,auth --project turnito-e881b "node avisos.e2e.js"
 ```
+
+## Servidor de avisos
+
+`functions/avisos.js` es una función de Cloudflare Pages: se publica sola junto con la web y queda en `https://turnito-ck2.pages.dev/avisos`
+(abierta en el navegador dice si está lista o qué le falta). Necesita el secreto `FIREBASE_CLAVE` en Cloudflare → Workers y Pages → `turnito` →
+Settings → Variables and Secrets: el `.json` entero de la cuenta de servicio (Firebase → Configuración del proyecto → Cuentas de servicio).
+Un secreto nuevo empieza a andar con la publicación siguiente. Esa clave abre toda la base: nunca va en el repositorio.

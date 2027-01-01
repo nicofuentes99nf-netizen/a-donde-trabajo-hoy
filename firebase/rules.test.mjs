@@ -136,6 +136,20 @@ await t("Caro avisa que está bien", ok(updateDoc(CE,{ok:NOW})));
 await t("No se borra el mismo día", no(deleteDoc(BE)));
 await t("Caro avisó hace dos días", ok(setDoc(doc(C,"emergencias/e6"),{...EM,at:NOW-2*864e5})));
 await t("Beto borra una vieja", ok(deleteDoc(doc(B,"emergencias/e6"))));
+// celus para los avisos con la app cerrada (3.3)
+const CC=doc(C,"celus/caro"),CD={e:"caro@x.com",t:{f1:1}};
+await t("Caro anota su celu", ok(setDoc(CC,CD,{merge:true})));
+await t("Caro anota otro celu", ok(setDoc(CC,{e:"caro@x.com",t:{f2:2}},{merge:true})));
+await t("Caro saca un celu", ok(updateDoc(CC,{"t.f1":deleteField()})));
+await t("Caro no anota un celu en otra cuenta", no(setDoc(doc(C,"celus/beto"),CD,{merge:true})));
+await t("Caro no pone el mail de un admin", no(setDoc(CC,{e:"beto@x.com"},{merge:true})));
+await t("Celu con campos raros, rechazado", no(setDoc(CC,{x:1},{merge:true})));
+await t("Más de 10 celus, rechazado", no(setDoc(CC,{t:Object.fromEntries([...Array(11).keys()].map(i=>["g"+i,i]))},{merge:true})));
+await t("Pero puede empezar la lista de nuevo", ok(setDoc(CC,CD)));
+await t("Nadie lee los celus desde la app", no(getDoc(CC)));
+await t("Ni un admin", no(getDoc(doc(B,"celus/caro"))));
+await t("Sin cuenta no se anota un celu", no(setDoc(doc(X,"celus/caro"),CD)));
+await t("Caro borra sus celus", ok(deleteDoc(CC)));
 // kioscos fijos (3.3): un solo documento, solo para admins
 const KF={loteria:JSON.stringify({k:"Loteria",o:"08:00",c:"22:00",d:"12345",emp:["caro"],b:[],ex:{}})};
 await t("Beto (admin) guarda los kioscos fijos", ok(setDoc(doc(B,"fijos/kioscos"),KF,{merge:true})));
