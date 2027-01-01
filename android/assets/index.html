@@ -420,6 +420,7 @@ nav.tabs a{font-size:12px;padding:6px 1px;white-space:nowrap}
 @media (prefers-reduced-motion:no-preference){#sign{animation:pop .5s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:0}}}
 /* ===== 2.0 ===== */
 .wkb{margin:0 0 12px;border-color:var(--tint);color:var(--tint)}
+.wkb.cxoff{background:rgba(145,145,155,.16);border-color:rgba(145,145,155,.3);color:#93939c}
 .fxbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:2px dashed var(--line);border-radius:16px;padding:12px 14px;margin:0 0 14px;color:var(--ink);font:16px Barlow,sans-serif;cursor:pointer}
 .fxbtn svg{width:28px;height:28px;color:var(--tint);flex:none}.fxbtn b{display:block;font-size:17px}.fxbtn span{color:var(--mut);font-size:14px}
 .fxcard{display:flex;align-items:flex-start;gap:10px;background:var(--card);border-radius:16px;padding:12px 14px;margin:0 0 14px}
@@ -2634,6 +2635,8 @@ async function kfRel(A,L,rep){const K=L.filter(s=>s.asg&&KID.test(s.id)),keys=ne
      st: "p" espera al compañero, "a" aceptado y espera a un admin, "ok" aprobado, "no" rechazado (by "s": lo rechazó un admin)
      vd/vp: el que pidió / el compañero ya vio el resultado. Se borra cuando lo vieron los dos o cuando pasa el día.
    semanas/{lunes}: qué turnos tiene cada uno esa semana, para elegir con quién cambiar. Cada uno anota lo suyo (4 semanas). */
+/* apagado hasta habilitar la función: el botón queda gris y avisa. Con true vuelve todo (pedidos, Admin y turnos de los compañeros) */
+const CX_ON=false;
 const SWI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg>',CXX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 var CAM={},CXA=[],cxUn=null,cxaUn=null,SEW={},SEMC={};const CXQ=new Set();try{SEW=JSON.parse(LS_("adt.sem")||"{}")||{}}catch(e){}
 const cxRef=id=>FBX.F.doc(FBX.db,"cambios",id),cxT=s=>s?s.k+" "+rng(s.s,s.e):"Libre",cxDia=d=>DIASL[pd(d).getUTCDay()]+" "+pd(d).getUTCDate()+" "+MES[pd(d).getUTCMonth()].toLowerCase();
@@ -2644,7 +2647,7 @@ const cxIs=(s,d,x)=>!!x&&s.date===d&&!s.extra&&s.start===x.s&&s.end===x.e&&norm(
 const cxPend=s=>!!ME&&Object.values(CAM).some(c=>cxLive(c)&&(c.de===ME.uid?cxIs(s,c.d,c.ds):c.st==="a"&&cxIs(s,c.d,c.ps)));
 const cxOv=(L,d,x)=>{if(!x)return false;const n=absT({date:d,start:x.s,end:x.e});return L.some(s=>{const a=absT(s);return a.st<n.en&&n.st<a.en})};
 /* cada uno anota sus turnos de esta semana y las 3 que siguen (solo si cambió algo) */
-function semSync(){if(!CL||!ME||!syncReady)return;const Z=CL.fb.F,d=CL.fb.db,m0=kMonday(todayStr()),bt=Z.writeBatch(d),nw={},cl=x=>String(x).replace(/[|;~]/g," ").slice(0,40);let n=0;
+function semSync(){if(!CX_ON||!CL||!ME||!syncReady)return;const Z=CL.fb.F,d=CL.fb.db,m0=kMonday(todayStr()),bt=Z.writeBatch(d),nw={},cl=x=>String(x).replace(/[|;~]/g," ").slice(0,40);let n=0;
   if(!ADM)for(let w=0;w<4;w++){const m=addDays(m0,w*7),D=[];for(let i=0;i<7;i++){const dt=addDays(m,i);D.push(shifts.filter(s=>s.date===dt&&!s.extra&&s.start&&s.end).map(s=>cl(kn(s))+"|"+s.start+"|"+s.end).sort().slice(0,4).join("~"))}
     const e={n:ME.nombre,l:ME.legajo,h:D.some(x=>x)?D.join(";"):""},sg=JSON.stringify(e);nw[m]=sg;if(SEW[m]!==sg){bt.set(Z.doc(d,"semanas",m),{[ME.uid]:e},{merge:true});n++}}
   for(const m of Object.keys(SEW)){if(m in nw)continue;if(m<=addDays(m0,-14)){Z.deleteDoc(Z.doc(d,"semanas",m)).catch(()=>{});continue}
@@ -2654,7 +2657,7 @@ async function semGet(m){const c=SEMC[m];if(c&&Date.now()-c.at<1e4)return c.L;co
   const L=Object.keys(D).filter(u=>D[u]&&D[u].n&&u!==ME.uid).map(u=>{const h=String(D[u].h||""),S=[];if(h)h.split(";").forEach((t,i)=>t&&t.split("~").forEach(z=>{const[k,s,e]=z.split("|");if(k&&s&&e)S.push({date:addDays(m,i),kiosk:k,start:s,end:e})}));return{uid:u,nombre:D[u].n,legajo:D[u].l,S,none:!h}}).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),"es"));
   SEMC[m]={at:Date.now(),L};return L}
 /* escucha los pedidos en los que participa */
-function cxStart(fb,uid){if(cxUn)return;const Z=fb.F;
+function cxStart(fb,uid){if(!CX_ON||cxUn)return;const Z=fb.F;
   cxUn=Z.onSnapshot(Z.query(Z.collection(fb.db,"cambios"),Z.where("us","array-contains",uid)),snap=>{if(snap.metadata.fromCache&&snap.empty)return;const o={},t=todayStr();
     snap.forEach(x=>{const c={id:x.id,...x.data()};if(c.d<t||(c.vd&&c.vp)){Z.deleteDoc(x.ref).catch(()=>{});return}o[x.id]=c});CAM=o;cxNews();renderHor()},e=>console.warn(e))}
 function cxNews(){if(!ME)return;const q=(c,ty)=>{const k=c.id+c.st;if(CXQ.has(k))return;CXQ.add(k);celebrate({cx:c.id,ty})};
@@ -2681,7 +2684,7 @@ function cxShow(x,o,card){const c=CAM[x.cx];if(!c||(x.ty==="ask"&&(c.st!=="p"||!
     catch(e){console.warn(e);if(!CAM[c.id]){toast(n+" canceló el pedido");fin();return}$("cxN").disabled=false;$("cxY").disabled=!!bad;toast("No se pudo guardar. Revisá tu internet y probá de nuevo.")}};
   $("cxN").onclick=()=>go("no");$("cxY").onclick=()=>go("a")}
 /* Horarios: botón y estado de los pedidos */
-function cxBox(){const b=$("bSwap");if(!b)return;b.style.display=ME&&!ADM?"":"none";if(!b.querySelector(".nb"))b.insertAdjacentHTML("beforeend",nbHTML("cambio"));
+function cxBox(){const b=$("bSwap");if(!b)return;b.style.display=ME&&!ADM?"":"none";if(!CX_ON){b.classList.add("cxoff");b.setAttribute("aria-disabled","true");return}if(!b.querySelector(".nb"))b.insertAdjacentHTML("beforeend",nbHTML("cambio"));
   const L=ME?Object.values(CAM).filter(cxLive).sort((x,y)=>x.d<y.d?-1:1):[];
   $("cxb").innerHTML=L.length?`<div class="cxb"><h4>${SWI}${L.length>1?"Cambios de turno":"Cambio de turno"}</h4>${L.map(c=>{const yo=c.de===ME.uid,ot=yo?{uid:c.pa,nombre:c.pn}:{uid:c.de,nombre:c.dn},n=esc(fname(ot.nombre)),a=yo?c.ds:c.ps,z=yo?c.ps:c.ds;
     return`<div class="it">${avHTML(ot)}<div class="tx"><b>${cxDia(c.d)} con ${n}</b><small>${esc(cxT(a))} ⇄ ${esc(cxT(z))}</small><span class="cxp"><i></i>${c.st==="a"?"Esperando que lo apruebe un supervisor":yo?"Esperando que "+n+" acepte":n+" espera tu respuesta"}</span></div></div><div class="fo">${!yo&&c.st==="p"?`<button type="button" class="btn r" data-cxv="${esc(c.id)}">Ver solicitud</button>`:`<button type="button" class="cxl" data-cxc="${esc(c.id)}">${yo?"Cancelar solicitud":"Cancelar cambio"}</button>`}</div>`}).join("")}</div>`:""}
@@ -2708,9 +2711,10 @@ function cxNew(){const now=Date.now(),lim=cxLim(),L=sorted().filter(s=>!s.extra&
       await withTO(FBX.F.setDoc(cxRef(cid),{us:[ME.uid,w.uid],de:ME.uid,dn:ME.nombre,dl:ME.legajo,pa:w.uid,pn:w.nombre,pl:w.legajo,d:s.date,ds:mio,ps:t,st:"p",at:Date.now()}));close();buzz();toast("Solicitud enviada a "+fname(w.nombre))});
     try{const R=await semGet(kMonday(s.date));if(!$("cxL")||sel!==s)return;C=R;P()}catch(e){console.warn(e);if($("cxL"))$("cxL").innerHTML=`<li class="empty">No se pudieron cargar tus compañeros. Revisá tu internet y probá de nuevo.</li>`}};
   openSheet("");one()}
-$("bSwap").onclick=cxNew;
+const cxOff=()=>{openSheet(`<h3>Cambiar turno</h3><p>Esta función todavía no está habilitada.</p><div class="acts"><button class="btn r" id="nc" type="button">Entendido</button></div>`);$("nc").onclick=close};
+$("bSwap").onclick=()=>CX_ON?cxNew():cxOff();
 /* Admin: los que ya aceptaron los dos */
-function cxaStart(){if(!ADM||cxaUn||!FBX)return;const Z=FBX.F;
+function cxaStart(){if(!CX_ON||!ADM||cxaUn||!FBX)return;const Z=FBX.F;
   cxaUn=Z.onSnapshot(Z.query(Z.collection(FBX.db,"cambios"),Z.where("st","==","a")),snap=>{const t=todayStr();CXA=[];snap.forEach(x=>{const c={id:x.id,...x.data()};if(c.d<t){Z.deleteDoc(x.ref).catch(()=>{});return}CXA.push(c)});CXA.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.at-b.at);cxaPaint()},e=>{console.warn(e);cxaUn=null})}
 function cxaPaint(){const L=ADM?CXA.filter(cxLive):[],a=document.querySelector('nav.tabs a[data-v="admin"]');if(a){let i=a.querySelector(".cxt");if(!L.length){if(i)i.remove()}else{if(!i){i=document.createElement("i");i.className="cxt";a.appendChild(i)}i.textContent=L.length;i.setAttribute("aria-label",plural(L.length,"cambio de turno pendiente","cambios de turno pendientes"))}}
   const b=$("admX");if(!b)return;const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<1?"recién":m<60?"hace "+m+" min":m<1440?"hace "+Math.round(m/60)+" h":"hace "+plural(Math.round(m/1440),"día","días")};
