@@ -146,6 +146,17 @@ await t("Los kioscos fijos no se borran enteros", no(deleteDoc(doc(B,"fijos/kios
 await t("Caro no lee los kioscos fijos", no(getDoc(doc(C,"fijos/kioscos"))));
 await t("Caro no los cambia", no(setDoc(doc(C,"fijos/kioscos"),KF,{merge:true})));
 await t("Sin cuenta no se leen", no(getDoc(doc(X,"fijos/kioscos"))));
+// lista de kioscos: la crea una vez la app de un admin y después se edita solo en la consola
+const KL={Loteria:"Belgrano 2119 | Centro | -38.003366, -57.543378"};
+await t("Caro no crea la lista de kioscos", no(setDoc(doc(C,"kioscos/lista"),KL)));
+await t("Beto no crea otro documento en kioscos", no(setDoc(doc(B,"kioscos/otro"),KL)));
+await t("Beto (admin) crea la lista", ok(setDoc(doc(B,"kioscos/lista"),KL)));
+await t("Caro la lee", ok(getDoc(doc(C,"kioscos/lista"))));
+await t("Sin cuenta no se lee la lista", no(getDoc(doc(X,"kioscos/lista"))));
+await t("Ya creada, Beto no la cambia desde la app", no(setDoc(doc(B,"kioscos/lista"),{Sacoa:"San Martín 2371"},{merge:true})));
+await t("Ni la pisa", no(setDoc(doc(B,"kioscos/lista"),KL)));
+await t("Ni la borra", no(deleteDoc(doc(B,"kioscos/lista"))));
+await t("Caro no la cambia", no(setDoc(doc(C,"kioscos/lista"),{Loteria:"x"},{merge:true})));
 // horarios de los kioscos (Abierto / Cerrado / 24H): los arma un admin y los lee cualquiera con cuenta
 await t("Beto (admin) guarda a qué hora abre cada kiosco", ok(setDoc(doc(B,"fijos/horarios"),{loteria:"08:00|22:00|1234560"},{merge:true})));
 await t("Beto saca el horario de un kiosco", ok(setDoc(doc(B,"fijos/horarios"),{loteria:deleteField()},{merge:true})));
