@@ -7,7 +7,7 @@
 - `rutas.e2e.js`: prueba con dos cuentas de las rutas de flete asignadas: el admin asigna, edita y cancela; el empleado ve el aviso, la ruta se ordena en su celu, marca paradas y el admin ve el avance; las de días pasados se borran solas. Con `VIDEO=carpeta` graba los dos celus.
 - `emergencias.e2e.js`: prueba con un empleado y dos admins del aviso de emergencia a los supervisores. Esa parte está apagada en la app (`EM_SUP`); la prueba usa una copia con `EM_SUP` prendido.
 - `fijos.e2e.js`: prueba de los kioscos fijos con un admin y un empleado: horarios de todas las semanas, huecos, francos y quién cubre, avisos de horarios superpuestos, cambios desde la ficha y dos admins a la vez. Con `SHOTS=carpeta` guarda capturas y con `DARK=1` las hace en oscuro.
-- `cambios.e2e.js`: prueba de los cambios de turno con dos empleados y un admin: pedir, aceptar, rechazar, cancelar, aprobar, un turno que cambió en el medio y un día de un kiosco fijo. También acepta `SHOTS` y `DARK`.
+- `cambios.e2e.js`: prueba de los cambios de turno con dos empleados y un admin: pedir, aceptar, rechazar, cancelar, aprobar, un turno que cambió en el medio y un día de un kiosco fijo. La función está apagada en la app (`CX_ON`): prueba el botón gris y después usa una copia con `CX_ON` prendido. También acepta `SHOTS` y `DARK`.
 - Las pruebas usan la app de Android; con `URL=http://...` prueban la versión web (por ejemplo `sitio/` servido con `python3 -m http.server`).
 - Los admins se marcan en la consola: colección `admins`, ID del documento = mail en minúsculas.
 
