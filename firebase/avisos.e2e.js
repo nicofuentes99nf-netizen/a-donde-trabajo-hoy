@@ -39,8 +39,11 @@ const celus=async u=>Object.keys((((await get('celus/'+u)).fields||{}).t||{mapVa
 (async()=>{const b=await chromium.launch();
  const E=await page(b,{sub:'g-c',email:'Carla@test.com',name:'Carla'},'fidCarla'),N=await page(b,{sub:'g-n',email:'nahuel@test.com',name:'Nahuel'},'fidNahuel'),A=await page(b,{sub:'g-a',email:'nico@test.com',name:'Nico'},'fidNico');
  await put('admins/nico@test.com',{x:{stringValue:'1'}});
+ const ag=d=>put('agenda/'+d+'_loteria',{d:{stringValue:d},k:{stringValue:'Loteria'}}),esta=async d=>!!(await get('agenda/'+d+'_loteria')).fields;await Promise.all([-30,-2,-1,0,2].map(n=>ag(plus(n))));
  const[cu,nu,au]=await Promise.all([login(E,'Carla Ruiz','1820'),login(N,'Nahuel Gómez','1751'),login(A,'Nico','2611')]);
  check((await celus(cu)).join()==='fidCarla'&&(await get('celus/'+cu)).fields.e.stringValue==='carla@test.com','al entrar, el celu queda anotado en la cuenta');check(await E.evaluate(()=>window.__on)===cu,'y el celu sabe de quién son los avisos');
+ for(let i=0;i<40&&await esta(plus(-2));i++)await E.waitForTimeout(150);
+ check(!await esta(plus(-30))&&!await esta(plus(-2))&&await esta(plus(-1))&&await esta(plus(0))&&await esta(plus(2)),'al abrir la app se borran los días viejos de la agenda y quedan ayer, hoy y los que vienen');
  const ficha=async u=>{await A.evaluate(()=>{localStorage.setItem('adt.admAt','0');location.hash='#ajustes'});await A.waitForFunction(()=>!document.querySelector('nav.tabs a[data-v="admin"]').hidden);await A.evaluate(()=>location.hash='#admin');await A.click(`[data-u="${u}"]`);await A.waitForSelector('#afA')};
  await ficha(cu);await A.waitForTimeout(700);
  // horarios desde la ficha

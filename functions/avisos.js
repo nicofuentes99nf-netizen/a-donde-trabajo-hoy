@@ -10,6 +10,7 @@
      {t:"fl", us:{uid:{k,x}}}      rutas de flete: k = new | mod | del, x = {d,h}. Solo admins.
      {t:"cx", id}                  cambio de turno: a quién y qué se avisa sale de cómo está el pedido en la base.
      {t:"em", id} {t:"emok", id}   botón de emergencia y "ya pasó, estoy bien": a todos los admins.
+     {t:"ag"}                      no avisa nada: borra los días viejos de la agenda. Lo pide cada celu una vez por día.
    Responde {n: avisos mandados, sig: [uids que faltan]}. Si hay "sig", la app vuelve a pedir solo con esos.
 
    Los textos se arman acá, así nadie puede mandar el mensaje que quiera. El plan gratis deja 50 pedidos a otros
@@ -52,6 +53,7 @@ async function avisar(K, yo, b) {
     for (const u of Object.keys(b.us).slice(0, 2000)) if (uidOk(u) && u !== yo.sub) { const m = (b.t === "tu" ? horario : flete)(b.us[u] || {}); if (m) M[u] = m; }
     return mandar(K, base, M);
   }
+  if (b.t === "ag") return limpiar(base);
   if (!idOk(b.id)) throw new Falla(400, "datos");
   if (b.t === "cx") return mandar(K, base, await cambio(base, yo, b.id), b.sig);
   if (b.t === "em" || b.t === "emok") return mandar(K, base, await emergencia(base, yo, b.id, b.t === "emok"), b.sig);
@@ -100,6 +102,21 @@ async function emergencia(base, yo, id, fin) {
   for (const u of await base.admins()) if (u !== yo.sub) M[u] = fin ? { ...m, title: n + " está bien", text: "Avisó que ya pasó la emergencia" + (x.k ? " en " + corto(x.k, 60) : "") + ".", ch: "emergencia-fin", rep: "em-" + id }
     : { ...m, title: "🚨 Emergencia" + (x.k ? " en " + corto(x.k, 60) : ""), text: n + " apretó el botón de emergencia a las " + h + ". Tocá para ver qué hacer." };
   return M;
+}
+
+/* ---- agenda: quedan ayer (turnos de noche y "quién trabaja"), hoy y los días que vienen; lo anterior se borra ----
+   La fecha sale del reloj del servidor, en hora de Argentina: el que llama no elige qué se borra. */
+let LIMPIO = "";
+async function limpiar(base) {
+  const ayer = new Date(Date.now() - 27 * 36e5).toISOString().slice(0, 10); let n = 0;
+  if (LIMPIO === ayer) return { n, sig: [] };
+  for (let i = 0; i < 5; i++) {
+    const L = await base.agendaVieja(ayer, 300), B = L.filter(p => { const d = p.split("/").pop().split("_")[0]; return fechaOk(d) && d < ayer; });
+    if (B.length) { await base.borrar(B); n += B.length; }
+    if (L.length < 300) { LIMPIO = ayer; break; }
+    if (!B.length) break;
+  }
+  return { n, sig: [] };
 }
 
 /* ---- mandar: de a MAX celus; los que no entran (o fallan por un rato) vuelven en "sig" ---- */
@@ -161,6 +178,11 @@ class Base {
     for (const x of r || []) if (x.found) o[x.found.name.split("/").pop()] = obj(x.found.fields).t || {};
     return o;
   }
+  async agendaVieja(antes, max) {
+    const r = await this.pedir(":runQuery", { structuredQuery: { from: [{ collectionId: "agenda" }], select: { fields: [{ fieldPath: "__name__" }] }, where: { fieldFilter: { field: { fieldPath: "d" }, op: "LESS_THAN", value: { stringValue: antes } } }, limit: max } });
+    return (r || []).filter(x => x.document).map(x => x.document.name);
+  }
+  borrar(L) { return this.pedir(":commit", { writes: L.map(p => ({ delete: p })) }); }
   /* instalaciones que ya no existen (desinstalaron la app): se sacan de la lista */
   borrarCelus(L) {
     const P = {}; for (const { u, f } of L) (P[u] = P[u] || []).push("t.`" + f + "`");

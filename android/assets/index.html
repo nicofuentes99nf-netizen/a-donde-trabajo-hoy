@@ -2029,7 +2029,7 @@ function gateConfirm(fb,u,n,l){
       gateUpload(fb,u)}
     catch(e){console.warn(e);gateLegajo(fb,u,e.code==="permission-denied"?"El legajo "+l+" ya lo usa otra cuenta. Si es el tuyo, avisale a un administrador.":"No se pudo guardar. Revisá tu internet y probá de nuevo.",{n,l})}}}
 /* Pasa a la cuenta lo que ya estaba guardado en este celu (solo la primera vez que se entra en este celu) */
-const LOCAL_KEYS=[LS,SK,NK,QK,AK,"adt.flete.v1",ME_K,OWN_K,PEND_K,"adt.adm","adt.admAt","adt.asgSeen","adt.rkUp","adt.admK","adt.agw","adt.agw2","adt.dir","adt.meAt","adt.askip","adt.kfs","adt.kff","adt.kfSeen","adt.kffSeen","adt.sem","adt.khs","adt.khsAt",EM_K,"adt.emx","adt.push","adt.pushQ"];
+const LOCAL_KEYS=[LS,SK,NK,QK,AK,"adt.flete.v1",ME_K,OWN_K,PEND_K,"adt.adm","adt.admAt","adt.asgSeen","adt.rkUp","adt.admK","adt.agw","adt.agw2","adt.agL","adt.dir","adt.meAt","adt.askip","adt.kfs","adt.kff","adt.kfSeen","adt.kffSeen","adt.sem","adt.khs","adt.khsAt",EM_K,"adt.emx","adt.push","adt.pushQ"];
 function wipeLocal(){if(AND&&AND.pushOff)try{AND.pushOff()}catch(e){}LOCAL_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});try{Object.keys(localStorage).filter(k=>k.startsWith("adt.rk.")).forEach(k=>localStorage.removeItem(k))}catch(e){}LS_("adt.welcomed","")}
 async function gateUpload(fb,u){
   const own=LS_(OWN_K);
@@ -2139,14 +2139,9 @@ function agReconcile(){if(!CL||!ME||!syncReady)return;const Z=CL.fb.F,d=CL.fb.db
   const bt=Z.writeBatch(d),nw={};let n=0;
   for(const id of Object.keys(want)){const w=want[id],e={n:ME.nombre,l:ME.legajo,h:w.h.sort().slice(0,8)},sig=JSON.stringify(e);nw[id]={s:sig,k:w.k};
     if(!AGW[id]||AGW[id].s!==sig){bt.set(Z.doc(d,"agenda",id),{d:w.d,k:w.k,[ME.uid]:e},{merge:true});n++}}
-  const old=[];
-  for(const id of Object.keys(AGW)){if(nw[id])continue;const dd=id.split("_")[0];if(dd>=y){bt.set(Z.doc(d,"agenda",id),{d:dd,k:AGW[id].k,[ME.uid]:Z.deleteField()},{merge:true});n++}else old.push(id)}
-  // Los días que ya pasaron se borran enteros (la regla lo permite desde las 0 h de dos días después).
-  // Si el borrado falla (por ejemplo, el reloj del celu está adelantado), se vuelve a intentar la próxima vez.
-  if(old.length){const bd=Z.writeBatch(d);old.slice(0,50).forEach(id=>bd.delete(Z.doc(d,"agenda",id)));
-    bd.commit().then(()=>{old.slice(0,50).forEach(id=>delete AGW[id]);LS_("adt.agw2",JSON.stringify(AGW))}).catch(e=>console.warn(e));
-    old.forEach(id=>nw[id]={s:"",k:AGW[id].k,old:1})}
-  const save=()=>{for(const id of old)if(!AGW[id])delete nw[id];AGW=nw;LS_("adt.agw2",JSON.stringify(AGW))};if(!n){save();return}
+  // Los días que ya pasaron los borra enteros el servidor (agVieja): acá solo se dejan de recordar.
+  for(const id of Object.keys(AGW)){if(nw[id])continue;const dd=id.split("_")[0];if(dd>=y){bt.set(Z.doc(d,"agenda",id),{d:dd,k:AGW[id].k,[ME.uid]:Z.deleteField()},{merge:true});n++}}
+  const save=()=>{AGW=nw;LS_("adt.agw2",JSON.stringify(AGW))};if(!n){save();return}
   bt.commit().then(save).catch(e=>console.warn(e))}
 
 /* --- turnos asignados: cartel de nuevos o cambiados --- */
@@ -2901,7 +2896,7 @@ function openRutAsg(u,r){const t=todayStr(),nm=fname(u.nombre);
 /* arranque: se llama cuando ya hay cuenta y sincronización */
 /* si sos admin se mira una vez por día; también al entrar a Configuración o a Admin (cada 2 min como mucho) */
 function admMaybe(ms){if(FBX&&Date.now()-(+LS_("adt.admAt")||0)>ms)admCheck(FBX)}
-function acctExtras(fb,uid){FBX=fb;khTick();admMaybe(864e5);admTab();dirEnsure();rutStart(fb,uid);cxStart(fb,uid);emSend();emaStart();cxaStart();pushReg();pqRun();
+function acctExtras(fb,uid){FBX=fb;khTick();admMaybe(864e5);admTab();dirEnsure();rutStart(fb,uid);cxStart(fb,uid);emSend();emaStart();cxaStart();pushReg();agVieja();pqRun();
   if(+S.gameBest>0&&LS_("adt.rkUp")!==uid)rankSubmit(+S.gameBest,true).then(()=>LS_("adt.rkUp",uid)).catch(()=>{})}
 /* directorio para la pestaña Admin: se anota una vez (y cuando cambia el nombre) */
 function dirEnsure(){try{if(!CL||!ME||!ME.email)return;const k=[ME.uid,ME.nombre,ME.legajo,ME.email].join("|");if(LS_("adt.dir")===k)return;const Z=CL.fb.F;
@@ -2926,6 +2921,8 @@ window.__adtPush=f=>{if(!f||!CL||!ME)return;const P=puGet(),now=Date.now();if(P.
 function pushQuit(){const P=puGet();if(!P.f||!CL||!ME)return;LS_(PU_K,"");CL.fb.F.updateDoc(celuRef(),{["t."+P.f]:CL.fb.F.deleteField()}).catch(e=>console.warn(e))}
 const pqGet=()=>{try{const L=JSON.parse(LS_(PQ_K)||"[]");return Array.isArray(L)?L:[]}catch(e){return[]}},pqSet=L=>LS_(PQ_K,L.length?JSON.stringify(L.slice(-30)):"");
 function avisar(o,ms){try{if(!ME)return;pqSet(pqGet().concat({i:newId()+Math.random().toString(36).slice(2,6),u:ME.uid,v:Date.now()+(ms||432e5),o}));pqN=0;pqRun()}catch(e){console.warn(e)}}
+/* una vez por día, el primero que abre la app hace que el servidor borre los días de la agenda que ya no se muestran */
+function agVieja(){const t=todayStr();if(!ME||!FBX||LS_("adt.agL")===t)return;LS_("adt.agL",t);avisar({t:"ag"},864e5)}
 let pqOn=false,pqT=0,pqN=0;
 async function pqRun(){if(pqOn||!FBX||!ME)return;pqOn=true;clearTimeout(pqT);let again=false;
   try{for(const q of pqGet()){if(q.v<Date.now()||q.u!==ME.uid){pqSet(pqGet().filter(x=>x.i!==q.i));continue}
@@ -2993,7 +2990,7 @@ function acctDeleteAsk(){
       {const rs=await F.getDocs(F.collection(d,base+"/rutas"));if(!rs.empty){const bt=F.writeBatch(d);rs.forEach(x=>bt.delete(x.ref));await bt.commit()}}
       {const bt=F.writeBatch(d);bt.delete(F.doc(d,base+"/datos/turnos"));bt.delete(F.doc(d,base+"/datos/app"));
         bt.set(F.doc(d,"directorio","usuarios"),{[u.uid]:F.deleteField()},{merge:true});for(const m of Object.keys(SEW))bt.set(F.doc(d,"semanas",m),{[u.uid]:F.deleteField()},{merge:true});
-        for(const id of Object.keys(AGW))bt.set(F.doc(d,"agenda",id),{d:id.split("_")[0],k:AGW[id].k,[u.uid]:F.deleteField()},{merge:true});await bt.commit()}
+        for(const id of Object.keys(AGW))if(id>=addDays(todayStr(),-1))bt.set(F.doc(d,"agenda",id),{d:id.split("_")[0],k:AGW[id].k,[u.uid]:F.deleteField()},{merge:true});await bt.commit()}
       {const bt=F.writeBatch(d);bt.delete(F.doc(d,"ranking",u.uid));for(let m="2026-12";m<=mesK();m=addM(m,1))bt.delete(F.doc(d,"rankingMes",m,"puntajes",u.uid));await bt.commit()}
       const bt=F.writeBatch(d);bt.delete(F.doc(d,base));if(ME&&ME.legajo)bt.delete(F.doc(d,"legajos",ME.legajo));await bt.commit();
       await F.deleteUser(u);wipeLocal();LS_("adt.theme","");location.reload()}
@@ -3636,7 +3633,7 @@ if(location.hash&&location.hash!=="#"+startV){try{history.replaceState(null,"","
 genFixed();autoMark();
 route(startV);render();renderChips();renderKstF();renderK();
 $("sync").textContent=AND?"Guardado en este celular":"Guardado en este dispositivo";
-window.__adtResume=()=>{pqN=0;pqRun();takeDone();genFixed();autoMark();render()};
+window.__adtResume=()=>{pqN=0;agVieja();pqRun();takeDone();genFixed();autoMark();render()};
 window.__adtT={putShift,delShift,cfgPerfil,rankAfter,openRank,openGame:()=>openGame(),get shifts(){return shifts},get S(){return S},get NOTES(){return NOTES},get AGC(){return AGC},get RUT(){return RUT}};
 /* ===== animaciones (3.0) ===== */
 {const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
