@@ -2605,7 +2605,7 @@ async function kfRel(A,L,rep){const K=L.filter(s=>s.asg&&KID.test(s.id)),keys=ne
      vd/vp: el que pidió / el compañero ya vio el resultado. Se borra cuando lo vieron los dos o cuando pasa el día.
    semanas/{lunes}: qué turnos tiene cada uno esa semana, para elegir con quién cambiar. Cada uno anota lo suyo (4 semanas). */
 /* apagado hasta habilitar la función: el botón queda gris y avisa. Con true vuelve todo (pedidos, Admin y turnos de los compañeros) */
-const CX_ON=false;
+const CX_ON=true;
 const SWI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg>',CXX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 var CAM={},CXA=[],cxUn=null,cxaUn=null,SEW={},SEMC={};const CXQ=new Set();try{SEW=JSON.parse(LS_("adt.sem")||"{}")||{}}catch(e){}
 const cxRef=id=>FBX.F.doc(FBX.db,"cambios",id),cxT=s=>s?s.k+" "+rng(s.s,s.e):"Libre",cxDia=d=>DIASL[pd(d).getUTCDay()]+" "+pd(d).getUTCDate()+" "+MES[pd(d).getUTCMonth()].toLowerCase();
