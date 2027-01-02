@@ -24,7 +24,7 @@ const docs=async p=>(await get(p)).documents||[];
 const F=x=>(x&&x.mapValue&&x.mapValue.fields)||{};
 const agE=async()=>{const out=[];for(const d of await docs('agenda')){const f=d.fields||{};for(const k in f){if(k==='d'||k==='k')continue;const e=F(f[k]);out.push({uid:k,d:f.d.stringValue,k:f.k.stringValue,h:((e.h||{}).arrayValue||{}).values?.map(v=>v.stringValue)||[]})}}return out};
 const TD=async uid=>{const d=await get('usuarios/'+uid+'/datos/turnos');const f=d.fields||{};return {t:F(f.t),a:F(f.a),ao:F(f.ao)}};
-/* Abierto / Cerrado / 24H (3.3): un admin carga a qué hora abren los kioscos y un empleado ve las etiquetas y usa los filtros.
+/* Abierto / Cerrado / 24H (3.5): el horario de cada kiosco sale de los turnos de sus empleados fijos; un empleado ve las etiquetas y usa los filtros.
    Con SHOTS=carpeta guarda capturas y con DARK=1 las hace en oscuro. */
 const V=x=>typeof x==='string'?{stringValue:x}:{mapValue:{fields:Object.fromEntries(Object.entries(x).map(([k,v])=>[k,V(v)]))}};
 const patch=async(p,mask,o)=>{const r=await fetch(FS+p+'?'+mask.map(m=>'updateMask.fieldPaths='+encodeURIComponent('`'+m+'`')).join('&'),{method:'PATCH',headers:H,body:JSON.stringify({fields:V(o).mapValue.fields})});if(!r.ok)console.log(await r.text())};
@@ -41,17 +41,17 @@ const ALL='1234560';
  const kiosE=async()=>{await e.evaluate(()=>localStorage.setItem('adt.khsAt','0'));await e.reload();await e.waitForTimeout(2500);await e.evaluate(()=>location.hash='#kioscos');await e.waitForTimeout(1200)};
  const abrir=async n=>{await p.fill('#kQ',n);await T(100);await p.click(`[data-kk="${n.toLowerCase()}"]`);await T()};
  const volver=async()=>{await p.click('#kB');await T()};
- const hs=async(n,o,c)=>{await abrir(n);await p.click('#kE');await T();if(o){await p.fill('#nO',o);await p.fill('#nC',c)}else await p.click('#n24');await p.click('#nG');await p.waitForFunction(()=>/Horario guardado/.test(document.getElementById('toast').innerText),null,{timeout:8000});await T(500)};
+ const kf=(n,...L)=>JSON.stringify({k:n,emp:[...new Set(L.map(x=>x[0]))],b:L.map(([u,s,e,d],i)=>({i:n.toLowerCase()+i,u,s,e,d:d||ALL,f:plus(-5)})),ex:{}});
+ const entra=async()=>{await p.reload();await p.waitForTimeout(3000);await p.evaluate(()=>location.hash='#hoy');await T();await p.evaluate(()=>location.hash='#admin');await T(2500)};
  // 1. sin ningún horario cargado: la pestaña queda como siempre
  await kiosE();let k=await L();check(Object.keys(k).length>=100&&Object.values(k).every(x=>!x)&&!(await e.isVisible('#chipsK')),'sin horarios cargados no hay etiquetas ni filtros');
- // 2. el admin carga horarios de kioscos que no tienen empleados
- await p.evaluate(()=>location.hash='#admin');await p.waitForSelector('#kfc');await T(800);await p.click('#kfc');await T();
- await abrir('Sacoa');check(/Sin horario cargado/.test(await tx('.kfh')),'un kiosco nuevo dice que no tiene horario');await p.click('#kE');await T();check(await p.isVisible('#nO')&&/Guardar/.test(await tx('#nG')),'el lápiz deja guardar ahí mismo');
- await p.fill('#nC','08:00');await p.click('#nG');await T(100);check(/misma hora/.test(await toastT()),'avisa si abre y cierra a la misma hora');
- await p.click('#n24');check(!(await p.isVisible('#nO')),'24 horas esconde las horas');await shot(p,'1-lapiz');await p.click('#nX');await T();await volver();
- await hs('Sacoa');check(/Abre las 24 horas/.test(await tx('.kfh')),'Sacoa: '+(await tx('.kfh small')));await volver();check(/24 horas/.test(await tx('[data-kk="sacoa"]')),'y en la lista');
- await hs('Loteria',hh(-1),hh(2));await volver();await hs('Peatonal',hh(3),hh(5));await volver();await p.fill('#kQ','');await shot(p,'2-lista');
- let h=await HR();check(h.sacoa==='00:00|00:00|'+ALL&&h.loteria===hh(-1)+'|'+hh(2)+'|'+ALL&&Object.keys(h).length===3,'publicados: '+JSON.stringify(h));
+ // 2. los horarios salen de los turnos. 20 de Septiembre tiene uno viejo cargado a mano y ningún empleado
+ const uid=g=>g.evaluate(()=>JSON.parse(localStorage.getItem('adt.me')).uid),u=await uid(p),cu=await uid(e);
+ await patch('fijos/horarios',['20-de-septiembre'],{'20-de-septiembre':'08:00|03:00|'+ALL});
+ await patch('fijos/kioscos',['20-de-septiembre','sacoa','loteria','peatonal'],{'20-de-septiembre':JSON.stringify({k:'20 de Septiembre',o:'08:00',c:'03:00',d:ALL,emp:[],b:[],ex:{}}),sacoa:kf('Sacoa',[cu,'08:00','18:00'],['pau','18:00','08:00']),loteria:kf('Loteria',[cu,hh(-1),hh(2)]),peatonal:kf('Peatonal',[cu,hh(3),hh(5)])});
+ await entra();let h=await HR();check(h.sacoa==='24'&&h.loteria===hh(-1)+'|'+hh(2)+'|'+ALL&&Object.keys(h).length===3&&!h['20-de-septiembre'],'publicados, y se va el que quedó sin empleados: '+JSON.stringify(h));
+ await p.click('#kfc');await T();check(!/\bhs\b|24 horas/.test(await tx('[data-kk="20-de-septiembre"]')),'20 de Septiembre sin horario en la lista: '+(await tx('[data-kk="20-de-septiembre"]')).replace(/\n/g,' '));check(/24 horas/.test(await tx('[data-kk="sacoa"]')),'Sacoa 24 horas');await shot(p,'2-lista');
+ await abrir('Sacoa');check(/Horario: 24 horas/.test(await tx('.kfh'))&&/cubierta las 24 horas/.test(await tx('.kfi')),'y adentro');await shot(p,'1-sacoa');await volver();await p.fill('#kQ','');
  // 3. el empleado
  await kiosE();k=await L();check(k.Sacoa==='24H'&&k.Loteria==='Abierto'&&k.Peatonal==='Cerrado'&&k.Moreno==='','etiquetas: '+[k.Sacoa,k.Loteria,k.Peatonal].join(', '));await shot(e,'3-kioscos');
  const f=async q=>{await e.click(q);await e.waitForTimeout(80);return Object.keys(await L()).join()};
@@ -61,10 +61,15 @@ const ALL='1234560';
  check((await f('[data-kf="24"]')).split(',').length>20,'tocarlo de nuevo lo saca');await f('[data-z="-1"]');await f('[data-kf="ab"]');await e.fill('#q','lot');check(Object.keys(await L()).join()==='Loteria','con el buscador');await e.fill('#q','');
  // 4. pasa la hora con la lista abierta
  await e.evaluate(()=>{const D=Date,o=3.5*36e5;window.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+o)}static now(){return D.now()+o}}});await e.waitForTimeout(16500);k=await L();check(Object.keys(k).join()==='Peatonal,Sacoa','pasa la hora y la lista cambia sola: '+Object.keys(k).join());
- // 5. cambia el horario desde otra versión de la app: se corrige cuando entra un admin; la próxima media hora no se vuelve a leer
- await patch('fijos/kioscos',['moreno','peatonal'],{moreno:JSON.stringify({k:'Moreno',o:'00:00',c:'00:00',d:ALL,emp:[],b:[],ex:{}})});await p.reload();await p.waitForTimeout(3000);await p.evaluate(()=>location.hash='#hoy');await T();await p.evaluate(()=>location.hash='#admin');await T(2500);h=await HR();check(h.moreno==='00:00|00:00|'+ALL&&!h.peatonal&&Object.keys(h).length===3,'los horarios se corrigen solos: '+Object.keys(h).join());
+ // 5. cambian los turnos desde otro lado: se corrige cuando entra un admin; la próxima media hora no se vuelve a leer
+ await patch('fijos/kioscos',['moreno','peatonal'],{moreno:kf('Moreno',[cu,'06:00','14:00'],['pau','14:00','22:00'],[cu,'22:00','06:00'])});await entra();h=await HR();check(h.moreno==='24'&&!h.peatonal&&Object.keys(h).length===3,'los horarios se corrigen solos: '+Object.keys(h).join());
  await p.evaluate(()=>location.hash='#kioscos');await T(800);check(/24H/.test(await p.evaluate(()=>[...document.querySelectorAll('#klist .row')].find(r=>/Moreno/.test(r.innerText)).innerText)),'el admin también ve las etiquetas');
  await e.evaluate(()=>{location.hash='#hoy'});await e.reload();await e.waitForTimeout(2500);await e.evaluate(()=>location.hash='#kioscos');await e.waitForTimeout(800);k=await L();check(k.Moreno===''&&k.Sacoa==='24H','el empleado usa lo guardado y no vuelve a leer enseguida');
- // 6. vaciar un kiosco le saca la etiqueta
- await p.evaluate(()=>location.hash='#admin');await T();if(!(await p.$('#kQ')))await p.click('#kfc');await T();await abrir('Loteria');await p.click('#kE');await T();await p.click('#nZ');await T();await p.click('#ny');await T(1500);h=await HR();check(!h.loteria&&!!h.sacoa,'vaciado: '+Object.keys(h).join());
+ // 6. se borra el turno de la noche de Sacoa: deja de ser 24 horas. Y se saca al único empleado de Lotería: se queda sin horario
+ const fijos=async()=>{await p.evaluate(()=>location.hash='#admin');await T();if(!(await p.$('#kQ')))await p.click('#kfc');await T()},guardar=async()=>{await p.click('#kG');await T();await p.fill('#gD',today);await p.click('#gG');await T(1800)};
+ await fijos();await abrir('Sacoa');await p.locator('.kfbk').filter({hasText:'18 a 8'}).first().click();await T();await p.click('#tZ');await T();check(/Horario: 8 a 18 hs/.test(await tx('.kfh')),'cambia antes de guardar');await guardar();h=await HR();check(h.sacoa.endsWith('08:00|18:00|'+ALL),'Sacoa queda de 8 a 18: '+h.sacoa);await volver();
+ await abrir('Loteria');await p.click('[data-ke]');await T();await p.click('#eZ');await T();check(/Sin horario/.test(await tx('.kfh')),'sin empleados no hay horario');await guardar();await volver();h=await HR();check(!!h.loteria&&h.loteria.endsWith('>'+today+'='),'Lotería sin horario desde hoy: '+h.loteria);check(!/ hs/.test(await tx('[data-kk="loteria"]')),'tampoco en la lista');
+ await p.evaluate(()=>location.hash='#kioscos');await T(800);const st=n=>p.evaluate(n=>{const r=[...document.querySelectorAll('#klist .row')].find(r=>r.querySelector('b').firstChild.textContent===n);return (r.querySelector('.kst')||{}).textContent||''},n);check(await st('Loteria')===''&&/Abierto|Cerrado/.test(await st('Sacoa')),'ni etiqueta en Kioscos');
+ // 7. vaciar un kiosco
+ await fijos();await abrir('Moreno');await shot(p,'5-moreno');await p.click('#kZ');await T();await p.click('#ny');await T(1500);h=await HR();check(!h.moreno&&!!h.sacoa,'vaciado: '+Object.keys(h).join());
  console.log(fails?fails+' FALLAS':'TODO OK');await b.close();process.exit(fails?1:0)})().catch(e=>{console.log('ERROR',String(e.stack||e).slice(0,700));process.exit(1)});

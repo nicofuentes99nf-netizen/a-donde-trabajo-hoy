@@ -7,7 +7,8 @@
 - `rutas.e2e.js`: prueba con dos cuentas de las rutas de flete asignadas: el admin asigna, edita y cancela; el empleado ve el aviso, la ruta se ordena en su celu, marca paradas y el admin ve el avance; las de días pasados se borran solas. Con `VIDEO=carpeta` graba los dos celus.
 - `emergencias.e2e.js`: prueba con un empleado y dos admins del aviso de emergencia a los supervisores. Esa parte está apagada en la app (`EM_SUP`); la prueba usa una copia con `EM_SUP` prendido.
 - `fijos.e2e.js`: prueba de los kioscos fijos con un admin y un empleado: horarios de todas las semanas, huecos, francos y quién cubre, avisos de horarios superpuestos, cambios desde la ficha y dos admins a la vez. Con `SHOTS=carpeta` guarda capturas y con `DARK=1` las hace en oscuro.
-- `abierto.e2e.js`: prueba de las etiquetas y los filtros Abierto / Cerrado / 24H de Kioscos: un admin carga los horarios y un empleado los ve. También acepta `SHOTS` y `DARK`.
+- `abierto.e2e.js`: prueba de las etiquetas y los filtros Abierto / Cerrado / 24H de Kioscos: los horarios salen de los turnos de los empleados fijos y un empleado los ve. También acepta `SHOTS` y `DARK`.
+- `horario-kiosco.test.mjs`: prueba las reglas del horario de cada kiosco (del primero que entra al último que sale, 24 horas si no hay huecos). Corre sola, sin emulador: `node firebase/horario-kiosco.test.mjs`.
 - `cambios.e2e.js`: prueba de los cambios de turno con dos empleados y un admin: pedir, aceptar, rechazar, cancelar, aprobar, un turno que cambió en el medio y un día de un kiosco fijo. También acepta `SHOTS` y `DARK`.
 - `avisos.test.mjs`: prueba del servidor de avisos con la app cerrada (`functions/avisos.js`): sesiones, permisos, textos, tandas y fallas.
 - `avisos.e2e.js`: la app y el servidor juntos: horarios, rutas, cambios de turno y emergencia, qué le llega a cada celu. Usa una copia con `EM_SUP` y `CX_ON` prendidos.
