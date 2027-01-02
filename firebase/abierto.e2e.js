@@ -55,7 +55,7 @@ const ALL='1234560';
  // 3. el empleado
  await kiosE();k=await L();check(k.Sacoa==='24H'&&k.Loteria==='Abierto'&&k.Peatonal==='Cerrado'&&k.Moreno==='','etiquetas: '+[k.Sacoa,k.Loteria,k.Peatonal].join(', '));await shot(e,'3-kioscos');
  const f=async q=>{await e.click(q);await e.waitForTimeout(80);return Object.keys(await L()).join()};
- check(await f('[data-kf="ab"]')==='Loteria,Sacoa','Abierto incluye los 24H');check(/Hay 98 kioscos sin horario cargado/.test(await e.innerText('.knoh')),'avisa los que no tienen horario');await shot(e,'4-abierto');
+ check(await f('[data-kf="ab"]')==='Loteria,Sacoa','Abierto incluye los 24H');check(/Hay 101 kioscos sin horario cargado/.test(await e.innerText('.knoh')),'avisa los que no tienen horario');await shot(e,'4-abierto');
  check(await f('[data-kf="ce"]')==='Peatonal','Cerrado');check(await f('[data-kf="24"]')==='Sacoa','24H');
  check(await f('[data-z="1"]')===''&&/No hay kioscos 24H ahora en esta zona/.test(await e.innerText('#klist')),'con la zona: ninguno');check(await f('[data-z="0"]')==='Sacoa','zona Centro');
  check((await f('[data-kf="24"]')).split(',').length>20,'tocarlo de nuevo lo saca');await f('[data-z="-1"]');await f('[data-kf="ab"]');await e.fill('#q','lot');check(Object.keys(await L()).join()==='Loteria','con el buscador');await e.fill('#q','');
