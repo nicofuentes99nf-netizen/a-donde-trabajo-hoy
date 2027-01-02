@@ -1,6 +1,11 @@
-const {chromium}=require('playwright');const fs=require('fs');
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),os=require('os');
 const BUNDLE=fs.readFileSync('/tmp/rt/fbtest.js','utf8');
-const URL=process.env.URL||'file:///home/user/a-donde-trabajo-hoy/android/assets/index.html';
+// En la app la función está apagada (CX_ON): primero se prueba el botón gris y después todo lo demás en una copia con CX_ON en true.
+const AS='/home/user/a-donde-trabajo-hoy/android/assets/',DIR=fs.mkdtempSync(path.join(os.tmpdir(),'cx-'));
+for(const f of fs.readdirSync(AS))if(f!=='index.html')fs.symlinkSync(AS+f,path.join(DIR,f));
+const SRC=fs.readFileSync(AS+'index.html','utf8');if(!SRC.includes('const CX_ON=false;')){console.log('CX_ON no está en false');process.exit(1)}
+fs.writeFileSync(path.join(DIR,'index.html'),SRC.replace('const CX_ON=false;','const CX_ON=true;'));
+let URL='file://'+AS+'index.html';
 const FS='http://127.0.0.1:8085/v1/projects/turnito-e881b/databases/(default)/documents/';
 const H={Authorization:'Bearer owner','Content-Type':'application/json'};
 const get=async p=>{const r=await fetch(FS+p,{headers:H});return r.json()};
@@ -29,6 +34,12 @@ const V=x=>typeof x==='string'?{stringValue:x}:{mapValue:{fields:Object.fromEntr
 const patch=async(p,mask,o)=>{const r=await fetch(FS+p+'?'+mask.map(m=>'updateMask.fieldPaths='+encodeURIComponent('`'+m+'`')).join('&'),{method:'PATCH',headers:H,body:JSON.stringify({fields:V(o).mapValue.fields})});if(!r.ok)console.log(await r.text())};
 const KD=async()=>{const f=(await get('fijos/kioscos')).fields||{},o={};for(const k in f){const v=JSON.parse(f[k].stringValue);o[v.k]=v}return o};
 (async()=>{const b=await chromium.launch(),SH=process.env.SHOTS;
+ const O=await page(b,{sub:"g-olga",email:"olga@test.com",name:"Olga Paz"}),o=O.p;o.setDefaultTimeout(6000);const ou=await login(o,"Olga Paz","1900");
+ await o.evaluate(d=>{__adtT.putShift({id:"o1",date:d,kiosk:"Sacoa",start:"09:00",end:"15:00"});location.hash='#horarios'},plus(2));await o.waitForTimeout(3000);
+ check(await o.evaluate(()=>{const x=document.getElementById('bSwap');return x.offsetWidth>0&&x.classList.contains('cxoff')&&x.getAttribute('aria-disabled')==='true'&&!x.querySelector('.nb')}),'apagado: el botón se ve gris y sin NUEVO');if(SH)await o.screenshot({path:SH+'/00-gris.png'});
+ await o.click('#bSwap',{force:true});await o.waitForTimeout(600);check(/todavía no está habilitada/.test(await o.evaluate(()=>document.getElementById('sheet').innerText)),'al tocarlo avisa');if(SH)await o.screenshot({path:SH+'/00-cartel.png'});
+ await o.click('#nc');await o.waitForTimeout(400);check(await o.evaluate(()=>!document.querySelector('.modal.on')),'y se cierra');
+ check(!(await docs('semanas')).some(d=>(d.fields||{})[ou]),'apagado no comparte los turnos de la semana');await O.ctx?.close();URL='file://'+DIR+'/index.html';
  const E=await page(b,{sub:"g-carla",email:"carla@test.com",name:"Carla Ruiz"}),N=await page(b,{sub:"g-nahuel",email:"nahuel@test.com",name:"Nahuel Gómez"}),A=await page(b,{sub:"g-nico",email:"nico@test.com",name:"Nico"}),c=E.p,n=N.p,p=A.p;
  for(const x of[c,n,p])x.setDefaultTimeout(6000);
  const[cu,nu]=await Promise.all([login(c,"Carla Ruiz","1820"),login(n,"Nahuel Gómez","1751"),login(p,"Nico","2611")]);
