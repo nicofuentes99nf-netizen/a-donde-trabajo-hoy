@@ -1027,7 +1027,6 @@ paintLogos();new MutationObserver(paintLogos).observe(document.documentElement,{
 const lgImg={};const loadLogo=k=>new Promise(ok=>{k=k||logoKind();if(lgImg[k])return ok(lgImg[k]);const i=new Image();i.onload=()=>{lgImg[k]=i;ok(i)};i.onerror=()=>ok(null);i.src=LOGOS[k]});
 const logoPng=async()=>{const i=await loadLogo();if(!i)return null;try{const c=document.createElement("canvas");c.width=c.height=256;c.getContext("2d").drawImage(i,0,0,256,256);return c.toDataURL("image/png")}catch(e){return null}};
 const ZONES=["Centro","Colón / Alberti / Güemes","Independencia / Luro / San Juan","Otras zonas"];
-/* Lista de fábrica: se usa hasta que llega la de la base (kioscos/lista) y para crearla la primera vez. Los cambios se hacen en la base. */
 const RAW=[
 [0,"Santiago","Santiago del Estero 1785"],[0,"San Martin","San Martín 2120"],[0,"Belgrano","Belgrano 2347"],[0,"Santa Fe","Santa Fe 1721"],[0,"Corrientes","San Martín 2287"],[0,"Peatonal","San Martín 2510"],[0,"Rivadavia","Rivadavia 2280"],[0,"Buenos Aires","Buenos Aires 1725"],[0,"Entre Rios","San Martín 2218"],[0,"Manolo","Rivadavia 2380"],[0,"San Luis","Rivadavia 2672"],[0,"Farmacia","Belgrano 2426"],[0,"Loteria","Belgrano 2119"],[0,"Moreno","Moreno 2193"],[0,"Tribunales","Luro 2414"],[0,"Punta Iglesia","Boulevard PP Ramos y Alberdi"],[0,"Reggio","Corrientes 1761"],[0,"Cafeteria","Belgrano 2393"],[0,"Teatro","Luro 2232"],[0,"Sacoa","San Martín 2371"],[0,"Lafayette","San Martín 2670"],[0,"Tronador","Santiago del Estero 1703"],[0,"Manzo","Rivadavia 2810"],[0,"Fravega","Av. Luro 2356"],
 [1,"Italia","Colón 2227"],[1,"Mitre","Colón 2691"],[1,"Lamadrid","Colón 1805"],[1,"Gym","Colón 2622"],[1,"Hotel","Colón 2151"],[1,"Brown","Lamadrid 2351"],[1,"Aca","Santa Fe 2296"],[1,"Floreria","Corrientes 2605"],[1,"Imprenta","La Rioja 2302"],[1,"Almirante","Entre Ríos 2282"],[1,"Juzgado","Tucumán 2302"],[1,"Disco","San Luis 2055"],[1,"Aerolineas","Córdoba 2004"],[1,"Provincial","Boulevard Marítimo 2441"],[1,"Garay","Sarmiento 2780"],[1,"Aldrey","Sarmiento 2650"],[1,"Gascon","Córdoba 2496"],[1,"Panaderia","Gascón 1801"],[1,"Gianelli","Sarmiento 2606"],[1,"Güemes","Güemes 3231"],[1,"San Lorenzo","Güemes 3166"],[1,"Alberti","Alberti 1681"],[1,"Arenales","Alberti 1915"],[1,"Hospital","Gascón 2701"],[1,"Inmobiliaria","Arenales 2297"],[1,"Boronat","Tucumán 2413"],[1,"La Palmera","Olavarría 3106"],[1,"Condor","Güemes 2940"],[1,"Dimora","Santiago del Estero 2401"],[1,"Estocolmo","Bolívar 2413"],
@@ -1035,24 +1034,9 @@ const RAW=[
 [3,"Peralta Ramos","Av. Jacinto Peralta Ramos 2071"],[3,"Alem","Alem 3789"],[3,"Jara","Luro 5016"],[3,"Termas","Luro 7681"],[3,"Constitución","Constitución 6109"],[3,"Derqui","Constitución 4070"],[3,"Hermitage","Colón 1689"],[3,"Vinoteca","Independencia 2318"],[3,"Roca","Independencia 3273"],[3,"Acevedo","Tejedor 1584"],[3,"HPC","Juan B. Justo 2579"],[3,"Rex","Independencia 2383"],[3,"Veterinaria","Independencia 2607"],[3,"Toledo","Colón 1578"],[3,"Carasa","Av. Jacinto Peralta Ramos 1891"],[3,"Magallanes","Av. Tomás Edison 494"],[3,"Gap","Constitución 5777"],[3,"Kimberley","Av. Independencia 3069"],[3,"Ingenieria","Av. Juan B. Justo 4298"],[3,"Armenia","Av. Luro 7518"]];
 /* ubicación de cada kiosco [latitud, longitud], sacada del mapa de Google de la app (Ver mapa) */
 const GEO={"Santiago":[-38.000636,-57.546571],"San Martin":[-38.001937,-57.542385],"Belgrano":[-38.002302,-57.54558],"Santa Fe":[-38.00056,-57.545183],"Corrientes":[-38.000908,-57.543657],"Peatonal":[-37.999996,-57.546133],"Rivadavia":[-38.001946,-57.544405],"Buenos Aires":[-38.002177,-57.542192],"Entre Rios":[-38.001383,-57.543115],"Manolo":[-38.001427,-57.545291],"San Luis":[-38.000034,-57.548278],"Farmacia":[-38.001963,-57.546531],"Loteria":[-38.003366,-57.543378],"Moreno":[-38.00387,-57.544612],"Tribunales":[-37.999671,-57.544457],"Punta Iglesia":[-37.998998,-57.54193],"Reggio":[-38.001242,-57.544452],"Cafeteria":[-38.00204,-57.546016],"Teatro":[-38.000423,-57.542872],"Sacoa":[-38.000571,-57.54439],"Lafayette":[-37.999211,-57.548409],"Tronador":[-37.999992,-57.545941],"Manzo":[-37.999237,-57.549768],"Fravega":[-38.000001,-57.543849],"Italia":[-38.005248,-57.546334],"Mitre":[-38.002848,-57.550857],"Lamadrid":[-38.007297,-57.542122],"Gym":[-38.00346,-57.550183],"Hotel":[-38.00561,-57.545576],"Brown":[-38.008666,-57.543426],"Aca":[-38.005315,-57.548571],"Floreria":[-38.008194,-57.549957],"Imprenta":[-38.002457,-57.554775],"Almirante":[-38.006235,-57.546627],"Juzgado":[-38.007352,-57.544872],"Disco":[-38.001652,-57.550276],"Aerolineas":[-38.002016,-57.548629],"Provincial":[-38.006582,-57.542098],"Garay":[-38.013241,-57.543789],"Aldrey":[-38.012201,-57.542965],"Gascon":[-38.005879,-57.552062],"Panaderia":[-38.009929,-57.544141],"Gianelli":[-38.011868,-57.542736],"Güemes":[-38.018275,-57.543949],"San Lorenzo":[-38.017783,-57.543215],"Alberti":[-38.011321,-57.543418],"Arenales":[-38.009915,-57.545901],"Hospital":[-38.0054,-57.553059],"Inmobiliaria":[-38.007837,-57.543835],"Boronat":[-38.008263,-57.545799],"La Palmera":[-38.016881,-57.543954],"Condor":[-38.016048,-57.541832],"Dimora":[-38.005632,-57.550597],"Estocolmo":[-38.003423,-57.547515],"Independencia":[-37.996588,-57.552849],"Esquina":[-37.997178,-57.55356],"Catamarca":[-37.996294,-57.551251],"Havanna":[-37.995572,-57.552529],"Salta":[-37.995013,-57.553192],"Jujuy":[-37.994562,-57.553803],"Rio":[-37.997902,-57.554193],"Iglesia":[-37.995903,-57.552882],"La Rioja":[-37.997633,-57.550876],"Galicia":[-37.996051,-57.550882],"Lopez":[-37.995844,-57.548963],"Los Gallegos":[-37.998302,-57.552194],"Shopping":[-37.999381,-57.55233],"Derecho":[-37.99639,-57.547725],"España":[-37.994856,-57.555887],"Distribuidora 2":[-37.996105,-57.555698],"Cliper":[-37.994575,-57.551288],"Sastreria":[-37.999537,-57.557446],"San Juan":[-37.993174,-57.564424],"Toy":[-37.992576,-57.563904],"Quilmes":[-37.992471,-57.558733],"Libertad":[-37.990883,-57.548282],"Pintureria":[-37.995183,-57.566016],"3 de Febrero":[-37.988071,-57.56027],"Ituzaingó":[-37.987492,-57.546115],"Oxford":[-37.991603,-57.563421],"20 de Septiembre":[-37.994387,-57.55679],"Peralta Ramos":[-38.033085,-57.588636],"Alem":[-38.028146,-57.536487],"Jara":[-37.986374,-57.570788],"Termas":[-37.972537,-57.597125],"Constitución":[-37.959697,-57.564636],"Derqui":[-37.970094,-57.544202],"Hermitage":[-38.007928,-57.540821],"Vinoteca":[-38.001593,-57.556848],"Roca":[-38.00879,-57.563234],"Acevedo":[-37.960995,-57.549585],"HPC":[-38.022979,-57.565536],"Rex":[-38.001832,-57.557704],"Veterinaria":[-38.003666,-57.559159],"Toledo":[-38.008823,-57.540027],"Carasa":[-38.031694,-57.58689],"Magallanes":[-38.042228,-57.548712],"Gap":[-37.96038,-57.563256],"Kimberley":[-38.007198,-57.561926],"Ingenieria":[-38.011993,-57.580797],"Armenia":[-37.973618,-57.595953]};
+const KIOS=RAW.map(([z,n,a])=>({z,n,a})).sort((x,y)=>x.n.localeCompare(y.n,"es"));
 const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
-const kkey=k=>norm(k).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"x";
-/* --- lista de kioscos (3.3) ---
-   kioscos/lista: un solo documento con un campo de texto por kiosco, {nombre: "dirección | zona | latitud, longitud"}.
-   Se edita a mano en la consola de Firebase. La zona y la ubicación son opcionales y van en cualquier orden: sin zona (o si no se
-   reconoce) queda en "Otras zonas"; sin ubicación no entra en "Más cerca tuyo" ni en las rutas. Lo que no se entiende se saltea.
-   KIOS y KMAP se rellenan en el lugar, porque los usa toda la app. */
-const KIOS=[],KMAP=new Map();
-function kdParse(o){const L=[],seen=new Set();for(const f of Object.keys(o||{})){const n=f.replace(/\s+/g," ").trim(),v=o[f];if(!n||n.length>60||typeof v!=="string")continue;
-    const[a,...r]=v.split("|").map(x=>x.replace(/\s+/g," ").trim()),id=kkey(n);if(!a||seen.has(id))continue;seen.add(id);const k={z:ZONES.length-1,n,a};
-    for(const x of r){const c=/^\(?\s*(-?\d{1,2}\.\d+)\s*[,;]\s*(-?\d{1,2}\.\d+)\s*\)?$/.exec(x),q=norm(x);
-      if(c){const la=-Math.abs(c[1]),ln=-Math.abs(c[2]);if(la>-39&&la<-37&&ln>-59&&ln<-56){k.lat=la;k.lng=ln}}/* lejos de Mar del Plata: está mal copiada */
-      else if(q.length>2){const i=ZONES.findIndex(z=>norm(z).includes(q));if(i>=0)k.z=i}}
-    if(k.lat==null){const b=RAW.find(b=>kkey(b[1])===id&&norm(b[2])===norm(a));if(b&&GEO[b[1]])[k.lat,k.lng]=GEO[b[1]]}
-    L.push(k)}return L}
-const kdBase=()=>Object.fromEntries(RAW.map(([z,n,a])=>[n,a+" | "+ZONES[z]+(GEO[n]?" | "+GEO[n].join(", "):"")]));
-function kdFill(o){let L=kdParse(o);if(!L.length)L=kdParse(kdBase());L.sort((x,y)=>x.n.localeCompare(y.n,"es"));KIOS.splice(0,KIOS.length,...L);KMAP.clear();L.forEach(k=>KMAP.set(norm(k.n),k))}
-{let o=null;try{o=JSON.parse(localStorage.getItem("adt.kdb")||"null")}catch(e){}kdFill(o)}
+const KMAP=new Map(KIOS.map(k=>[norm(k.n),k]));
 const kio=n=>KMAP.get(norm(n));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mapsUrl=a=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(a+", Mar del Plata, Buenos Aires, Argentina");
@@ -1474,8 +1458,7 @@ function openAbs(edit,date){const cur=edit?ABS[edit]:"franco";let ty=cur||"franc
     const days=[];for(let d=a;d<=b&&days.length<92;d=addDays(d,1))days.push(d);
     days.forEach(d=>ABS[d]=ty);const rm=shifts.filter(s=>days.includes(s.date)&&!s.extra&&!s.done&&!s.asg).map(s=>s.id);
     applyBatch([],rm);saveAbs();close();toast(ABT[ty]+(days.length>1?": "+days.length+" días":" guardado")+(rm.length?" · se quitó "+rm.length+" turno"+(rm.length>1?"s":""):""))}}
-function kdList(){$("kdl").innerHTML=KIOS.map(k=>`<option value="${esc(k.n)}">`).join("")}
-kdList();
+$("kdl").innerHTML=KIOS.map(k=>`<option value="${esc(k.n)}">`).join("");
 
 const modal=$("modal"),sheet=$("sheet");
 let updQ=null;
@@ -1619,14 +1602,7 @@ function renderChips(){$("chips").innerHTML=[`<button class="chip${zone<0?" on":
 $("chips").addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(!b)return;zone=+b.dataset.z;renderChips();renderK()});
 $("q").addEventListener("input",()=>renderK());
 $("bRuta").addEventListener("click",()=>openRuta());
-
-/* trae la lista de kioscos de la base si la guardada tiene más de ms. Si todavía no existe, la crea la app de un admin con la de fábrica */
-let kdTry=0;const KD_MS=108e5;
-async function kdLoad(ms){if(!FBX||Date.now()-(+LS_("adt.kdbAt")||0)<ms||Date.now()-kdTry<6e4)return;kdTry=Date.now();
-  try{const Z=FBX.F,r=Z.doc(FBX.db,"kioscos","lista"),x=await Z.getDoc(r);if(x.metadata.fromCache)return;
-    if(!x.exists()&&ADM)await Z.setDoc(r,kdBase());
-    LS_("adt.kdbAt",String(Date.now()));const o=x.exists()?x.data():{},v=JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));if(v===LS_("adt.kdbV"))return;
-    LS_("adt.kdbV",v);LS_("adt.kdb",JSON.stringify(o));kdFill(o);kdList();render();renderKstF();renderK();if($("v-kioscos").classList.contains("on"))nearRender()}catch(e){console.warn(e)}}
+const kkey=k=>norm(k).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"x";
 
 /* --- Abierto / Cerrado / 24H (3.3) ---
    fijos/horarios: {clave del kiosco: "abre|cierra|días que abre (0 = domingo)"}. Lo lee cualquiera con cuenta; lo arma la app
@@ -1647,7 +1623,7 @@ function khSet(o){const v=JSON.stringify(o);if(v===JSON.stringify(KHS))return;KH
 async function khLoad(){if(!FBX||Date.now()-(+LS_("adt.khsAt")||0)<18e5||Date.now()-khTry<12e4)return;khTry=Date.now();
   try{const x=await FBX.F.getDoc(FBX.F.doc(FBX.db,"fijos","horarios"));if(x.metadata.fromCache)return;LS_("adt.khsAt",String(Date.now()));khSet(x.exists()?x.data():{})}catch(e){console.warn(e)}}
 /* mientras se mira la lista: trae los horarios si hace falta y cambia las etiquetas cuando pasa la hora */
-function khTick(){if(!$("v-kioscos").classList.contains("on"))return;kdLoad(18e5);khLoad();if(kstAll()!==kstK)renderK()}
+function khTick(){if(!$("v-kioscos").classList.contains("on"))return;khLoad();if(kstAll()!==kstK)renderK()}
 setInterval(khTick,15000);
 function renderK(){const qq=norm($("q").value);
   const l0=KIOS.filter(k=>(zone<0||k.z===zone)&&(!qq||norm(k.n+" "+k.a+" "+(NOTES[k.n]||"")).includes(qq))),now=artNow(),st=new Map(l0.map(k=>[k,kstOf(k,now)])),l=l0.filter(k=>kstIn(st.get(k),kstF)),sin=kstF?l0.filter(k=>!st.get(k)).length:0;kstK=kstAll();
@@ -1669,6 +1645,7 @@ function paintNB(){const r=$("bRuta");if(r&&!r.querySelector(".nb")&&!NBS.includ
 
 /* ====== 2.5: ubicación y distancias ====== */
 /* La ubicación se usa solo en el celu (para calcular distancias) y no se manda a ningún lado. */
+KIOS.forEach(k=>{const p=GEO[k.n];if(p){k.lat=p[0];k.lng=p[1]}});
 const distM=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*6371e3};
 const kDist=(p,k)=>distM(p.lat,p.lng,k.lat,k.lng);
 const fmtD=m=>m<1000?Math.max(10,Math.round(m/10)*10)+" m":(m/1000).toFixed(1).replace(".",",")+" km";
@@ -1719,7 +1696,7 @@ function kPickBind(id,onPick){const box=$(id);if(!box)return;
     if(inp){const paint=()=>{const qq=norm(inp.value);const L=qq?KIOS.map(k=>{const n=norm(k.n),r=n.startsWith(qq)?0:n.includes(qq)?1:norm(k.a).includes(qq)?2:9;return[r,k]}).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,6).map(x=>x[1]):[];
         opts.innerHTML=L.map(k=>`<button type="button" data-kp="${esc(k.n)}"><b>${esc(k.n)}</b><small>${esc(k.a)}</small></button>`).join("")||(qq?`<p class="note">No encontré ese kiosco.</p>`:"")};
       inp.oninput=paint;paint()}
-    box.onclick=e=>{const p=e.target.closest("[data-kp]");if(p){const k=kio(p.dataset.kp);if(!k)return;if(k.lat==null){toast(k.n+" todavía no tiene la ubicación cargada: no se puede sumar a la ruta.");return}box.dataset.v=k.n;box.innerHTML=kChip(k);bind();onPick&&onPick(k);return}
+    box.onclick=e=>{const p=e.target.closest("[data-kp]");if(p){const k=kio(p.dataset.kp);box.dataset.v=k.n;box.innerHTML=kChip(k);bind();onPick&&onPick(k);return}
       if(e.target.closest("[data-kx]")){box.dataset.v="";box.innerHTML=`<input type="search" placeholder="Buscar kiosco o calle…" autocomplete="off"><div class="kopts"></div>`;bind();box.querySelector("input").focus();onPick&&onPick(null)}}};bind()}
 function openRuta(){if(!FL.trips.length){tripForm(true);return}rutaList(true)}
 function rutaList(first){const n=FL.trips.length,fk=FL.from&&kio(FL.from);
@@ -1752,7 +1729,7 @@ function fromForm(){sheet.innerHTML=`<h3>¿Desde dónde salís?</h3><p class="su
 /* Ordena las paradas para hacer el menor recorrido, siempre buscando antes de entregar.
    Hasta 9 viajes prueba todas las combinaciones posibles; con más, arma una buena y la va mejorando. */
 function planRuta(start,trips){const T0=(trips||FL.trips).map(t=>({a:kio(t.a),b:kio(t.b),t})).filter(x=>x.a&&x.b&&x.a.lat!=null&&x.b.lat!=null),n=T0.length;
-  if(start&&start.lat==null)start=null;/* sin punto de salida, la ruta arranca en la parada que más convenga */
+  /* sin punto de salida (start null), la ruta arranca en la parada que más convenga */
   const pt=i=>i<0?start:(i%2?T0[i>>1].b:T0[i>>1].a),D=(i,j)=>{const a=pt(i),b=pt(j);if(!a||!b)return 0;return distM(a.lat,a.lng,b.lat,b.lng)};
   let order=[];
   if(n<=9){const P3=[1];for(let i=1;i<=n;i++)P3[i]=P3[i-1]*3;const NS=P3[n],M=2*n,dp=new Float64Array(NS*M).fill(1/0),par=new Int32Array(NS*M).fill(-1);
@@ -2207,7 +2184,7 @@ async function admCheck(fb){try{const Z=fb.F,u=fb.auth.currentUser,m=String(u&&u
 /* la lista de usuarios es un solo documento (directorio) y "quién trabaja" sale de la agenda de ayer y hoy */
 var AG=[],agAt=0;
 async function loadUsers(force){if(!FBX)return;if(USERS&&!force&&Date.now()-usersAt<3*6e4)return;const Z=FBX.F,d=FBX.db,t=todayStr();
-  try{const[u,a,g,fj,kh]=await Promise.all([Z.getDoc(Z.doc(d,"directorio","usuarios")),Z.getDocs(Z.collection(d,"admins")),Z.getDocs(Z.query(Z.collection(d,"agenda"),Z.where("d","in",[addDays(t,-1),t]))),fjLoad().catch(e=>{console.warn(e);return FJ}),Z.getDoc(khRef()).then(x=>x.metadata.fromCache?null:x.exists()?x.data():{}).catch(e=>{console.warn(e);return null}),kdLoad(0)]);FJ=fj;KHP=kh;khSync();
+  try{const[u,a,g,fj,kh]=await Promise.all([Z.getDoc(Z.doc(d,"directorio","usuarios")),Z.getDocs(Z.collection(d,"admins")),Z.getDocs(Z.query(Z.collection(d,"agenda"),Z.where("d","in",[addDays(t,-1),t]))),fjLoad().catch(e=>{console.warn(e);return FJ}),Z.getDoc(khRef()).then(x=>x.metadata.fromCache?null:x.exists()?x.data():{}).catch(e=>{console.warn(e);return null})]);FJ=fj;KHP=kh;khSync();
     const D=u.exists()?u.data():{};USERS=Object.keys(D).map(uid=>({uid,nombre:D[uid].n,legajo:D[uid].l,email:D[uid].e})).filter(x=>x.legajo&&x.nombre);
     ADMS=new Set(a.docs.map(x=>x.id));AG=kfAgenda([].concat(...g.docs.map(x=>agFlat(x.data()))));usersAt=Date.now()}
   catch(e){console.warn(e);if(!USERS)USERS=[];/* si ya no sos admin, se saca la pestaña */if(e&&e.code==="permission-denied"){admCheck(FBX);return}toast("No se pudo cargar la lista de usuarios. Revisá tu internet.")}}
@@ -2922,7 +2899,7 @@ function openRutAsg(u,r){const t=todayStr(),nm=fname(u.nombre);
 /* arranque: se llama cuando ya hay cuenta y sincronización */
 /* si sos admin se mira una vez por día; también al entrar a Configuración o a Admin (cada 2 min como mucho) */
 function admMaybe(ms){if(FBX&&Date.now()-(+LS_("adt.admAt")||0)>ms)admCheck(FBX)}
-function acctExtras(fb,uid){FBX=fb;kdLoad(KD_MS);khTick();admMaybe(864e5);admTab();dirEnsure();rutStart(fb,uid);cxStart(fb,uid);emSend();emaStart();cxaStart();
+function acctExtras(fb,uid){FBX=fb;khTick();admMaybe(864e5);admTab();dirEnsure();rutStart(fb,uid);cxStart(fb,uid);emSend();emaStart();cxaStart();
   if(+S.gameBest>0&&LS_("adt.rkUp")!==uid)rankSubmit(+S.gameBest,true).then(()=>LS_("adt.rkUp",uid)).catch(()=>{})}
 /* directorio para la pestaña Admin: se anota una vez (y cuando cambia el nombre) */
 function dirEnsure(){try{if(!CL||!ME||!ME.email)return;const k=[ME.uid,ME.nombre,ME.legajo,ME.email].join("|");if(LS_("adt.dir")===k)return;const Z=CL.fb.F;
@@ -3610,8 +3587,8 @@ if(location.hash&&location.hash!=="#"+startV){try{history.replaceState(null,"","
 genFixed();autoMark();
 route(startV);render();renderChips();renderKstF();renderK();
 $("sync").textContent=AND?"Guardado en este celular":"Guardado en este dispositivo";
-window.__adtResume=()=>{takeDone();genFixed();autoMark();render();kdLoad(KD_MS)};
-window.__adtT={putShift,delShift,cfgPerfil,rankAfter,openRank,openGame:()=>openGame(),get shifts(){return shifts},get S(){return S},get NOTES(){return NOTES},get AGC(){return AGC},get RUT(){return RUT},KIOS,kio};
+window.__adtResume=()=>{takeDone();genFixed();autoMark();render()};
+window.__adtT={putShift,delShift,cfgPerfil,rankAfter,openRank,openGame:()=>openGame(),get shifts(){return shifts},get S(){return S},get NOTES(){return NOTES},get AGC(){return AGC},get RUT(){return RUT}};
 /* ===== animaciones (3.0) ===== */
 {const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
