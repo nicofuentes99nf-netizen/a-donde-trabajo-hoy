@@ -61,10 +61,14 @@ const ALL='1234560';
  check((await f('[data-kf="24"]')).split(',').length>20,'tocarlo de nuevo lo saca');await f('[data-z="-1"]');await f('[data-kf="ab"]');await e.fill('#q','lot');check(Object.keys(await L()).join()==='Loteria','con el buscador');await e.fill('#q','');
  // 4. pasa la hora con la lista abierta
  await e.evaluate(()=>{const D=Date,o=3.5*36e5;window.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+o)}static now(){return D.now()+o}}});await e.waitForTimeout(16500);k=await L();check(Object.keys(k).join()==='Peatonal,Sacoa','pasa la hora y la lista cambia sola: '+Object.keys(k).join());
- // 5. cambian los turnos desde otro lado: se corrige cuando entra un admin; la próxima media hora no se vuelve a leer
+ // 5. cambian los turnos desde otro lado: se corrige cuando entra un admin; el empleado no vuelve a leer enseguida
  await patch('fijos/kioscos',['moreno','peatonal'],{moreno:kf('Moreno',[cu,'06:00','14:00'],['pau','14:00','22:00'],[cu,'22:00','06:00'])});await entra();h=await HR();check(h.moreno==='24'&&!h.peatonal&&Object.keys(h).length===3,'los horarios se corrigen solos: '+Object.keys(h).join());
  await p.evaluate(()=>location.hash='#kioscos');await T(800);check(/24H/.test(await p.evaluate(()=>[...document.querySelectorAll('#klist .row')].find(r=>/Moreno/.test(r.innerText)).innerText)),'el admin también ve las etiquetas');
- await e.evaluate(()=>{location.hash='#hoy'});await e.reload();await e.waitForTimeout(2500);await e.evaluate(()=>location.hash='#kioscos');await e.waitForTimeout(800);k=await L();check(k.Moreno===''&&k.Sacoa==='24H','el empleado usa lo guardado y no vuelve a leer enseguida');
+ const vuelve=async ms=>{await e.evaluate(t=>{localStorage.setItem('adt.khsAt',String(t));location.hash='#hoy'},Date.now()-ms);await e.reload();await e.waitForTimeout(2500);await e.evaluate(()=>location.hash='#kioscos');await e.waitForTimeout(1200);return L()};
+ k=await vuelve(0);check(k.Moreno===''&&k.Sacoa==='24H','el empleado usa lo guardado y no vuelve a leer enseguida');
+ k=await vuelve(12e4);check(k.Moreno==='24H'&&k.Peatonal==='','al rato, entrar a Kioscos trae los horarios nuevos: Moreno '+(k.Moreno||'sin etiqueta'));
+ // si el reloj del celu estuvo adelantado, no se queda con lo viejo
+ await e.evaluate(()=>localStorage.setItem('adt.khs','{}'));k=await vuelve(-36e5);check(k.Moreno==='24H','con una fecha guardada del futuro también los trae');
  // 6. se borra el turno de la noche de Sacoa: deja de ser 24 horas. Y se saca al único empleado de Lotería: se queda sin horario
  const fijos=async()=>{await p.evaluate(()=>location.hash='#admin');await T();if(!(await p.$('#kQ')))await p.click('#kfc');await T()},guardar=async()=>{await p.click('#kG');await T();await p.fill('#gD',today);await p.click('#gG');await T(1800)};
  await fijos();await abrir('Sacoa');await p.locator('.kfbk').filter({hasText:'18 a 8'}).first().click();await T();await p.click('#tZ');await T();check(/Horario: 8 a 18 hs/.test(await tx('.kfh')),'cambia antes de guardar');await guardar();h=await HR();check(h.sacoa.endsWith('08:00|18:00|'+ALL),'Sacoa queda de 8 a 18: '+h.sacoa);await volver();
