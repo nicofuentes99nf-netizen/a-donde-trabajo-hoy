@@ -1,8 +1,15 @@
 {
-  "version": "3.2.1",
-  "code": 35,
-  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.2.1.apk",
+  "version": "3.5",
+  "code": 36,
+  "apk": "https://raw.githubusercontent.com/nicofuentes99nf-netizen/a-donde-trabajo-hoy/main/apk/A-donde-trabajo-hoy-v3.5.apk",
   "notes": [
-    "Mejoras en el botón de emergencia."
+    "Te avisamos si cambian tus horarios, aunque la app esté cerrada.",
+    "Tu horario fijo aparece solo en la app.",
+    "En Kioscos ves cuáles están abiertos, cerrados o 24H.",
+    "Los admins pueden armar los horarios de un kiosco entero.",
+    "Sumamos 3 kioscos nuevos.",
+    "Arreglamos la barra de avance de los fletes.",
+    "Arreglamos el fondo al abrir ventanas.",
+    "Mejora interna."
   ]
 }
