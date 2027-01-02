@@ -62,10 +62,11 @@ const uidOk = u => /^[A-Za-z0-9_-]{6,128}$/.test(u), idOk = s => typeof s === "s
 const fechaOk = s => typeof s === "string" && /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(new Date(s + "T00:00:00Z")), horaOk = s => typeof s === "string" && /^\d\d:\d\d$/.test(s);
 const corto = (s, n) => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, n);
 const nom = s => corto(s, 40).split(" ")[0] || "Un compañero";
+const nomL = (s, l) => nom(s) + (corto(l, 10) ? " (" + corto(l, 10) + ")" : "");
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"], MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const dia = s => { const d = new Date(s + "T00:00:00Z"); return DIAS[d.getUTCDay()] + " " + d.getUTCDate() + " de " + MESES[d.getUTCMonth()]; };
 const hs = t => { const [h, m] = t.split(":"); return m === "00" ? String(+h) : +h + ":" + m; };
-const turno = t => t ? corto(t.k, 60) + " de " + hs(t.s) + " a " + hs(t.e) : "libre";
+const turno = t => t ? corto(t.k, 60) + " de " + hs(t.s) + " a " + hs(t.e) : "Franco";
 const turnoOk = x => !!x && fechaOk(x.d) && horaOk(x.s) && horaOk(x.e) && !!corto(x.k, 60);
 
 function horario(a) {
@@ -84,12 +85,12 @@ async function cambio(base, yo, id) {
   const c = await base.doc("cambios/" + id), M = {};
   if (!c) return M;
   const tag = "cx-" + id + "-" + c.st, d = fechaOk(c.d) ? dia(c.d) : "", ok = { ch: "cambios", go: "horarios", tag };
-  if (c.st === "p" && yo.sub === c.de) M[c.pa] = { ...ok, title: nom(c.dn) + " te pide cambiar un turno", text: d + ": dejás " + turno(c.ps) + " y te toca " + turno(c.ds) + ". Tocá para contestar." };
-  else if (c.st === "a" && yo.sub === c.pa) for (const u of await base.admins()) { if (!c.us.includes(u)) M[u] = { ...ok, go: "admin", title: "Cambio de turno para aprobar", text: nom(c.dn) + " y " + nom(c.pn) + ", " + d.toLowerCase() + ". Los dos aceptaron." }; }
-  else if (c.st === "no" && !c.by && yo.sub === c.pa) M[c.de] = { ...ok, title: "Cambio rechazado", text: nom(c.pn) + " no aceptó el cambio. " + d + " seguís con tu turno." };
+  if (c.st === "p" && yo.sub === c.de) M[c.pa] = { ...ok, title: nomL(c.dn, c.dl) + " te pide cambiar un turno", text: d + ": dejás " + (c.ps ? "" : "tu ") + turno(c.ps) + " y te toca " + turno(c.ds) + ". Tocá para contestar." };
+  else if (c.st === "a" && yo.sub === c.pa) for (const u of await base.admins()) { if (!c.us.includes(u)) M[u] = { ...ok, go: "admin", title: "Cambio de turno para aprobar", text: nomL(c.dn, c.dl) + " y " + nomL(c.pn, c.pl) + ", " + d.toLowerCase() + ". Los dos aceptaron." }; }
+  else if (c.st === "no" && !c.by && yo.sub === c.pa) M[c.de] = { ...ok, title: "Cambio rechazado", text: nomL(c.pn, c.pl) + " no aceptó el cambio. " + d + " seguís con tu turno." };
   else if ((c.st === "ok" || (c.st === "no" && c.by)) && !c.us.includes(yo.sub) && await base.esAdmin(yo)) {
-    for (const [u, ahora, otro] of [[c.de, c.ps, c.pn], [c.pa, c.ds, c.dn]])
-      M[u] = c.st === "ok" ? { ...ok, title: "¡Cambio aprobado!", text: d + ": ahora " + (ahora ? "te toca " + turno(ahora) : "tenés libre") + "." } : { ...ok, title: "Cambio rechazado", text: "Un supervisor no aprobó el cambio con " + nom(otro) + ". " + d + " sigue igual." };
+    for (const [u, ahora, otro] of [[c.de, c.ps, nomL(c.pn, c.pl)], [c.pa, c.ds, nomL(c.dn, c.dl)]])
+      M[u] = c.st === "ok" ? { ...ok, title: "¡Cambio aprobado!", text: d + ": ahora " + (ahora ? "te toca " + turno(ahora) : "tenés Franco") + "." } : { ...ok, title: "Cambio rechazado", text: "Un supervisor no aprobó el cambio con " + otro + ". " + d + " sigue igual." };
   }
   return M;
 }
