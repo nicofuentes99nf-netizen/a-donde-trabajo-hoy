@@ -1600,7 +1600,8 @@ const kkey=k=>norm(k).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"x";
 
 /* --- Abierto / Cerrado / 24H (3.3) ---
    fijos/horarios: {clave del kiosco: horario}. Lo lee cualquiera con cuenta; lo arma la app de los admins a partir de los turnos
-   de los kioscos fijos (khV). Cada celu lo guarda y lo vuelve a leer cada media hora, al mirar Kioscos.
+   de los kioscos fijos (khV). Cada celu lo guarda y lo vuelve a leer al entrar a Kioscos
+   (si pasó un minuto) y cada 5 minutos mientras se mira la lista.
    El horario es "24" (nunca hay un hueco) o "abre|cierra|días (0 = domingo)", separados por ";" si cambia según el día.
    Si cierra antes de lo que abre, cierra al día siguiente. Si los turnos cambian más adelante, sigue con ">fecha=horario".
    Un kiosco sin turnos fijos no lleva etiqueta. */
@@ -1618,11 +1619,12 @@ function renderKstF(){const el=$("chipsK"),on=KIOS.some(k=>KHS[kkey(k.n)]);if(!o
   el.innerHTML=["ab","ce","24"].map(f=>`<button type="button" class="chip kc${f}${kstF===f?" on":""}" data-kf="${f}" aria-pressed="${kstF===f}">${KST[f]}${kstF===f?'<i aria-hidden="true">×</i>':""}</button>`).join("")}
 $("chipsK").addEventListener("click",e=>{const b=e.target.closest("[data-kf]");if(!b)return;kstF=kstF===b.dataset.kf?"":b.dataset.kf;renderKstF();renderK()});
 function khSet(o){const v=JSON.stringify(o);if(v===JSON.stringify(KHS))return;KHS=o;LS_("adt.khs",v);renderKstF();renderK()}
-async function khLoad(){if(!FBX||Date.now()-(+LS_("adt.khsAt")||0)<18e5||Date.now()-khTry<12e4)return;khTry=Date.now();
+/* ms: cada cuánto se vuelven a pedir. Con Math.abs, si el reloj del celu estuvo adelantado no se queda con lo viejo */
+async function khLoad(ms){const n=Date.now();if(!FBX||Math.abs(n-(+LS_("adt.khsAt")||0))<ms||Math.abs(n-khTry)<Math.min(ms,12e4))return;khTry=Date.now();
   try{const x=await FBX.F.getDoc(FBX.F.doc(FBX.db,"fijos","horarios"));if(x.metadata.fromCache)return;LS_("adt.khsAt",String(Date.now()));khSet(x.exists()?x.data():{})}catch(e){console.warn(e)}}
 /* mientras se mira la lista: trae los horarios si hace falta y cambia las etiquetas cuando pasa la hora */
-function khTick(){if(!$("v-kioscos").classList.contains("on"))return;khLoad();if(kstAll()!==kstK)renderK()}
-setInterval(khTick,15000);
+function khTick(ms){if(!$("v-kioscos").classList.contains("on"))return;khLoad(ms||3e5);if(kstAll()!==kstK)renderK()}
+setInterval(()=>khTick(),15000);
 function renderK(){const qq=norm($("q").value);
   const l0=KIOS.filter(k=>(zone<0||k.z===zone)&&(!qq||norm(k.n+" "+k.a+" "+(NOTES[k.n]||"")).includes(qq))),now=artNow(),st=new Map(l0.map(k=>[k,kstOf(k,now)])),l=l0.filter(k=>kstIn(st.get(k),kstF)),sin=kstF?l0.filter(k=>!st.get(k)).length:0;kstK=kstAll();
   $("klist").innerHTML=l.length?l.map(k=>`<li class="row"><div class="m"><b class="knm">${esc(k.n)}${st.get(k)?`<span class="kst k${st.get(k)}">${KST[st.get(k)]}</span>`:""}</b><span>${esc(k.a)}</span><br><span class="zone">${esc(ZONES[k.z])}</span>${NOTES[k.n]?`<span class="knote2"><b>Nota:</b> ${esc(NOTES[k.n])}</span>`:""}</div><button class="iconb" data-n="${esc(k.n)}" aria-label="${NOTES[k.n]?"Editar":"Agregar"} nota de ${esc(k.n)}">${PEN}</button><a class="go" href="${esc(mapsUrl(k.a))}" target="_blank" rel="noopener" aria-label="Cómo llegar a ${esc(k.n)}">${PIN}</a></li>`).join(""):`<li class="empty">${qq?`No encontré kioscos ${kstF?KSP[kstF]+" ":""}con “${esc($("q").value)}”`:`No hay kioscos ${KSP[kstF]} ahora${zone<0?"":" en esta zona"}`}.</li>`;
@@ -1673,7 +1675,7 @@ function nearRender(){const el=$("near");if(!el)return;if(S.nearOn===false||LOC.
 LOC.cbs.add(st=>{if(!$("v-kioscos").classList.contains("on")||S.nearOn===false)return;
   if(st==="denied"){if(!LS_("adt.locNo")){LS_("adt.locNo","1");S.nearOn=false;saveS();toast("Sin ubicación no se muestra el más cercano. Lo podés activar en Configuración.")}nearRender();return}
   const p=LOC.pos;if(nearAt&&distM(nearAt.lat,nearAt.lng,p.lat,p.lng)<50&&nearAt.fix)return;nearMoved=!!(nearAt&&nearAt.fix);nearAt={lat:p.lat,lng:p.lng,fix:true};nearRender()});
-function kiosEnter(){khTick();nearAt=null;nearMoved=false;LOC.denied=false;paintNB();if(S.nearOn===false){nearRender();return}nearRender();if(LOC.pos)nearAt={lat:LOC.pos.lat,lng:LOC.pos.lng,fix:false};locStart()}
+function kiosEnter(){khTick(6e4);nearAt=null;nearMoved=false;LOC.denied=false;paintNB();if(S.nearOn===false){nearRender();return}nearRender();if(LOC.pos)nearAt={lat:LOC.pos.lat,lng:LOC.pos.lng,fix:false};locStart()}
 function kiosLeave(){locStop()}
 
 /* ====== 2.5: rutas para fletes ====== */
@@ -1857,7 +1859,7 @@ function renderAj(){
   const fr=ORDW.filter(w=>(S.offDays||[]).includes(w)).map(w=>DIASL[w].toLowerCase());
   const rows=[["perfil","Perfil",S.name?S.name+(S.legajo?" · legajo "+S.legajo:""):"Tu nombre y legajo"],["notif","Notificaciones",notifSummary()],["aviso","Aviso de fin de turno",avSummary()],["em","Botón de emergencia",S.emOn!==false?"Activado, aparece durante tu turno":"Apagado"],["apar","Apariencia",THEMES[curTheme()].n+" · "+({auto:"automático",light:"claro",dark:"oscuro"}[getMode()]||"automático")],["turnos","Turnos",fr.length?"Franco fijo: "+fr.join(", "):"Marcado automático y franco fijo"],["kios","Kioscos",S.nearOn!==false?"Kiosco más cercano: activado":"Kiosco más cercano: apagado"],["rep","Reporte de horas","PDF o imagen de tus horas del mes"],["sug","Sugerencias","Mandanos ideas o avisá si algo falla"],["datos","Tus datos","Respaldo y borrar todo"],["about","Acerca de","Versión y créditos"]];
   $("cfgl").innerHTML=rows.map(([k,t,d])=>`<button type="button" class="cfg" data-cfg="${k}"${NBCFG.includes(k)?` data-nbk="cfg-${k}"`:""}><span class="ic">${IC[k]}</span><div><b>${t}${NBCFG.includes(k)?nbHTML("cfg-"+k):""}</b><small>${esc(d)}</small></div>${CHEV}</button>`).join("");
-  $("ver").textContent="Versión "+APPV+(AND?" · Android":" · web");$("webOnly").hidden=!!AND;
+  $("ver").textContent="Versión 3.5 de prueba 2"+(AND?" · Android":" · web");$("webOnly").hidden=!!AND;
 }
 function openSheet(html){sheet.innerHTML=html;modal.classList.add("on");slideUp()}
 $("cfgl").addEventListener("click",e=>{const b=e.target.closest("[data-cfg]");if(!b)return;({perfil:cfgPerfil,notif:cfgNotif,apar:()=>cfgApar(true),turnos:cfgTurnos,aviso:()=>{avAsk=false;cfgAviso()},em:cfgEm,kios:cfgKios,rep:()=>{openRep();slideUp()},sug:cfgSug,datos:cfgDatos,about:cfgAbout})[b.dataset.cfg]()});
@@ -2905,7 +2907,7 @@ function openRutAsg(u,r){const t=todayStr(),nm=fname(u.nombre);
 /* arranque: se llama cuando ya hay cuenta y sincronización */
 /* si sos admin se mira una vez por día; también al entrar a Configuración o a Admin (cada 2 min como mucho) */
 function admMaybe(ms){if(FBX&&Date.now()-(+LS_("adt.admAt")||0)>ms)admCheck(FBX)}
-function acctExtras(fb,uid){FBX=fb;khTick();admMaybe(864e5);admTab();dirEnsure();rutStart(fb,uid);cxStart(fb,uid);emSend();emaStart();cxaStart();pushReg();agVieja();pqRun();
+function acctExtras(fb,uid){FBX=fb;khTick(6e4);admMaybe(864e5);admTab();dirEnsure();rutStart(fb,uid);cxStart(fb,uid);emSend();emaStart();cxaStart();pushReg();agVieja();pqRun();
   if(+S.gameBest>0&&LS_("adt.rkUp")!==uid)rankSubmit(+S.gameBest,true).then(()=>LS_("adt.rkUp",uid)).catch(()=>{})}
 /* directorio para la pestaña Admin: se anota una vez (y cuando cambia el nombre) */
 function dirEnsure(){try{if(!CL||!ME||!ME.email)return;const k=[ME.uid,ME.nombre,ME.legajo,ME.email].join("|");if(LS_("adt.dir")===k)return;const Z=CL.fb.F;
