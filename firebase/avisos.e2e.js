@@ -73,6 +73,14 @@ const celus=async u=>Object.keys((((await get('celus/'+u)).fields||{}).t||{mapVa
  await N.evaluate(s=>__adtT.putShift(s),{id:'e1',date:plus(0),kiosk:'Lafayette',start:hh(-1),end:hh(3)});await N.waitForTimeout(800);if(await N.isVisible('#cxY'))await N.click('#cxY');await N.evaluate(()=>location.hash='#hoy');await N.waitForTimeout(900);
  const r=await N.locator('#emB').boundingBox();await N.mouse.move(r.x+20,r.y+20);await N.mouse.down();await N.waitForTimeout(2200);await N.mouse.up();M=await llega(1);check(M.length===1&&M[0].to===au&&/^🚨 Emergencia en Lafayette/.test(M[0].title)&&M[0].ch==='emergencia','emergencia: le llega al admin',M);
  await N.click('[data-em=ok]');M=await llega(1);check(M.length===1&&M[0].title==='Nahuel Gómez está bien'&&M[0].rep,'"estoy bien": le llega al admin',M);
+ // kiosco fijo desde Admin, con los botones
+ const T=ms=>A.waitForTimeout(ms||350),hora=async(i,v)=>{await A.fill(i,v);await A.dispatchEvent(i,'change');await T(60)},guardar=async()=>{await A.click('#kG');await T();await A.fill('#gD',plus(0));await A.click('#gG');await listo()};
+ await A.evaluate(()=>{location.hash='#hoy'});await T();await A.evaluate(()=>{location.hash='#admin'});await A.click('#kfc');await T();await A.fill('#kQ','Loter');await T(150);await A.locator('[data-kk]').filter({hasText:/^\s*Loteria/}).first().click();await T();
+ await A.click('#kS');await T();await A.fill('#pQ','1751');await T(150);await A.click('#pL .urow');await A.click('#pG');await T();
+ await A.click('#kT');await T();if(!(await A.evaluate(u=>document.querySelector(`[data-ku="${u}"]`).classList.contains('on'),nu)))await A.click(`[data-ku="${nu}"]`);await hora('#tS','00:00');await hora('#tE','05:00');
+ for(let w=0;w<7;w++)if(!(await A.evaluate(w=>document.querySelector(`#tD [data-kw="${w}"]`).classList.contains('on'),w)))await A.click(`#tD [data-kw="${w}"]`);
+ await A.click('#tG');await T(700);if(await A.$('#kcG')){console.log('     choque: '+(await A.innerText('.kfcmp')).replace(/\s+/g,' '));await A.click('[data-kr="u"]').catch(()=>{});await A.click('#kcG');await T()}
+ MAND=[];await guardar();M=await llega(1);check(M.length===1&&M[0].to===nu&&M[0].title==='Cambiaron tus horarios','asignar un kiosco fijo: le llega un solo aviso al empleado',M);
  // tocar la notificación y cerrar sesión
  await E.evaluate(()=>__adtGo('horarios'));await E.waitForTimeout(300);check(await E.evaluate(()=>!!document.querySelector('#v-horarios.on')),'al tocar la notificación abre Horarios');
  await N.evaluate(()=>cfgPerfil());await N.click('#pfOut');await N.click('#ny');await N.waitForSelector('#gIn');check((await celus(nu)).length===0&&await N.evaluate(()=>window.__on)==='','al cerrar sesión el celu se saca de la cuenta');
