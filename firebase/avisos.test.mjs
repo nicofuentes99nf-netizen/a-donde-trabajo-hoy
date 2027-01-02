@@ -66,6 +66,15 @@ fcm = m => m.fid === "fidBeto" ? 503 : 200; r = await llamar(J, { t: "tu", us: {
 const us = {}; await Promise.all([...Array(95).keys()].map(i => { const u = "emp" + String(i).padStart(4, "0"); us[u] = { k: "new", n: 2 }; return put("celus/" + u, { e: u + "@x.com", t: i % 10 ? { ["f" + i]: 1 } : { ["f" + i]: 1, ["g" + i]: 2 } }); }));
 let tot = 0, vueltas = 0, max = 0, q = us; while (Object.keys(q).length && vueltas < 9) { r = await llamar(J, { t: "tu", us: q }); tot += r.j.n; vueltas++; max = Math.max(max, pedidos); q = Object.fromEntries(r.j.sig.map(u => [u, us[u]])); }
 ok(tot === 105 && vueltas === 3 && max <= 50, "95 empleados: llega a todos, en tandas de menos de 50 pedidos", { tot, vueltas, max }); ok(oauth === 1, "la llave de Google se pide una sola vez", oauth);
+// agenda: se borra lo anterior a ayer (hora de Argentina) y nada más
+const dia = n => new Date(Date.now() - 3 * 36e5 + n * 864e5).toISOString().slice(0, 10), ag = (d, k) => put("agenda/" + d + "_" + k, { d, k, ana001: { n: "Ana", l: "1", h: ["09:00-15:00"] } }), esta = async (d, k) => !!(await get("agenda/" + d + "_" + k)).fields;
+await Promise.all([...[-1, 0, 1, 2, 20].map(n => ag(dia(n), "loteria")), ...[...Array(640).keys()].map(i => ag(dia(-2 - i % 60), "k" + i))]);
+await put("agenda/" + dia(1) + "_raro", { d: "2020-01-01", k: "raro" }); await put("cambios/viejo1", { ...C, d: "2020-01-01" });
+r = await llamar(null, { t: "ag" }); ok(r.st === 401 && await esta(dia(-2), "k0"), "agenda: sin sesión no borra nada");
+r = await llamar(A, { t: "ag", d: "2099-01-01", id: "x" }); ok(r.st === 200 && r.j.n === 640 && !r.j.sig.length && !env2.length && pedidos <= 50, "agenda: borra todos los días viejos, sin mandar avisos", { ...r.j, pedidos });
+ok(!await esta(dia(-2), "k0") && !await esta(dia(-61), "k59"), "agenda: anteayer y lo anterior ya no están");
+ok((await Promise.all([-1, 0, 1, 2, 20].map(n => esta(dia(n), "loteria")))).every(x => x), "agenda: quedan ayer, hoy y los que vienen, aunque pidan otra fecha"); ok(await esta(dia(1), "raro") && !!(await get("cambios/viejo1")).fields, "agenda: no toca un día con fecha que no coincide ni otras colecciones");
+r = await llamar(B, { t: "ag" }); ok(r.j.n === 0 && pedidos === 0, "agenda: el segundo que la pide en el día no gasta nada", { ...r.j, pedidos });
 // estado
 r = await llamar(null, null, env, "GET"); ok(r.st === 200 && /^Listo/.test(r.x), "la página dice que está listo", r.x); r = await llamar(null, null, env, "OPTIONS"); ok(r.st === 204, "permiso para llamarlo desde la app");
 r = await llamar(J, {}, {}); ok(r.st === 503 && r.j.e === "falta-clave", "sin clave lo dice"); r = await llamar(J, {}, { FIREBASE_CLAVE: "hola" }); ok(r.st === 503 && r.j.e === "clave-mal", "clave mal copiada, lo dice"); r = await llamar(J, "{"); ok(r.st === 400, "pedido roto, rechazado");

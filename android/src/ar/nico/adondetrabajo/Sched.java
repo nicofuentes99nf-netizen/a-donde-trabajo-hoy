@@ -17,7 +17,7 @@ import org.json.JSONObject;
 
 public final class Sched {
   static final String PREFS = "adt", KEY = "events", COUNT = "count";
-  static final String CH_N = "avisos", CH_A = "alarma2", CH_F = "fin", CH_C = "cierre", CH_B = "basura", CH_Q = "notas";
+  static final String CH_N = "avisos", CH_A = "alarma2", CH_F = "fin", CH_C = "cierre", CH_B = "basura", CH_Q = "notas", CH_H = "horarios", CH_S = "cambios", CH_E = "emergencia", CH_E2 = "emergencia-fin";
   static final int MAX = 100;
 
   static void save(Context c, String json) {
@@ -88,6 +88,22 @@ public final class Sched {
     ch(nm, CH_C, "Cierre del kiosco", "Empezar el cierre y fichar la salida");
     ch(nm, CH_B, "Basura", "Aviso para sacar la basura");
     ch(nm, CH_Q, "Notas rápidas", "Avisos de tus notas");
+    ch(nm, CH_H, "Horarios y fletes", "Cuando te asignan o te cambian un turno o una ruta");
+  }
+  /* canales que se crean recién con el primer aviso de ese tipo */
+  static void channel(Context c, String id) {
+    if (Build.VERSION.SDK_INT < 26) return;
+    NotificationManager nm = c.getSystemService(NotificationManager.class);
+    if (CH_S.equals(id)) ch(nm, CH_S, "Cambios de turno", "Pedidos de tus compañeros y respuestas");
+    else if (CH_E2.equals(id)) ch(nm, CH_E2, "Emergencia terminada", "Cuando el empleado avisa que está bien");
+    else if (CH_E.equals(id)) {
+      NotificationChannel e = new NotificationChannel(CH_E, "Emergencias", NotificationManager.IMPORTANCE_HIGH);
+      e.setDescription("Cuando un empleado aprieta el botón de emergencia");
+      e.enableVibration(true);
+      e.setVibrationPattern(new long[]{0, 700, 300, 700, 300, 700});
+      e.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+      nm.createNotificationChannel(e);
+    }
   }
   private static void ch(NotificationManager nm, String id, String name, String desc) {
     if (Build.VERSION.SDK_INT < 26) return;

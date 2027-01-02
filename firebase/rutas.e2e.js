@@ -75,10 +75,14 @@ const sheetOn=p=>p.evaluate(()=>document.getElementById('modal').classList.conta
  for(let i=0;i<3;i++){await E.p.click('[data-rh]');await E.p.waitForTimeout(VIDEO?1600:500)}
  await E.p.waitForTimeout(1000);R=await rutas(eu);check(R[0].h&&R[0].h.length===3,'quedaron 3 paradas hechas en la base');
  check(/3 de/.test(await E.p.evaluate(()=>document.querySelector('.rprog').innerText)),'el empleado ve "3 de N paradas"');
+ /* cuánto de la barra verde está pintado, de 0 a 1 */
+ const barra=p=>p.evaluate(()=>{const b=document.querySelector('.rprog .bar');return b.firstElementChild.getBoundingClientRect().width/b.getBoundingClientRect().width}),parte=3/R[0].o.length;
+ await E.p.waitForTimeout(600);check(Math.abs(await barra(E.p)-parte)<.02,'y la barra verde está llena en esa proporción ('+(await barra(E.p)).toFixed(2)+')');
  // admin ve el avance
  await A.p.waitForTimeout(1200);
  const fic=await A.p.evaluate(()=>(document.querySelector('.rtk')||{}).innerText||'');
  check(/En curso/.test(fic)&&(await A.p.evaluate(()=>document.querySelectorAll('.rtk .rln .c.ok').length))===3,'el admin ve "En curso" con 3 paradas hechas');
+ await A.p.waitForTimeout(600);check(Math.abs(await barra(A.p)-parte)<.02,'y al admin la barra también ('+(await barra(A.p)).toFixed(2)+')');
  await A.p.evaluate(()=>{const e=document.querySelector('.rtk');e&&e.scrollIntoView({behavior:'smooth',block:'start'})});await slow(2500);
  // editar sin cambiar viajes conserva el avance
  await A.p.click('.rtk [data-rue]');await A.p.waitForSelector('#ruF');await A.p.fill('#ruH','10:30');await A.p.click('#ruGo');await A.p.waitForTimeout(1200);
@@ -88,6 +92,7 @@ const sheetOn=p=>p.evaluate(()=>document.getElementById('modal').classList.conta
  await E.p.waitForTimeout(800);check(/Terminaste la ruta/.test(await E.p.evaluate(()=>document.getElementById('sheet').innerText)),'el empleado ve "¡Terminaste la ruta!"');
  await slow(2000);await E.p.click('#ruC');await E.p.waitForTimeout(800);check(!(await E.p.$('.rutb')),'terminada, ya no está el aviso en Hoy');
  await A.p.waitForTimeout(800);check(/Terminada/.test(await A.p.evaluate(()=>(document.querySelector('.rtk')||{}).innerText||'')),'el admin ve "Terminada"');
+ await A.p.waitForTimeout(600);check(await barra(A.p)>.99,'y la barra queda llena');if(process.env.SHOTS)await A.p.locator('.rtk').first().screenshot({path:process.env.SHOTS+'/ruta-terminada.png'});
  await slow(2500);
  // otra ruta para mañana: se cambian los viajes y después se cancela
  await A.p.click('#afR');await A.p.waitForSelector('#ruF');await A.p.fill('#ruD',plus(1));

@@ -45,6 +45,25 @@ public class MainActivity extends Activity {
   // ID de cliente web del proyecto de Firebase "turnito-e881b" (no es secreto).
   static final String GOOGLE_WEB_CLIENT = "45098128020-u71mtvup09ot88gvn4bs4h32gjkn7cmu.apps.googleusercontent.com";
 
+  /* avisos con la app cerrada (PushService) */
+  static volatile boolean visible = false;
+  private static java.lang.ref.WeakReference<MainActivity> self;
+  private String pendingGo = null;
+  static void pushFid(String fid) {
+    MainActivity a = self == null ? null : self.get();
+    if (a != null && fid != null) a.js("window.__adtPush&&window.__adtPush(" + org.json.JSONObject.quote(fid) + ")");
+  }
+  private void takeGo(Intent in) {
+    String g = in == null ? null : in.getStringExtra("adtGo");
+    if (g == null) return;
+    in.removeExtra("adtGo"); pendingGo = g; deliverGo();
+  }
+  private void deliverGo() {
+    if (!ready || pendingGo == null) return;
+    String g = pendingGo; pendingGo = null;
+    js("window.__adtGo&&window.__adtGo(" + org.json.JSONObject.quote(g) + ")");
+  }
+
   private int sbh = 0;
   private boolean darkIcons = true;
   @SuppressWarnings("deprecation")
@@ -104,8 +123,8 @@ public class MainActivity extends Activity {
     web.evaluateJavascript("window.__adtImport&&window.__adtImport('" + b + "')", null);
   }
 
-  @Override protected void onNewIntent(Intent in) { super.onNewIntent(in); setIntent(in); takeFile(in); takeDoneIntent(in); }
-  @Override protected void onPause() { super.onPause(); locOff(); }
+  @Override protected void onNewIntent(Intent in) { super.onNewIntent(in); setIntent(in); takeFile(in); takeDoneIntent(in); takeGo(in); }
+  @Override protected void onPause() { super.onPause(); visible = false; locOff(); }
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -141,7 +160,7 @@ public class MainActivity extends Activity {
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
         return openOutside(r.getUrl());
       }
-      @Override public void onPageFinished(WebView v, String url) { ready = true; pushSbh(); deliverFile(); }
+      @Override public void onPageFinished(WebView v, String url) { ready = true; pushSbh(); deliverFile(); deliverGo(); }
       @SuppressWarnings("deprecation")
       @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
         return openOutside(Uri.parse(url));
@@ -163,11 +182,13 @@ public class MainActivity extends Activity {
       }
     });
     Sched.channels(this);
+    self = new java.lang.ref.WeakReference<MainActivity>(this);
     web.addJavascriptInterface(new Bridge(), "Android");
     if (b != null) web.restoreState(b);
     else web.loadUrl("file:///android_asset/index.html");
     takeFile(getIntent());
     takeDoneIntent(getIntent());
+    takeGo(getIntent());
   }
 
   /* abre el teléfono con el número marcado; llamar lo toca la persona (Android no deja que una app llame sola al 911) */
@@ -220,6 +241,7 @@ public class MainActivity extends Activity {
 
   @Override protected void onResume() {
     super.onResume();
+    visible = true;
     if (locWanted) locOn();
     if (web != null) web.evaluateJavascript("window.__adtResume&&window.__adtResume()", null);
     if (pendingInstall) {
@@ -335,6 +357,14 @@ public class MainActivity extends Activity {
       if (!"granted".equals(MainActivity.this.smsState())) return -1;
       return DoneReceiver.sms(getApplicationContext(), numsJson, text);
     }
+    /* la cuenta abierta en este celu: desde acá recibe sus avisos (la instalación vuelve por __adtPush) */
+    @JavascriptInterface public void pushOn(String uid) {
+      android.content.SharedPreferences sp = getSharedPreferences(Sched.PREFS, 0);
+      sp.edit().putString(PushService.UID, uid == null ? "" : uid).apply();
+      try { com.google.firebase.messaging.FirebaseMessaging.getInstance().register(); } catch (Exception e) { android.util.Log.w("Turnito", "avisos", e); }
+      pushFid(sp.getString(PushService.FID, null));
+    }
+    @JavascriptInterface public void pushOff() { getSharedPreferences(Sched.PREFS, 0).edit().remove(PushService.UID).apply(); }
     @JavascriptInterface public int versionCode() { return myCode(); }
     @JavascriptInterface public void checkUpdate() {
       new Thread(new Runnable() { @Override public void run() {
